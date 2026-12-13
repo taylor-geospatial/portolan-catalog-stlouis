@@ -509,6 +509,21 @@ def finalize_collection(coll_id: str) -> None:
     if src["type"] == "arcgis" and src["service"] != src["portal_page"]:
         ensure_link(links, "via", src["service"], "text/html",
                     "Source ArcGIS service")
+    if coll_id == "area-schools":
+        # Two distinct NCES products feed this merged collection; the
+        # generic license/via links above cover the public side
+        # (portal_page). Relabel those honestly — portal_link_title's
+        # defaults assume a city dataset.cfm page or an ArcGIS service,
+        # neither of which this is — and add an explicit via link for the
+        # private side (PSS/IES), which the generic pass above never sees.
+        from sources import AREA_SCHOOLS_PSS_PAGE
+        for l in links:
+            if l["href"] == src["portal_page"] and l["rel"] in ("license", "via"):
+                l["title"] = ("NCES Public School Characteristics — "
+                              "dataset landing page (ArcGIS Hub)")
+        ensure_link(links, "via", AREA_SCHOOLS_PSS_PAGE, "text/html",
+                    "NCES Private School Universe Survey (PSS) — "
+                    "public-use data (IES Resource Library)")
     if src.get("dashboard_scrape"):
         # Not a downloadable file (see sources.py) — the dashboard page
         # itself is the real origin of this collection's data, and it is
@@ -545,6 +560,15 @@ def finalize_collection(coll_id: str) -> None:
         assets[f"{coll_id}-tiles"] = {
             "href": f"./{coll_id}.pmtiles", "type": "application/vnd.pmtiles",
             "roles": ["visual"], "title": f"{src['title']} (PMTiles)"}
+    # `portolan add --pmtiles` (CLI 0.10) writes its own `<id>.thumb.jpg`
+    # and an asset for it; this catalog's thumbnails are `thumbnail.png`
+    # from tools/make_thumbnails.sh (or the GH Actions render workflow for
+    # a new collection), so the CLI's jpg asset must not outlive its file —
+    # same rule the gtfs/census/overture finalize passes already apply,
+    # missing here until a brand-new generic collection hit it.
+    th = assets.get("thumbnail")
+    if th and not (coll_dir / th["href"].lstrip("./")).exists():
+        del assets["thumbnail"]
     if (coll_dir / "thumbnail.png").exists() and "thumbnail" not in assets:
         assets["thumbnail"] = {
             "href": "./thumbnail.png", "type": "image/png",

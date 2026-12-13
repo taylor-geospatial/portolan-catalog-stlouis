@@ -305,8 +305,8 @@ def main() -> int:
             if coll_dir.is_dir() and (coll_dir / "collection.json").exists():
                 n_colls += 1
                 check_collection(coll_dir)
-    if n_colls != 76:
-        err(f"expected 76 collections across groups, got {n_colls}")
+    if n_colls != 77:
+        err(f"expected 77 collections across groups, got {n_colls}")
 
     if errors:
         print(f"FAIL ({len(errors)}):")

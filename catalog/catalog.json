@@ -127,10 +127,10 @@
   "stac_extensions": [
     "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
   ],
-  "portolan:total_size_bytes": 947510775,
-  "portolan:asset_count": 459,
-  "portolan:collection_count": 76,
-  "updated": "2026-12-12T14:47:51+00:00",
+  "portolan:total_size_bytes": 948324660,
+  "portolan:asset_count": 472,
+  "portolan:collection_count": 77,
+  "updated": "2026-12-13T09:33:47+00:00",
   "providers": [
     {
       "name": "City of St. Louis",

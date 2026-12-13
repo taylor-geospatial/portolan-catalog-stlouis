@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-12T13:48:33+00:00",
+  "generated": "2026-12-13T09:34:01+00:00",
   "note": "Size and sha2-256 multihash of the source files each collection mirrors \u2014 the City of St. Louis' own downloads, plus Metro Transit's GTFS archive \u2014 as served at the time above. Written by tools/fetch_source_meta.py; consumed by tools/finalize_stac.py to emit `source`-role assets.",
   "collections": {
     "wards": [
@@ -797,6 +797,26 @@
         "type": "application/json",
         "size": 561195,
         "checksum": "1220b25c971aa68768aa566e00e2ea9f9fdaa494b5cd4353475ed94c7dffff90b043"
+      }
+    ],
+    "area-schools": [
+      {
+        "key": "source-public",
+        "primary": true,
+        "url": "https://hub.arcgis.com/api/download/v1/items/5cd68dad64f641f6b847367493e92657/csv?redirect=true&layers=1",
+        "title": "NCES Public School Characteristics 2024-25 \u2014 ArcGIS Hub CSV export (public schools, all states)",
+        "type": "text/csv",
+        "size": 44817072,
+        "checksum": "1220d9538c86cbcdd27d98af08a0443cfdeb94286c73cf9e3d2f0cf3b3a6fe8a311c"
+      },
+      {
+        "key": "source-private",
+        "primary": true,
+        "url": "https://nces.ed.gov/surveys/pss/zip/pss2324_pu_csv.zip",
+        "title": "NCES Private School Universe Survey (PSS) 2023-24 public-use data \u2014 zipped CSV (private schools, all states)",
+        "type": "application/zip",
+        "size": 3970317,
+        "checksum": "1220b9c85d08071b9e85bca5678e56fc9d78da0af97774703e4f332775f58283f01f"
       }
     ]
   }

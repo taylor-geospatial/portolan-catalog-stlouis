@@ -1,7 +1,7 @@
 # City of St. Louis Open Data — Cloud-Native Mirror
 
 **[🗺️ Open the St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/)** — map
-preview, legends, schema, and direct downloads for all 76 collections ·
+preview, legends, schema, and direct downloads for all 77 collections ·
 [Browse on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror)
 
 A cloud-native mirror of the most-used datasets from the
@@ -12,15 +12,22 @@ following the [Portolan spec](https://github.com/portolan-sdi/portolan-spec).
 Not an official city service.
 
 - Catalog root: `https://data.source.coop/tge-labs/st-louis-open-data-mirror/catalog.json`
-- 76 collections in 12 topic catalogs: 57 city (and one regional-agency)
-  datasets (geospatial + parcel-joinable tabular, including 1.48M geocoded
-  311 requests), 10 `overture-*` collections, 6 `demographics/`
+- 77 collections in 12 topic catalogs: 58 city (one regional-agency, one
+  federal) datasets (geospatial + parcel-joinable tabular, including 1.48M
+  geocoded 311 requests), 10 `overture-*` collections, 6 `demographics/`
   collections, 2 `transit-*` collections, and `government/stlouis-gazetteer`
 - `environment/msd-cso-areas` is likewise not city data: it is Missouri
   Department of Natural Resources' own statewide ArcGIS service, filtered
   to the one feature for the Metropolitan St. Louis Sewer District's
   combined-sewer extent — which is larger than the city itself (226 km² vs.
   172 km²), so nothing here is clipped to the city line either.
+- `education-and-training/area-schools` is federal, not city, data: NCES's
+  public (Common Core of Data, 2024-25) and private (Private School
+  Universe Survey, 2023-24) K-12 school universe for St. Louis city **and**
+  county, merged into one union schema with a derived level and grade
+  span — the thing the city's own `schools` facility registry in the same
+  group lacks. Combined (K-8, PK-12, etc.) is common, especially among
+  private schools (106 of 154).
 - `transit-stops` and `transit-routes` are the only **bi-state**
   collections here: 5,215 stops and 122 route-directions derived from the
   static [GTFS](https://gtfs.org/documentation/schedule/reference/) feed

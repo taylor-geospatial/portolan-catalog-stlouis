@@ -607,6 +607,115 @@ def assemble(coll_id: str) -> dict:
     else:
         src = static_source_file(coll_id)
 
+    # Area schools: NCES public (ArcGIS Hub CSV) + private (PSS zipped CSV)
+    # school files, merged into one union schema with a shared level/grade
+    # vocabulary. Built directly with DuckDB spatial — ST_Point from each
+    # source's own lon/lat columns — the same "duckdb geometry into a fresh
+    # parquet, then let the generic gpio/hilbert/restore_stats path below
+    # take it from there" pattern lra-property and msd-cso-areas use for
+    # their own filtered parquet (keeps `enrollment` a real integer and
+    # `city` a real boolean instead of round-tripping them through CSV
+    # text, the way the ogr2ogr-from-CSV collections like animal-bites do).
+    #
+    # Level classification (shared by both sources, grade-span based, not a
+    # blind copy of either source's own level label — see AGENTS.md):
+    # 'combined' when the lowest grade is PK/K and the highest is >= grade 7
+    # (the task's own examples, K-8 and PK-12 — this is what catches the
+    # many parochial K-8s). Otherwise: public falls back to its own
+    # SCHOOL_LEVEL (Secondary folded into 'high'); private falls back to
+    # LEVEL (3-way elementary/high/combined) or, when ungraded
+    # (LOGR2024=1), LEVEL2's coarser 3-way label.
+    #
+    # Grade decode (codebook2023_24.pdf, LOGR2024/HIGR2024): 1=ungraded
+    # (-> NULL), 2=PK, 3=KG, 4=transitional kindergarten, 5=transitional
+    # first grade, 6..17=grades 1..12 (code - 5). TK and T1 have no place
+    # in the PK/K/1-12 vocabulary this collection publishes; TK maps to PK
+    # and T1 to K as the nearest adjacent band — a researched judgment
+    # call, documented here and in AGENTS.md, not an invented fact. Rare:
+    # 3 of 154 filtered private rows.
+    if coll_id == "area-schools":
+        data = STAGING / coll_id / "data"
+        pub_csv = data / "public_school_characteristics.csv"
+        priv_csv = data / "pss2324" / "pss2324_pu.csv"
+        merged = data / "area-schools-merged.parquet"
+        run(["duckdb", "-c", f"""
+            INSTALL spatial; LOAD spatial;
+            COPY (
+              WITH pub AS (
+                SELECT
+                  trim(SCH_NAME) AS name,
+                  'public' AS type,
+                  CASE WHEN GSLO IN ('PK','KG') AND
+                            (CASE GSHI WHEN 'PK' THEN -1 WHEN 'KG' THEN 0
+                                  ELSE TRY_CAST(GSHI AS INT) END) >= 7
+                       THEN 'combined'
+                       WHEN lower(SCHOOL_LEVEL) = 'secondary' THEN 'high'
+                       ELSE lower(SCHOOL_LEVEL)
+                  END AS level,
+                  CASE GSLO WHEN 'PK' THEN 'PK' WHEN 'KG' THEN 'K'
+                       ELSE CAST(TRY_CAST(GSLO AS INT) AS VARCHAR) END AS grade_low,
+                  CASE GSHI WHEN 'PK' THEN 'PK' WHEN 'KG' THEN 'K'
+                       ELSE CAST(TRY_CAST(GSHI AS INT) AS VARCHAR) END AS grade_high,
+                  TRY_CAST(MEMBER AS INT) AS enrollment,
+                  NCESSCH AS source_id,
+                  CNTY AS county_fips,
+                  (CNTY = '29510') AS city,
+                  SCHOOL_LEVEL AS school_level_source,
+                  '2024-25' AS vintage,
+                  ST_Point(TRY_CAST(LONCOD AS DOUBLE), TRY_CAST(LATCOD AS DOUBLE)) AS geometry
+                FROM read_csv('{pub_csv}', all_varchar=true)
+                WHERE CNTY IN ('29189','29510') AND STATUS = '1'
+              ),
+              priv_decode AS (
+                SELECT *,
+                  CASE LOGR2024 WHEN '1' THEN NULL WHEN '2' THEN 'PK' WHEN '3' THEN 'K'
+                       WHEN '4' THEN 'PK' WHEN '5' THEN 'K'
+                       ELSE CAST(TRY_CAST(LOGR2024 AS INT) - 5 AS VARCHAR) END AS grade_low,
+                  CASE HIGR2024 WHEN '1' THEN NULL WHEN '2' THEN 'PK' WHEN '3' THEN 'K'
+                       WHEN '4' THEN 'PK' WHEN '5' THEN 'K'
+                       ELSE CAST(TRY_CAST(HIGR2024 AS INT) - 5 AS VARCHAR) END AS grade_high,
+                  CASE LOGR2024 WHEN '1' THEN NULL WHEN '2' THEN -1 WHEN '3' THEN 0
+                       WHEN '4' THEN -1 WHEN '5' THEN 0
+                       ELSE TRY_CAST(LOGR2024 AS INT) - 5 END AS grade_low_rank,
+                  CASE HIGR2024 WHEN '1' THEN NULL WHEN '2' THEN -1 WHEN '3' THEN 0
+                       WHEN '4' THEN -1 WHEN '5' THEN 0
+                       ELSE TRY_CAST(HIGR2024 AS INT) - 5 END AS grade_high_rank
+                FROM read_csv('{priv_csv}', all_varchar=true)
+                WHERE PSTABB = 'MO' AND PCNTY IN ('189','510')
+              ),
+              priv AS (
+                SELECT
+                  trim(PINST) AS name,
+                  'private' AS type,
+                  CASE
+                    WHEN grade_low_rank IS NOT NULL AND grade_low_rank <= 0
+                         AND grade_high_rank >= 7 THEN 'combined'
+                    WHEN grade_low_rank IS NULL THEN
+                      CASE LEVEL2 WHEN '1' THEN 'elementary' WHEN '2' THEN 'high'
+                           WHEN '3' THEN 'combined' END
+                    WHEN LEVEL = '3' THEN 'combined'
+                    WHEN LEVEL = '2' THEN 'high'
+                    WHEN grade_high_rank <= 5 THEN 'elementary'
+                    WHEN grade_low_rank >= 4 AND grade_high_rank <= 8 THEN 'middle'
+                    ELSE 'elementary'
+                  END AS level,
+                  grade_low, grade_high,
+                  TRY_CAST(NUMSTUDS AS INT) AS enrollment,
+                  PPIN AS source_id,
+                  '29' || PCNTY AS county_fips,
+                  (PCNTY = '510') AS city,
+                  CASE LEVEL2 WHEN '1' THEN 'Elementary/Middle'
+                       WHEN '2' THEN 'Secondary/High'
+                       WHEN '3' THEN 'Combined/Other' END AS school_level_source,
+                  '2023-24' AS vintage,
+                  ST_Point(TRY_CAST(LONGITUDE24 AS DOUBLE), TRY_CAST(LATITUDE24 AS DOUBLE)) AS geometry
+                FROM priv_decode
+              )
+              SELECT * FROM pub UNION ALL BY NAME SELECT * FROM priv
+            ) TO '{merged}' (FORMAT PARQUET, COMPRESSION ZSTD);
+        """])
+        src = merged
+
     # 311 requests carry Web-Mercator SRX/SRY columns — promote to points.
     # The fetch step writes csb-4326.csv: encodings normalized, years merged,
     # coords reprojected to WGS84, and points outside the buffered city

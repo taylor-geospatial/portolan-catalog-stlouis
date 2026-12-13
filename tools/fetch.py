@@ -223,11 +223,44 @@ def fetch_building_permits_dashboard(coll_id: str, src: dict) -> dict:
             "sha256": sha256(out_csv), "bytes": out_csv.stat().st_size}
 
 
+def fetch_area_schools(coll_id: str, src: dict) -> dict:
+    """NCES public + private school files: two unrelated downloads.
+
+    The generic `urls` branch below names each file from
+    `url.rsplit("/", 1)[-1]` — fine for a normal download link, but the
+    public file's URL is an ArcGIS Hub export API call whose last path
+    segment is the query string (`csv?redirect=true&layers=1`), not a
+    filename. Name both files explicitly instead.
+    """
+    data_dir = STAGING / coll_id / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    public_url, pss_url = src["urls"]
+    names = [(public_url, "public_school_characteristics.csv"),
+             (pss_url, "pss2324_pu_csv.zip")]
+    digests, local = [], []
+    for u, fname in names:
+        dest = data_dir / fname
+        print(f"→ {coll_id}: downloading {u}")
+        if retrieve(u, dest):
+            local.append(fname)
+        if fname.endswith(".zip"):
+            shutil.unpack_archive(dest, data_dir / "pss2324")
+        digests.append({"file": fname, "sha256": sha256(dest),
+                        "bytes": dest.stat().st_size})
+    out = {"status": "ok", "files": [d["file"] for d in digests],
+           "digests": digests}
+    if local:
+        out["from_local_sources"] = local
+    return out
+
+
 def fetch_static(coll_id: str, src: dict) -> dict:
     if src.get("crime_scrape"):
         return fetch_crime(coll_id, src)
     if src.get("dashboard_scrape"):
         return fetch_building_permits_dashboard(coll_id, src)
+    if src.get("area_schools_fetch"):
+        return fetch_area_schools(coll_id, src)
     if src.get("urls"):
         data_dir = STAGING / coll_id / "data"
         data_dir.mkdir(parents=True, exist_ok=True)

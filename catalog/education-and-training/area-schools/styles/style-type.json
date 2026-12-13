@@ -1,0 +1,74 @@
+{
+  "version": 8,
+  "name": "Public vs. private",
+  "metadata": {
+    "description": "Every school colored by operator type: public blue, private red."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../area-schools.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "area-schools-legend",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "area-schools",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "type"
+          ],
+          "public",
+          "#1e526b",
+          "private",
+          "#c03221",
+          "#9aa3a8"
+        ],
+        "fill-opacity": 0
+      }
+    },
+    {
+      "id": "circle",
+      "type": "circle",
+      "source": "data",
+      "source-layer": "area-schools",
+      "paint": {
+        "circle-color": [
+          "match",
+          [
+            "get",
+            "type"
+          ],
+          "public",
+          "#1e526b",
+          "private",
+          "#c03221",
+          "#9aa3a8"
+        ],
+        "circle-radius": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          9,
+          2.5,
+          12,
+          4,
+          16,
+          7
+        ],
+        "circle-opacity": 0.8,
+        "circle-stroke-color": "#FFFFFF",
+        "circle-stroke-width": 0.5
+      }
+    }
+  ]
+}
