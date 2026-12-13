@@ -1262,8 +1262,8 @@ AGENTS.md with fields, quirks, and joins.
    [Portolan specification](https://github.com/portolan-sdi/portolan-spec).
 3. Geometry here is WGS84 lon/lat (EPSG:4326); transform to EPSG:26915
    (UTM 15N, meters) before any distance math — see "Read this first" below.
-4. Browsing or an LLM-ready summary: [314maps](https://314maps.com/) and its
-   [llms.txt](https://research.taylorgeospatial.org/314maps/llms.txt) mirror
+4. Browsing or an LLM-ready summary: the [314maps data browser](https://research.taylorgeospatial.org/314maps/)
+   and its [llms.txt](https://research.taylorgeospatial.org/314maps/llms.txt) mirror
    this catalog's data for humans and agents; [registry.portolan-sdi.org](https://registry.portolan-sdi.org)
    lists every other registered Portolan catalog.
 
