@@ -304,6 +304,10 @@ NOTES = {
                                   "Independent, plus 'Public - *' program "
                                   "variants",
         },
+        "quirks": "The portal description mentions grades and ages, but "
+                  "neither the mirrored extract nor the upstream ArcGIS "
+                  "layer carries a grade/level column; school level cannot "
+                  "be derived from this data.",
         "joins": "Spatial to neighborhoods and wards. Higher ed is not in "
                  "this layer: the us-federal-data registry catalog's "
                  "education/ipeds_institutions collection carries the "
