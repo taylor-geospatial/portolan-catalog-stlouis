@@ -1208,14 +1208,28 @@ def root_agents() -> str:
     of a single collection.
     """
     # Counted rather than stated: the catalog has grown from the original 20.
-    n_collections = len(list(CATALOG.glob("*/*/collection.json")))
-    n_tiled = len(list(CATALOG.glob("*/*/*.pmtiles")))
+    collection_files = list(CATALOG.glob("*/*/collection.json"))
+    n_collections = len(collection_files)
+    # Count from the committed collection.json's own `rel: pmtiles` link
+    # rather than globbing `*.pmtiles` on disk: the tiles themselves are a
+    # gitignored build artifact, so a clone with no local build (same
+    # quirk `_count` above works around) would otherwise undercount to 0.
+    n_tiled = sum(
+        1 for f in collection_files
+        if any(link.get("rel") == "pmtiles"
+               for link in json.loads(f.read_text()).get("links", []))
+    )
     formats = ("GeoParquet and PMTiles" if n_tiled == n_collections
                else f"GeoParquet, {n_tiled} of them also as PMTiles")
     parcels_n = _row_count("parcels")
+    # Prefer the local build artifact; fall back to the published URL so a
+    # root-AGENTS.md-only regen works on a clone with no local parquet
+    # (`catalog/**/*.parquet` is gitignored).
+    local_311 = CATALOG / "government" / "csb-311-requests" / "csb-311-requests.parquet"
+    src_311 = str(local_311) if local_311.exists() else f"{BASE}/government/csb-311-requests/csb-311-requests.parquet"
     null_geom_311 = _count(
-        f"SELECT count(*) FROM '{CATALOG}/government/csb-311-requests/"
-        "csb-311-requests.parquet' WHERE geometry IS NULL")
+        f"INSTALL httpfs; LOAD httpfs; SELECT count(*) FROM '{src_311}' "
+        "WHERE geometry IS NULL")
     return f"""# AGENTS.md — City of St. Louis Open Data (Cloud-Native Mirror)
 
 {n_collections} collections mirrored from the [City of St. Louis open data
@@ -1231,6 +1245,27 @@ SELECT * FROM '{BASE}/urban-development-and-planning/parcels/parcels.parquet' LI
 
 Catalog root: `{BASE}/catalog.json`. Every collection has its own
 AGENTS.md with fields, quirks, and joins.
+
+## Querying this data with an agent
+
+1. **Read this catalog's AGENTS.md tree** — this file, then the group and
+   collection AGENTS.md linked by `rel: agents` on each `catalog.json`/
+   `collection.json` — every one carries tested DuckDB queries, join keys,
+   and data quirks for that layer.
+2. **Load the reading-portolan skill** — the definitive guide for querying
+   any Portolan catalog (STAC metadata, DuckDB over GeoParquet/Parquet, COGs,
+   PMTiles maps, cross-collection joins). Claude Code:
+   `/plugin marketplace add portolan-sdi/portolan-skills` then
+   `/plugin install portolan@portolan-skills`. No plugin support? Read it
+   raw: https://raw.githubusercontent.com/portolan-sdi/portolan-skills/main/skills/reading-portolan/SKILL.md
+   Ground truth for the format is the
+   [Portolan specification](https://github.com/portolan-sdi/portolan-spec).
+3. Geometry here is WGS84 lon/lat (EPSG:4326); transform to EPSG:26915
+   (UTM 15N, meters) before any distance math — see "Read this first" below.
+4. Browsing or an LLM-ready summary: [314maps](https://314maps.com/) and its
+   [llms.txt](https://research.taylorgeospatial.org/314maps/llms.txt) mirror
+   this catalog's data for humans and agents; [registry.portolan-sdi.org](https://registry.portolan-sdi.org)
+   lists every other registered Portolan catalog.
 
 ## The join graph
 

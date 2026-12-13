@@ -14,6 +14,27 @@ SELECT * FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/urban
 Catalog root: `https://data.source.coop/tge-labs/st-louis-open-data-mirror/catalog.json`. Every collection has its own
 AGENTS.md with fields, quirks, and joins.
 
+## Querying this data with an agent
+
+1. **Read this catalog's AGENTS.md tree** — this file, then the group and
+   collection AGENTS.md linked by `rel: agents` on each `catalog.json`/
+   `collection.json` — every one carries tested DuckDB queries, join keys,
+   and data quirks for that layer.
+2. **Load the reading-portolan skill** — the definitive guide for querying
+   any Portolan catalog (STAC metadata, DuckDB over GeoParquet/Parquet, COGs,
+   PMTiles maps, cross-collection joins). Claude Code:
+   `/plugin marketplace add portolan-sdi/portolan-skills` then
+   `/plugin install portolan@portolan-skills`. No plugin support? Read it
+   raw: https://raw.githubusercontent.com/portolan-sdi/portolan-skills/main/skills/reading-portolan/SKILL.md
+   Ground truth for the format is the
+   [Portolan specification](https://github.com/portolan-sdi/portolan-spec).
+3. Geometry here is WGS84 lon/lat (EPSG:4326); transform to EPSG:26915
+   (UTM 15N, meters) before any distance math — see "Read this first" below.
+4. Browsing or an LLM-ready summary: [314maps](https://314maps.com/) and its
+   [llms.txt](https://research.taylorgeospatial.org/314maps/llms.txt) mirror
+   this catalog's data for humans and agents; [registry.portolan-sdi.org](https://registry.portolan-sdi.org)
+   lists every other registered Portolan catalog.
+
 ## The join graph
 
 `parcels` is the hub (134,298 rows):
@@ -42,6 +63,13 @@ AGENTS.md with fields, quirks, and joins.
   non-commercial license here), and CDC PLACES modeled health estimates.
   GEOIDs join them to each other; spatial joins tie them to everything
   else. The demographics group AGENTS.md has worked cross-dataset queries.
+- `transit-stops` and `transit-routes` are NOT city data either, and they
+  are the only collections here that are **bi-state**: both are derived
+  from the static GTFS feed of Bi-State Development Agency dba Metro, whose
+  network runs from Chesterfield Valley, Missouri to Shiloh-Scott,
+  Illinois. Nothing in them is clipped to the city line, so a join against
+  a city layer needs a spatial filter rather than an assumption. Every
+  count in them describes the published schedule, not service operated.
 - The catalog is a mirror, not an official city service. `updated` on each
   object is the sync time.
 
