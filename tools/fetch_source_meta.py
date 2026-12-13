@@ -60,7 +60,15 @@ def hash_url(url: str) -> tuple:
     """
     h = hashlib.sha256()
     size = 0
-    req = urllib.request.Request(url, headers=UA)
+    # ffiec.cfpb.gov is the mirror image of slmpd.org: it 403s a UA that
+    # *claims* to be a desktop browser (measured 2026-12-13 — reproducible,
+    # not flaky) while the plain default urllib UA this function would
+    # otherwise never send gets a clean 200. Likely a TLS-fingerprint/UA
+    # mismatch check, the opposite trap from huduser.gov's generic-UA
+    # bot-challenge (NOTES-data-findings.md) — so this one skips the
+    # spoofed header rather than adding one.
+    headers = {} if "ffiec.cfpb.gov" in url else UA
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=300) as r:
         declared = r.headers.get("Content-Length")
         encoded = r.headers.get("Content-Encoding")

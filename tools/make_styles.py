@@ -2652,5 +2652,74 @@ emit("transit-routes", "style-agency-colors", style(
     no_legend=True))
 
 
+# --------------------------------------------------------------------------
+# tornado-assistance — block-group aggregate of FEMA DR-4877 IHP
+# registrations (joined on censusGeoid -> acs-block-groups.geoid). 292 of
+# the city's 314 block groups have at least one registration; total_ihp
+# ranges $0-$3.45M, n_registrations 1-479 (measured from the published
+# -joined file).
+# --------------------------------------------------------------------------
+TORNADO_IHP = step("total_ihp_amount", "#eef3f6",
+                   [1000, "#c6dbe8", 10000, "#8fbdd6", 100000, "#5591b5",
+                    500000, "#2d6a8e", 1500000, DARK])
+TORNADO_N = step("n_registrations", "#eef3f6",
+                 [5, "#c6dbe8", 20, "#8fbdd6", 75, "#5591b5", 200, DARK])
+TORNADO_DESTROYED = step("n_destroyed", LIGHT,
+                         [1, "#f4a582", 3, "#d6604d", 8, "#b2182b", 20, "#67001f"])
+
+emit("tornado-assistance", "default", style(
+    "tornado-assistance", "Total IHP assistance by block group",
+    "FEMA DR-4877 Individual and Households Program registrations, "
+    "aggregated to the block group FEMA's own geocode (censusGeoid) "
+    "assigns each registration to, stepped by total approved IHP dollars "
+    "(Housing + Other Needs Assistance). Block groups with no registration "
+    "are not tiled.",
+    [fill("tornado-assistance", TORNADO_IHP, 0.78, "#ffffff00")],
+    legend=TORNADO_IHP), default=True)
+emit("tornado-assistance", "style-registrations", style(
+    "tornado-assistance", "Registrations by block group",
+    "Count of valid registrations per block group — where people applied "
+    "for help, independent of how much they received.",
+    [fill("tornado-assistance", TORNADO_N, 0.78, "#ffffff00")],
+    legend=TORNADO_N))
+emit("tornado-assistance", "style-destroyed", style(
+    "tornado-assistance", "Destroyed structures",
+    "Count of registrations FEMA marked `destroyed` per block group — the "
+    "closest this dataset comes to a damage-severity map.",
+    [fill("tornado-assistance", TORNADO_DESTROYED, 0.8, "#ffffff00")],
+    legend=TORNADO_DESTROYED))
+
+
+# --------------------------------------------------------------------------
+# mortgage-lending — tract aggregate of HMDA LAR records (joined on
+# census_tract -> acs-tracts.geoid), one feature per tract per year
+# (2022-2025). denial_rate_pct ranges 0-100 (median 23.1), n_originations
+# 0-224 (measured from the published -joined file). The PMTiles carry all
+# four years in one layer; styles key on the most recent, 2025, so the
+# rendered map matches a single point in time rather than averaging years.
+# --------------------------------------------------------------------------
+DENIAL_RATE = step("denial_rate_pct", "#f7f4f2",
+                   [10, "#f4d9c9", 20, "#e8a87c", 30, "#d1783f", 45, "#a84a1f",
+                    100, "#5c2308"])
+LOAN_ORIGINATIONS = step("n_originations", "#eef3f6",
+                         [10, "#c6dbe8", 30, "#8fbdd6", 75, "#5591b5", 150, DARK])
+YEAR_2025 = ["==", ["get", "year"], "2025"]
+
+emit("mortgage-lending", "default", style(
+    "mortgage-lending", "Denial rate by tract (2025)",
+    "HMDA LAR applications aggregated to Census tract and filing year, "
+    "showing 2025: the share of originated-or-denied applications "
+    "(action_taken 1 or 3) that were denied. Filtered to one year so "
+    "shade reflects a single lending year, not an average across 2022-2025 "
+    "— see AGENTS.md for the multi-year file and the HOLC-overlay query.",
+    [{**fill("mortgage-lending", DENIAL_RATE, 0.8, "#ffffff00"), "filter": YEAR_2025}],
+    legend=DENIAL_RATE), default=True)
+emit("mortgage-lending", "style-originations", style(
+    "mortgage-lending", "Loans originated by tract (2025)",
+    "Count of originated loans (action_taken = 1) per tract, 2025 only.",
+    [{**fill("mortgage-lending", LOAN_ORIGINATIONS, 0.78, "#ffffff00"), "filter": YEAR_2025}],
+    legend=LOAN_ORIGINATIONS))
+
+
 if __name__ == "__main__":
     main()

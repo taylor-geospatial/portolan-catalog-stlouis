@@ -399,6 +399,202 @@ NOTES = {
             "GROUP BY 1, 2 ORDER BY 2, 3 DESC;"
         ),
     },
+    "tornado-assistance": {
+        "fields": {
+            "censusGeoid": "FEMA's geocode of the damaged dwelling — a "
+                           "12-character Census block group GEOID, "
+                           "'NO_INTERSECT' when unmappable. Joins to "
+                           "acs-block-groups.geoid, NOT the same as `fips`",
+            "fips": "applicant-reported county (29510 city, 29189 county) "
+                   "— can disagree with censusGeoid's county: see Quirks",
+            "ownRent_desc / residenceType_desc": "decoded from FEMA's own "
+                                                 "code list — ownRent raw "
+                                                 "codes O/R, residenceType "
+                                                 "raw codes A/B/C/H/M/N/O/"
+                                                 "TH/T/ALF/MIL/CD/CF",
+            "ihpAmount / haAmount / onaAmount": "approved assistance "
+                                                "dollars: total IHP, "
+                                                "Housing Assistance, Other "
+                                                "Needs Assistance",
+            "destroyed": "FEMA's determination that the home was "
+                        "destroyed — 113 of 14,716 city registrations",
+            "rpfvl / ppfvl": "FEMA-verified real/personal property loss "
+                             "value in dollars (does not include land)",
+        },
+        "quirks": (
+            "16,199 rows: 14,716 St. Louis city (fips 29510) + 1,483 "
+            "St. Louis County (fips 29189) — one combined OpenFEMA query, "
+            "since the storm's damage path crossed the city/county line. "
+            "`censusGeoid` (FEMA's address geocode) disagrees with the "
+            "applicant's self-reported `fips` for a real share of rows: "
+            "of the 14,716 city registrations, 12,657 geocode into a city "
+            "block group, 1,699 geocode into a St. Louis *County* block "
+            "group (addresses near the line), and 327 are FEMA's own "
+            "`NO_INTERSECT`. `tornado-assistance-joined` keys on "
+            "censusGeoid against the city-scoped acs-block-groups, so "
+            "those 2,026 rows are not part of the mapped aggregate — "
+            "they remain in the full tabular file. 292 of the city's 314 "
+            "block groups have at least one registration."
+        ),
+        "joins": (
+            "`censusGeoid` = acs-block-groups.geoid (attribute join, not "
+            "spatial — no centroid risk here; see "
+            "tornado-assistance-joined, built with this exact join). "
+            "Cross-reference `law-safety-and-justice/tornado-damage-2025` "
+            "in this same group (NWS/NOAA damage-path polygons) for a "
+            "second, independently-sourced view of the same event."
+        ),
+        "example": (
+            "-- Registrations + total IHP $ by neighborhood, via block-group\n"
+            "-- centroids (measured 2026-12-13; real numbers, not estimates).\n"
+            "-- Top 5 by registration count:\n"
+            "--   Greater Ville    1,473 regs   $9,092,554   31 destroyed\n"
+            "--   O'Fallon         1,285 regs   $6,517,548    8 destroyed\n"
+            "--   Penrose            928 regs   $4,104,121    4 destroyed\n"
+            "--   Academy             876 regs   $4,336,933   10 destroyed\n"
+            "--   The Ville           875 regs   $5,245,313   35 destroyed\n"
+            "INSTALL httpfs; LOAD httpfs; INSTALL spatial; LOAD spatial;\n"
+            "WITH bg AS (\n"
+            "  SELECT geoid, ST_Centroid(geometry) AS centroid\n"
+            f"  FROM '{BASE}/demographics/acs-block-groups/acs-block-groups.parquet'\n"
+            "),\n"
+            "bg_nbhd AS (\n"
+            "  SELECT bg.geoid, n.NHD_NAME\n"
+            "  FROM bg LEFT JOIN "
+            f"'{BASE}/urban-development-and-planning/neighborhoods/neighborhoods.parquet' n\n"
+            "    ON ST_Within(bg.centroid, n.geometry)\n"
+            ")\n"
+            "SELECT coalesce(bn.NHD_NAME, 'No BG match') AS neighborhood,\n"
+            "       count(*) AS n_registrations, sum(r.ihpAmount) AS total_ihp,\n"
+            "       count(*) FILTER (r.destroyed) AS n_destroyed\n"
+            f"FROM '{BASE}/law-safety-and-justice/tornado-assistance/tornado-assistance.parquet' r\n"
+            "LEFT JOIN bg_nbhd bn ON bn.geoid = r.censusGeoid\n"
+            "GROUP BY 1 ORDER BY 2 DESC LIMIT 10;\n\n"
+            "-- Uninsured share among owner-occupied damage registrations:\n"
+            "-- 7,096 owner + homeDamage rows, 3,181 (44.8%) report no\n"
+            "-- homeowners insurance.\n"
+            "SELECT count(*) AS n_owner_damage,\n"
+            "       count(*) FILTER (NOT homeOwnersInsurance) AS n_uninsured,\n"
+            "       round(100.0 * count(*) FILTER (NOT homeOwnersInsurance)\n"
+            "             / count(*), 1) AS pct_uninsured\n"
+            f"FROM '{BASE}/law-safety-and-justice/tornado-assistance/tornado-assistance.parquet'\n"
+            "WHERE ownRent = 'O' AND homeDamage;\n\n"
+            "-- Destroyed-structures map: block groups by count destroyed\n"
+            "-- (113 destroyed city-wide; The Ville 35, Greater Ville 31,\n"
+            "-- Kingsway East 12 are the top three neighborhoods).\n"
+            "SELECT geoid, n_destroyed, geometry\n"
+            f"FROM '{BASE}/law-safety-and-justice/tornado-assistance/tornado-assistance-joined.parquet'\n"
+            "WHERE n_destroyed > 0 ORDER BY n_destroyed DESC;"
+        ),
+    },
+    "mortgage-lending": {
+        "fields": {
+            "census_tract": "11-digit Census tract GEOID, 2020 vintage "
+                            "(2022+ filing years only — see Quirks). "
+                            "Joins to acs-tracts.geoid",
+            "action_taken / action_taken_desc": "1 Loan originated, 2 "
+                                                "Approved not accepted, 3 "
+                                                "Denied, 4 Withdrawn, 5 "
+                                                "Closed incomplete, 6 "
+                                                "Purchased loan, 7/8 "
+                                                "preapproval outcomes",
+            "derived_race / derived_ethnicity / derived_sex": "CFPB's own "
+                "single-category aggregates — use these, not the raw "
+                "5-slot applicant_race-1..5 fields (not carried here)",
+            "denial_reason-1..4": "up to 4 reasons per denial, FFIEC's "
+                                  "code list (1 Debt-to-income, 3 Credit "
+                                  "history, 4 Collateral, ...)",
+            "loan_amount / property_value / income": "dollars (income in "
+                                                      "thousands); "
+                                                      "income/property_value "
+                                                      "are banded/rounded "
+                                                      "by HMDA's own "
+                                                      "privacy rules",
+        },
+        "quirks": (
+            "41,481 rows, filing years 2022-2025 — NOT 2019-2025. HMDA's "
+            "`census_tract` switched from 2010-vintage to 2020-vintage "
+            "Census tracts starting with the 2022 filing year (measured "
+            "2026-12-13: county 29510's distinct tract set is IDENTICAL "
+            "between 2022 and 2025; 2019 and 2021 each differ from 2025 "
+            "by 4 renumbered tracts). `acs-tracts` here is 2020-vintage "
+            "(GENZ2024), so 2022-2025 is the tract-vintage-consistent "
+            "range; mixing in 2019-2021 would silently mis-join those 4 "
+            "tracts onto the wrong, now-dissolved polygons."
+        ),
+        "joins": (
+            "`census_tract` = acs-tracts.geoid (attribute join — see "
+            "mortgage-lending-joined, one row per tract per year). "
+            "**Flagship: denial rate by 1937 HOLC grade.** `holc-redlining` "
+            "carries no tract GEOID at all (127 polygons keyed on "
+            "area_id/grade only), so this is NOT a key join — it must be "
+            "a spatial overlay. Assigning each tract to the HOLC grade at "
+            "its CENTROID silently gives a split tract's *entire* loan "
+            "count to one grade; the areal-weighted method below splits "
+            "each tract's counts across every grade it actually overlaps, "
+            "proportional to overlap area. The two methods give similar "
+            "but not identical answers (measured 2026-12-13, 2022-2025 "
+            "combined, tracts transformed to EPSG:26915 for area):\n\n"
+            "| grade | centroid denial rate | areal-weighted denial rate |\n"
+            "|---|---|---|\n"
+            "| A | 13.1% (6 tracts, 3,103 orig / 469 denied) | 15.9% |\n"
+            "| B | 21.8% (38 tracts, 8,077 / 2,247) | 21.7% |\n"
+            "| C | 23.1% (25 tracts, 4,923 / 1,482) | 23.6% |\n"
+            "| D | 21.4% (18 tracts, 2,862 / 778) | 21.5% |\n"
+            "| ungraded | 25.6% (17 tracts, 2,775 / 954) | 20.9% |\n\n"
+            "The areal method narrows the ungraded-vs-graded gap (25.6% "
+            "-> 20.9%) and raises grade A (13.1% -> 15.9%) — exactly the "
+            "direction you'd expect once split tracts stop being fully "
+            "credited to whichever grade happens to contain the centroid."
+        ),
+        "example": (
+            "-- Flagship: denial rate by HOLC grade, areal-weighted overlay.\n"
+            "-- holc-redlining has no tract key, so this overlays geometry:\n"
+            "-- each tract's loan counts are split across every HOLC grade\n"
+            "-- it overlaps, weighted by the overlap's share of the tract's\n"
+            "-- area (computed in EPSG:26915, not WGS84 degrees).\n"
+            "INSTALL httpfs; LOAD httpfs; INSTALL spatial; LOAD spatial;\n"
+            "CREATE TEMP TABLE hmda AS\n"
+            "  SELECT census_tract AS geoid,\n"
+            "         count(*) FILTER (action_taken = '1') AS n_orig,\n"
+            "         count(*) FILTER (action_taken = '3') AS n_denial\n"
+            f"  FROM '{BASE}/housing/mortgage-lending/mortgage-lending.parquet'\n"
+            "  GROUP BY 1;\n"
+            "CREATE TEMP TABLE tracts AS\n"
+            "  SELECT geoid,\n"
+            "         ST_Transform(geometry, 'EPSG:4326', 'EPSG:26915', always_xy := true) AS geom_m,\n"
+            "         ST_Area(ST_Transform(geometry, 'EPSG:4326', 'EPSG:26915', always_xy := true)) AS area_m2\n"
+            f"  FROM '{BASE}/demographics/acs-tracts/acs-tracts.parquet';\n"
+            "CREATE TEMP TABLE holc_by_grade AS\n"
+            "  SELECT grade, ST_Union_Agg(ST_Transform(geometry, 'EPSG:4326', 'EPSG:26915', always_xy := true)) AS geom_m\n"
+            f"  FROM '{BASE}/demographics/holc-redlining/holc-redlining.parquet'\n"
+            "  WHERE grade IS NOT NULL GROUP BY grade;\n"
+            "CREATE TEMP TABLE graded_weights AS\n"
+            "  SELECT t.geoid, h.grade,\n"
+            "         ST_Area(ST_Intersection(t.geom_m, h.geom_m)) / t.area_m2 AS w\n"
+            "  FROM tracts t CROSS JOIN holc_by_grade h\n"
+            "  WHERE ST_Intersects(t.geom_m, h.geom_m);\n"
+            "CREATE TEMP TABLE weights AS\n"
+            "  SELECT geoid, grade, w FROM graded_weights\n"
+            "  UNION ALL\n"
+            "  SELECT t.geoid, 'ungraded' AS grade,\n"
+            "         1.0 - coalesce((SELECT sum(w) FROM graded_weights g WHERE g.geoid = t.geoid), 0) AS w\n"
+            "  FROM tracts t;\n"
+            "SELECT grade,\n"
+            "       round(100.0 * sum(wt.w * h.n_denial) / nullif(sum(wt.w * h.n_orig) + sum(wt.w * h.n_denial), 0), 1) AS denial_rate_pct\n"
+            "FROM weights wt JOIN hmda h ON h.geoid = wt.geoid\n"
+            "GROUP BY grade ORDER BY grade;\n"
+            "-- -> A 15.9, B 21.7, C 23.6, D 21.5, ungraded 20.9\n\n"
+            "-- Simpler centroid version (the mis-attribution trap this\n"
+            "-- flagship is built to avoid — see Joins above for why it\n"
+            "-- differs): join each tract's centroid to whichever HOLC\n"
+            "-- polygon contains it, then group/count normally.\n"
+            "SELECT geoid,\n"
+            "       (SELECT h.grade FROM holc_by_grade h\n"
+            "        WHERE ST_Contains(h.geom_m, ST_Centroid(t.geom_m)) LIMIT 1) AS grade\n"
+            "FROM tracts t;"
+        ),
+    },
     "city-blocks": {
         "fields": {"Name": "city block number (string); numbering grew "
                            "outward from the riverfront",
@@ -1082,7 +1278,7 @@ def join_section(coll_id: str) -> list:
         f"  JOIN '{right_url}' p\n"
         f"    ON {spec['on']}\n")
     if spec["mode"] == "aggregate":
-        sql += "  GROUP BY p.NHD_NAME, p.geometry\n"
+        sql += f"  GROUP BY {spec.get('group', 'p.NHD_NAME, p.geometry')}\n"
     elif spec["mode"] == "summary":
         sql += f"  GROUP BY {spec['group']}\n"
     sql += f") TO '{coll_id}-geo.parquet' (FORMAT PARQUET, COMPRESSION ZSTD);"
@@ -1262,6 +1458,37 @@ def collection_agents(coll_id: str) -> str:
                 f"[PSS 2023-24]({AREA_SCHOOLS_PSS_URL}) public-use data "
                 "(IES), Missouri, St. Louis city + county. Both are federal "
                 f"works, public domain under 17 U.S.C. § 105 ({src['license_url']}). "
+                f"Synced {coll.get('updated', '')}.", ""]
+        return "\n".join(out)
+    if coll_id == "tornado-assistance":
+        from sources import OPENFEMA_IHP_DATASET_PAGE
+        out += ["## Links", "",
+                f"- [View on the data browser]({BROWSER}/#/{rel}/collection.json) "
+                "— map, styles, legends, downloads",
+                f"- [Browse on Source Cooperative]({BROWSE}/{rel}/) — rendered "
+                "README and file listing",
+                f"- [OpenFEMA dataset page & field dictionary]"
+                f"({OPENFEMA_IHP_DATASET_PAGE})",
+                "", "## Provenance", "",
+                "FEMA's OpenFEMA v2 API — **not** City of St. Louis data. "
+                f"Source: {OPENFEMA_IHP_DATASET_PAGE}. Federal work, public "
+                f"domain under 17 U.S.C. § 105 ({src['license_url']}). "
+                f"Synced {coll.get('updated', '')}.", ""]
+        return "\n".join(out)
+    if coll_id == "mortgage-lending":
+        from sources import HMDA_FIELDS_PAGE, HMDA_YEARS
+        out += ["## Links", "",
+                f"- [View on the data browser]({BROWSER}/#/{rel}/collection.json) "
+                "— map, styles, legends, downloads",
+                f"- [Browse on Source Cooperative]({BROWSE}/{rel}/) — rendered "
+                "README and file listing",
+                f"- [FFIEC HMDA LAR data fields]({HMDA_FIELDS_PAGE})",
+                f"- [FFIEC HMDA Data Browser](https://ffiec.cfpb.gov/data-browser/)",
+                "", "## Provenance", "",
+                "FFIEC/CFPB HMDA Loan Application Register — **not** City "
+                f"of St. Louis data. Filing years {HMDA_YEARS[0]}-"
+                f"{HMDA_YEARS[-1]}. No explicit per-dataset license found; "
+                f"a federal work, treated as public domain ({src['license_url']}). "
                 f"Synced {coll.get('updated', '')}.", ""]
         return "\n".join(out)
     if src.get("external"):

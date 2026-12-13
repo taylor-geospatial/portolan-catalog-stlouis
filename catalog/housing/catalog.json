@@ -102,7 +102,13 @@
       "href": "./housing-conservation-inspections/collection.json",
       "type": "application/json",
       "title": "Housing Conservation Inspections"
+    },
+    {
+      "rel": "child",
+      "href": "./mortgage-lending/collection.json",
+      "type": "application/json",
+      "title": "Mortgage Lending (HMDA LAR) \u2014 St. Louis City"
     }
   ],
-  "updated": "2026-12-12T13:47:30+00:00"
+  "updated": "2026-12-13T21:30:01+00:00"
 }

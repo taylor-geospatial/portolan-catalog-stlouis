@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-13T09:34:01+00:00",
+  "generated": "2026-12-13T21:39:09+00:00",
   "note": "Size and sha2-256 multihash of the source files each collection mirrors \u2014 the City of St. Louis' own downloads, plus Metro Transit's GTFS archive \u2014 as served at the time above. Written by tools/fetch_source_meta.py; consumed by tools/finalize_stac.py to emit `source`-role assets.",
   "collections": {
     "wards": [
@@ -817,6 +817,44 @@
         "type": "application/zip",
         "size": 3970317,
         "checksum": "1220b9c85d08071b9e85bca5678e56fc9d78da0af97774703e4f332775f58283f01f"
+      }
+    ],
+    "mortgage-lending": [
+      {
+        "key": "source-2022",
+        "primary": true,
+        "url": "https://ffiec.cfpb.gov/v2/data-browser-api/view/csv?years=2022&counties=29510",
+        "title": "FFIEC HMDA LAR 2022 \u2014 St. Louis city (CSV)",
+        "type": "text/csv",
+        "size": 4705481,
+        "checksum": "122082411a82b53a34861c820dc9cbd7bbb1777bc97ad15a29e135ac4eb1a0fd5009"
+      },
+      {
+        "key": "source-2023",
+        "primary": true,
+        "url": "https://ffiec.cfpb.gov/v2/data-browser-api/view/csv?years=2023&counties=29510",
+        "title": "FFIEC HMDA LAR 2023 \u2014 St. Louis city (CSV)",
+        "type": "text/csv",
+        "size": 3416330,
+        "checksum": "1220303641bbebb85f315a6a3686cf42fea4e8b46fb05cdebd10b172747c5d4b496c"
+      },
+      {
+        "key": "source-2024",
+        "primary": true,
+        "url": "https://ffiec.cfpb.gov/v2/data-browser-api/view/csv?years=2024&counties=29510",
+        "title": "FFIEC HMDA LAR 2024 \u2014 St. Louis city (CSV)",
+        "type": "text/csv",
+        "size": 3688276,
+        "checksum": "12201ccda768589501a9f102e1ba02fd996205f5498f733b01abf5aec0d3bcc82185"
+      },
+      {
+        "key": "source-2025",
+        "primary": true,
+        "url": "https://ffiec.cfpb.gov/v2/data-browser-api/view/csv?years=2025&counties=29510",
+        "title": "FFIEC HMDA LAR 2025 \u2014 St. Louis city (CSV)",
+        "type": "text/csv",
+        "size": 4020480,
+        "checksum": "1220ac6e78c4729fb92b6df1e01d09dc79317fff2995b509f74f01b39ddb1d82174d"
       }
     ]
   }

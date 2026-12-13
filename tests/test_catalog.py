@@ -246,6 +246,13 @@ def check_source_manifest() -> None:
     The primary entries duplicate SOURCES' `url`/`urls` so each file can carry
     its own title, and a duplicate that stops matching would advertise the
     wrong origin — the one thing a source asset exists to get right.
+
+    `paginated_query` exempts a source the same way `crime_scrape`/
+    `dashboard_scrape` already do: tornado-assistance's OpenFEMA endpoint has
+    no single URL that returns the whole dataset in one GET (the server caps
+    each response at 1000-10000 rows, confirmed 2026-12-13), unlike
+    demolition-permits/vacant-buildings' single-GET live feeds, which do get
+    a `source` asset. A `rel: via` link covers it instead.
     """
     import sys
     sys.path.insert(0, str(ROOT / "tools"))
@@ -257,7 +264,9 @@ def check_source_manifest() -> None:
         expected = set()
         if src.get("urls"):
             expected = set(src["urls"])
-        elif src.get("url") and not src.get("crime_scrape") and not src.get("dashboard_scrape"):
+        elif (src.get("url") and not src.get("crime_scrape")
+              and not src.get("dashboard_scrape")
+              and not src.get("paginated_query")):
             expected = {src["url"]}
         listed = {e["url"] for e in source_files(cid) if e["primary"]}
         if expected != listed:
@@ -305,8 +314,8 @@ def main() -> int:
             if coll_dir.is_dir() and (coll_dir / "collection.json").exists():
                 n_colls += 1
                 check_collection(coll_dir)
-    if n_colls != 77:
-        err(f"expected 77 collections across groups, got {n_colls}")
+    if n_colls != 79:
+        err(f"expected 79 collections across groups, got {n_colls}")
 
     if errors:
         print(f"FAIL ({len(errors)}):")

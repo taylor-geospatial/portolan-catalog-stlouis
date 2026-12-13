@@ -4,6 +4,8 @@ List of housing conservation inspections performed by Building Division inspecto
 
 ![st-louis](https://img.shields.io/badge/st--louis-blue) ![missouri](https://img.shields.io/badge/missouri-blue) ![open-data](https://img.shields.io/badge/open--data-blue) ![housing](https://img.shields.io/badge/housing-blue) ![conservation](https://img.shields.io/badge/conservation-blue) ![inspections](https://img.shields.io/badge/inspections-blue)
 
+*Working with this data from code or an LLM agent? Read [AGENTS.md](AGENTS.md) — fields, quirks, joins, and runnable queries.*
+
 ## Spatial Coverage
 
 - **Bounding Box**: [-90.31725061022719, 38.54002086337142, -90.18627056982837, 38.72909921502287]

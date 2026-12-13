@@ -1,6 +1,6 @@
 # AGENTS.md — Law, Safety, and Justice
 
-Department sub-catalog with 4 collections. Access pattern for each:
+Department sub-catalog with 5 collections. Access pattern for each:
 
 ```sql
 INSTALL httpfs; LOAD httpfs;  -- DuckDB
@@ -12,6 +12,8 @@ SELECT * FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/law-s
 SELECT * FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/law-safety-and-justice/siren-locations/siren-locations.parquet' LIMIT 5;
 -- May 2025 Tornado Damage
 SELECT * FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/law-safety-and-justice/tornado-damage-2025/tornado-damage-2025.parquet' LIMIT 5;
+-- Tornado Assistance Registrations (FEMA DR-4877)
+SELECT * FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/law-safety-and-justice/tornado-assistance/tornado-assistance.parquet' LIMIT 5;
 ```
 
 Each collection has its own AGENTS.md with fields, quirks, and joins. Root catalog: `https://data.source.coop/tge-labs/st-louis-open-data-mirror/catalog.json`.

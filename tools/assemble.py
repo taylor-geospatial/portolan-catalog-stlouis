@@ -307,6 +307,107 @@ def assemble(coll_id: str) -> dict:
         return {"rows": int(n), "tabular": True,
                 "source_file": f"{len(list(norm.glob('*.csv')))} yearly CSVs merged"}
 
+    # Tornado Assistance (FEMA DR-4877 IHP registrations): curate OpenFEMA's
+    # ~100-field schema down to the analytically useful columns (see the long
+    # sources.py comment for the full rationale) and decode the two coded
+    # text columns using FEMA's own data dictionary
+    # (fema.gov/openfema-data-page/individuals-and-households-program-valid-
+    # registrations-v2) rather than shipping bare codes. No PII: the public
+    # registrations feed carries no applicant name/address — city/zip and a
+    # block-group-level geocode are the finest location on offer, and FEMA's
+    # own dictionary confirms every kept field is a count, amount, flag, or
+    # coded category, never free text.
+    if coll_id == "tornado-assistance":
+        raw = STAGING / coll_id / "data" / "tornado-assistance.jsonl"
+        run(["duckdb", "-c", f"""
+            COPY (
+              SELECT
+                id, disasterNumber,
+                -- A naive TIMESTAMP cast of an ISO "...Z" string silently
+                -- applies the session's local time zone (measured
+                -- 2026-12-13 on this host: America/Chicago, shifting the
+                -- one declarationDate 5 hours into the *previous* day).
+                -- Cast through TIMESTAMPTZ -> UTC wall clock instead.
+                TRY_CAST(declarationDate AS TIMESTAMPTZ) AT TIME ZONE 'UTC'
+                  AS declarationDate,
+                county, fips, censusGeoid, censusYear,
+                damagedCity, damagedZipCode, grossIncome,
+                ownRent,
+                CASE ownRent WHEN 'O' THEN 'Owner' WHEN 'R' THEN 'Renter'
+                     ELSE NULL END AS ownRent_desc,
+                residenceType,
+                CASE residenceType
+                  WHEN 'A' THEN 'Apartment' WHEN 'B' THEN 'Boat'
+                  WHEN 'C' THEN 'Condo' WHEN 'H' THEN 'House/Duplex'
+                  WHEN 'M' THEN 'Mobile Home' WHEN 'N' THEN 'Non-Traditional'
+                  WHEN 'O' THEN 'Other' WHEN 'TH' THEN 'Townhouse'
+                  WHEN 'T' THEN 'Travel Trailer'
+                  WHEN 'ALF' THEN 'Assisted Living Facility'
+                  WHEN 'MIL' THEN 'Military Housing'
+                  WHEN 'CD' THEN 'College Dorm'
+                  WHEN 'CF' THEN 'Correctional Facility'
+                  ELSE NULL END AS residenceType_desc,
+                homeOwnersInsurance, floodInsurance,
+                ihpEligible, ihpAmount, haAmount, onaAmount,
+                habitabilityRepairsRequired, destroyed,
+                roofDamage, rpfvl, ppfvl,
+                rentalAssistanceEligible, rentalAssistanceAmount,
+                tsaCheckedIn
+              FROM read_json_auto('{raw}')
+            ) TO '{out}' (FORMAT PARQUET, COMPRESSION ZSTD, ROW_GROUP_SIZE 20000)
+        """])
+        n = subprocess.run(
+            ["duckdb", "-noheader", "-list", "-c", f"SELECT count(*) FROM '{out}'"],
+            capture_output=True, text=True).stdout.strip()
+        return {"rows": int(n), "tabular": True,
+                "source_file": str(raw.relative_to(ROOT))}
+
+    # Mortgage Lending (HMDA LAR): merge the four filing-year CSVs (2022-2025,
+    # chosen for Census-tract-vintage consistency with acs-tracts — see
+    # sources.py) and curate the public LAR's 99-column schema down to the
+    # equity-relevant subset: derived single-category race/ethnicity/sex,
+    # the loan/application action and its decode, denial reasons, loan and
+    # tract economics. No applicant-identifying fields exist in the public
+    # LAR at all.
+    if coll_id == "mortgage-lending":
+        data = STAGING / coll_id / "data"
+        cols = ("activity_year, lei, state_code, county_code, census_tract, "
+               "conforming_loan_limit, derived_loan_product_type, "
+               "derived_dwelling_category, derived_ethnicity, derived_race, "
+               "derived_sex, action_taken, "
+               "CASE action_taken "
+               "  WHEN '1' THEN 'Loan originated' "
+               "  WHEN '2' THEN 'Application approved but not accepted' "
+               "  WHEN '3' THEN 'Application denied' "
+               "  WHEN '4' THEN 'Application withdrawn by applicant' "
+               "  WHEN '5' THEN 'File closed for incompleteness' "
+               "  WHEN '6' THEN 'Purchased loan' "
+               "  WHEN '7' THEN 'Preapproval request denied' "
+               "  WHEN '8' THEN 'Preapproval request approved but not accepted' "
+               "  ELSE NULL END AS action_taken_desc, "
+               "purchaser_type, preapproval, loan_type, loan_purpose, "
+               "lien_status, loan_amount, loan_to_value_ratio, interest_rate, "
+               "rate_spread, hoepa_status, property_value, occupancy_type, "
+               "income, debt_to_income_ratio, applicant_age, "
+               "\"co-applicant_age\", applicant_age_above_62, "
+               "\"denial_reason-1\", \"denial_reason-2\", \"denial_reason-3\", "
+               "\"denial_reason-4\", tract_population, "
+               "tract_minority_population_percent, "
+               "ffiec_msa_md_median_family_income, "
+               "tract_to_msa_income_percentage, tract_owner_occupied_units, "
+               "tract_one_to_four_family_homes")
+        run(["duckdb", "-c", f"""
+            COPY (
+              SELECT {cols}
+              FROM read_csv('{data}/*.csv', union_by_name=true, all_varchar=true)
+            ) TO '{out}' (FORMAT PARQUET, COMPRESSION ZSTD, ROW_GROUP_SIZE 20000)
+        """])
+        n = subprocess.run(
+            ["duckdb", "-noheader", "-list", "-c", f"SELECT count(*) FROM '{out}'"],
+            capture_output=True, text=True).stdout.strip()
+        return {"rows": int(n), "tabular": True,
+                "source_file": f"{len(list(data.glob('*.csv')))} yearly CSVs merged"}
+
     # Demolition permits: the city publishes no bulk file for this dataset,
     # only the live stlcitypermits.com feed (a ~30-day snapshot of
     # pending/recent applications — see sources.py). One JSON array, straight

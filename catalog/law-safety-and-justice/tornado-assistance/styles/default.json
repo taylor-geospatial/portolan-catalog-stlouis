@@ -1,0 +1,70 @@
+{
+  "version": 8,
+  "name": "Total IHP assistance by block group",
+  "metadata": {
+    "description": "FEMA DR-4877 Individual and Households Program registrations, aggregated to the block group FEMA's own geocode (censusGeoid) assigns each registration to, stepped by total approved IHP dollars (Housing + Other Needs Assistance). Block groups with no registration are not tiled."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../tornado-assistance.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "tornado-assistance-legend",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "tornado-assistance",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "get",
+            "total_ihp_amount"
+          ],
+          "#eef3f6",
+          1000,
+          "#c6dbe8",
+          10000,
+          "#8fbdd6",
+          100000,
+          "#5591b5",
+          500000,
+          "#2d6a8e",
+          1500000,
+          "#174054"
+        ],
+        "fill-opacity": 0
+      }
+    },
+    {
+      "id": "fill",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "tornado-assistance",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "get",
+            "total_ihp_amount"
+          ],
+          "#eef3f6",
+          1000,
+          "#c6dbe8",
+          10000,
+          "#8fbdd6",
+          100000,
+          "#5591b5",
+          500000,
+          "#2d6a8e",
+          1500000,
+          "#174054"
+        ],
+        "fill-opacity": 0.78,
+        "fill-outline-color": "#ffffff00"
+      }
+    }
+  ]
+}

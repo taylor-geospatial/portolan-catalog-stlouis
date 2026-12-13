@@ -1,0 +1,66 @@
+{
+  "version": 8,
+  "name": "Registrations by block group",
+  "metadata": {
+    "description": "Count of valid registrations per block group \u2014 where people applied for help, independent of how much they received."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../tornado-assistance.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "tornado-assistance-legend",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "tornado-assistance",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "get",
+            "n_registrations"
+          ],
+          "#eef3f6",
+          5,
+          "#c6dbe8",
+          20,
+          "#8fbdd6",
+          75,
+          "#5591b5",
+          200,
+          "#174054"
+        ],
+        "fill-opacity": 0
+      }
+    },
+    {
+      "id": "fill",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "tornado-assistance",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "get",
+            "n_registrations"
+          ],
+          "#eef3f6",
+          5,
+          "#c6dbe8",
+          20,
+          "#8fbdd6",
+          75,
+          "#5591b5",
+          200,
+          "#174054"
+        ],
+        "fill-opacity": 0.78,
+        "fill-outline-color": "#ffffff00"
+      }
+    }
+  ]
+}

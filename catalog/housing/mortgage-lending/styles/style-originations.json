@@ -1,0 +1,74 @@
+{
+  "version": 8,
+  "name": "Loans originated by tract (2025)",
+  "metadata": {
+    "description": "Count of originated loans (action_taken = 1) per tract, 2025 only."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../mortgage-lending.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "mortgage-lending-legend",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "mortgage-lending",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "get",
+            "n_originations"
+          ],
+          "#eef3f6",
+          10,
+          "#c6dbe8",
+          30,
+          "#8fbdd6",
+          75,
+          "#5591b5",
+          150,
+          "#174054"
+        ],
+        "fill-opacity": 0
+      }
+    },
+    {
+      "id": "fill",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "mortgage-lending",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "get",
+            "n_originations"
+          ],
+          "#eef3f6",
+          10,
+          "#c6dbe8",
+          30,
+          "#8fbdd6",
+          75,
+          "#5591b5",
+          150,
+          "#174054"
+        ],
+        "fill-opacity": 0.78,
+        "fill-outline-color": "#ffffff00"
+      },
+      "filter": [
+        "==",
+        [
+          "get",
+          "year"
+        ],
+        "2025"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+ "collection": "mortgage-lending",
+ "title": "Mortgage Lending (HMDA LAR) \u2014 St. Louis City",
+ "portal_page": "https://ffiec.cfpb.gov/documentation/publications/loan-level-datasets/lar-data-fields",
+ "department": "Federal Financial Institutions Examination Council (FFIEC)",
+ "source": "https://ffiec.cfpb.gov/v2/data-browser-api/view/csv?years=2025&counties=29510",
+ "source_type": "static",
+ "synced": "2026-12-13T21:30:01+00:00",
+ "fetch": {
+  "status": "ok",
+  "files": [
+   "hmda_2022.csv",
+   "hmda_2023.csv",
+   "hmda_2024.csv",
+   "hmda_2025.csv"
+  ],
+  "digests": [
+   {
+    "file": "hmda_2022.csv",
+    "sha256": "82411a82b53a34861c820dc9cbd7bbb1777bc97ad15a29e135ac4eb1a0fd5009",
+    "bytes": 4705481
+   },
+   {
+    "file": "hmda_2023.csv",
+    "sha256": "303641bbebb85f315a6a3686cf42fea4e8b46fb05cdebd10b172747c5d4b496c",
+    "bytes": 3416330
+   },
+   {
+    "file": "hmda_2024.csv",
+    "sha256": "1ccda768589501a9f102e1ba02fd996205f5498f733b01abf5aec0d3bcc82185",
+    "bytes": 3688276
+   },
+   {
+    "file": "hmda_2025.csv",
+    "sha256": "ac6e78c4729fb92b6df1e01d09dc79317fff2995b509f74f01b39ddb1d82174d",
+    "bytes": 4020480
+   }
+  ]
+ }
+}

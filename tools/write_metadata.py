@@ -141,6 +141,8 @@ EXAMPLE_COL = {
     "lodes-commutes": "work_in_city", "holc-redlining": "grade",
     "cdc-places": None,
     "transit-stops": "modes", "transit-routes": "route_type_name",
+    "tornado-assistance": "residenceType_desc",
+    "mortgage-lending": "action_taken_desc",
 }
 
 
@@ -334,6 +336,92 @@ def area_schools_processing_notes() -> str:
         "page that statute citation resolves to.")
 
 
+def tornado_assistance_processing_notes() -> str:
+    from sources import FEMA_FIPS, OPENFEMA_IHP_BASE, OPENFEMA_IHP_DATASET_PAGE
+    fips_list = " or ".join(f"fips eq '{f}'" for f in FEMA_FIPS)
+    return (
+        "Not a city-portal dataset: FEMA's OpenFEMA **v2** API "
+        f"({OPENFEMA_IHP_DATASET_PAGE}) — v1 of this dataset 404s. Paged "
+        "with OData `$filter`/`$top`/`$skip` ($top above 1000 is not "
+        "honored by the server):\n\n"
+        f"    {OPENFEMA_IHP_BASE}\n"
+        f"      ?$filter=disasterNumber eq 4877 and ({fips_list})\n\n"
+        "That one filter pulls BOTH St. Louis city (fips 29510, 14,716 "
+        "rows) and St. Louis County (fips 29189, 1,483 rows) — the storm's "
+        "damage path crossed the city/county line — 16,199 rows total "
+        "(measured 2026-12-13; 112 more rows FEMA attaches to disaster "
+        "4877 under some other county's fips are excluded).\n\n"
+        "Curated from OpenFEMA's ~100-field schema to the columns "
+        "documented in `table:columns`: declaration/geography, damage "
+        "assessment (destroyed, habitabilityRepairsRequired, roofDamage, "
+        "rpfvl/ppfvl), assistance amounts (ihpAmount/haAmount/onaAmount), "
+        "insurance flags, and the applicant's ownRent/residenceType, "
+        "decoded here from FEMA's own data dictionary into `_desc` "
+        "columns alongside the raw codes. Registrations are already "
+        "anonymized by FEMA — there is no applicant name, address, or "
+        "free-text field anywhere in this source's ~100 columns, so "
+        "nothing was dropped for privacy beyond the columns this mirror "
+        "simply does not carry.\n\n"
+        "`censusGeoid` is FEMA's own address-based geocode of the damaged "
+        "dwelling — a 12-character Census Block Group GEOID — and "
+        "disagrees with the applicant's self-reported `fips` for a real "
+        "fraction of rows: of the 14,716 city (fips 29510) registrations, "
+        "12,657 geocode into a city block group, 1,699 geocode into a "
+        "St. Louis *County* block group (addresses near the city line), "
+        "and 327 are FEMA's own `NO_INTERSECT` (no geocode at all). The "
+        "`-joined` block-group aggregate (`tools/make_joined_pmtiles.py`) "
+        "keys strictly on `censusGeoid` against `acs-block-groups`, which "
+        "is scoped to the city, so county-geocoded and NO_INTERSECT rows "
+        "are not part of that mapped aggregate — see AGENTS.md.\n\n"
+        "Converted straight to Parquet with DuckDB (no geometry; this is a "
+        "tabular source, the same reasoning as lodes-commutes). FEMA "
+        "keeps refreshing this dataset's rows until the disaster closes "
+        "out, so there is no checksummed `source` asset — see sources.py "
+        "rule 3's reasoning for a live, filtered query endpoint — only a "
+        f"`rel: via` link to {OPENFEMA_IHP_DATASET_PAGE}.")
+
+
+def mortgage_lending_processing_notes() -> str:
+    from sources import HMDA_FIELDS_PAGE, HMDA_YEARS, hmda_csv_url
+    return (
+        "Not a city-portal dataset: the FFIEC HMDA Data Browser's CSV "
+        "export API, one static file per filing year "
+        f"({hmda_csv_url(HMDA_YEARS[0])}, etc.). The endpoint 301-"
+        "redirects — a plain GET that does not follow redirects returns a "
+        "180-byte stub instead of the CSV (NOTES-data-findings.md); "
+        "Python's urllib follows redirects by default, so this is "
+        "fetched directly rather than through curl.\n\n"
+        f"Years {HMDA_YEARS[0]}-{HMDA_YEARS[-1]} were merged, not the "
+        "full 2019-2025 range evaluated: HMDA's `census_tract` switched "
+        "from 2010-vintage to 2020-vintage Census tract numbering "
+        "starting with the 2022 filing year (measured 2026-12-13: county "
+        "29510's distinct tract set is IDENTICAL between 2022 and 2025; "
+        "2019 and 2021 each differ from 2025 by 4 tracts renumbered in "
+        "the 2020 Census). `acs-tracts` here is GENZ2024 (2020-vintage) "
+        f"geometry, so {HMDA_YEARS[0]}-{HMDA_YEARS[-1]} is the "
+        "tract-vintage-consistent range; shipping 2019-2021 too would "
+        "silently mis-join those 4 tracts' loans onto the wrong "
+        "(now-dissolved) tract polygons in the `-joined` aggregate.\n\n"
+        "Curated from the public LAR's 99-column schema to the "
+        "equity-relevant subset documented in `table:columns`: CFPB's own "
+        "single-category `derived_race`/`derived_ethnicity`/`derived_sex` "
+        "(not the raw 5-slot applicant_race-1..5/ethnicity-1..5 fields, "
+        "which this collection drops), `action_taken` (decoded into "
+        "`action_taken_desc` from FFIEC's own code list), denial reasons, "
+        "and loan/tract economics. The public LAR carries no "
+        "applicant-identifying field at all — no name, address, or exact "
+        "age (`applicant_age` ships pre-banded, e.g. \"25-34\") — HMDA's "
+        "own privacy-protection rules strip those before publication, so "
+        "nothing was dropped here for privacy beyond the columns this "
+        "mirror does not carry.\n\n"
+        "Converted straight to Parquet with DuckDB (no geometry; `year` "
+        "comes from `activity_year`). Each filing year's CSV is a fixed "
+        "historical file once published, unlike OpenFEMA's live query "
+        "above, so every year is a checksummed `source` asset. Field "
+        "meanings are from FFIEC's own [LAR data fields documentation]"
+        f"({HMDA_FIELDS_PAGE}).")
+
+
 # Collections whose Parquet has no geometry of its own, and whose map layer is
 # therefore built by running the documented join against a geometry
 # collection (tools/make_joined_pmtiles.py).
@@ -351,6 +439,8 @@ JOIN_NOTE = {
     "building-inspections": ("parcels", "parcel handle"),
     "housing-conservation-inspections": ("parcels", "parcel handle"),
     "vacant-buildings": ("parcels", "parcel handle"),
+    "tornado-assistance": ("acs-block-groups", "census block group GEOID"),
+    "mortgage-lending": ("acs-tracts", "census tract GEOID"),
 }
 
 
@@ -583,6 +673,10 @@ def processing_notes(coll_id: str) -> str:
         return gtfs_processing_notes(coll_id)
     if coll_id == "area-schools":
         return area_schools_processing_notes()
+    if coll_id == "tornado-assistance":
+        return tornado_assistance_processing_notes()
+    if coll_id == "mortgage-lending":
+        return mortgage_lending_processing_notes()
     if src.get("external"):
         return msd_cso_processing_notes()
     origin = src.get("service") or src.get("url")

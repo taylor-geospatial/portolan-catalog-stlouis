@@ -1,7 +1,7 @@
 # City of St. Louis Open Data — Cloud-Native Mirror
 
 **[🗺️ Open the St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/)** — map
-preview, legends, schema, and direct downloads for all 77 collections ·
+preview, legends, schema, and direct downloads for all 79 collections ·
 [Browse on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror)
 
 A cloud-native mirror of the most-used datasets from the
@@ -12,10 +12,21 @@ following the [Portolan spec](https://github.com/portolan-sdi/portolan-spec).
 Not an official city service.
 
 - Catalog root: `https://data.source.coop/tge-labs/st-louis-open-data-mirror/catalog.json`
-- 77 collections in 12 topic catalogs: 58 city (one regional-agency, one
+- 79 collections in 12 topic catalogs: 60 city (one regional-agency, three
   federal) datasets (geospatial + parcel-joinable tabular, including 1.48M
   geocoded 311 requests), 10 `overture-*` collections, 6 `demographics/`
   collections, 2 `transit-*` collections, and `government/stlouis-gazetteer`
+- `law-safety-and-justice/tornado-assistance` and `housing/mortgage-lending`
+  are the two newest federal, not-city, collections: FEMA DR-4877 Individual
+  and Households Program registrations for the May 2025 St. Louis tornado
+  (block-group keyed, joined to `demographics/acs-block-groups`) and FFIEC/
+  CFPB HMDA mortgage-lending records for St. Louis city, 2022–2025
+  (tract-keyed, joined to `demographics/acs-tracts`). Both ship a `-joined`
+  GeoParquet + PMTiles companion built by the documented join, the same
+  pattern as the permit/sales tabular collections above. Their AGENTS.md
+  files carry the areal-vs-centroid HOLC-overlay method for the mortgage
+  denial-rate-by-redlining-grade question and the block-group damage-path
+  queries for tornado assistance.
 - `environment/msd-cso-areas` is likewise not city data: it is Missouri
   Department of Natural Resources' own statewide ArcGIS service, filtered
   to the one feature for the Metropolitan St. Louis Sewer District's
