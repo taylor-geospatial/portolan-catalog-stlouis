@@ -35,7 +35,7 @@ official city service.
 - [Business and Industry](business-and-industry/README.md) — 8 collections
 - [Transportation, Infrastructure, and Utilities](transportation-infrastructure-and-utilities/README.md) — 9 collections
 - [Law, Safety, and Justice](law-safety-and-justice/README.md) — 5 collections
-- [Environment](environment/README.md) — 8 collections
+- [Environment](environment/README.md) — 9 collections
 - [Leisure and Culture](leisure-and-culture/README.md) — 1 collection
 - [Health](health/README.md) — 2 collections
 - [Community](community/README.md) — 1 collection

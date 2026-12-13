@@ -1,7 +1,7 @@
 # AGENTS.md — City of St. Louis Open Data (Cloud-Native Mirror)
 
-79 collections mirrored from the [City of St. Louis open data
-portal](https://www.stlouis-mo.gov/data/) as GeoParquet, 77 of them also as PMTiles. Everything is
+80 collections mirrored from the [City of St. Louis open data
+portal](https://www.stlouis-mo.gov/data/): 79 as GeoParquet, 77 of them also as PMTiles, and 1 as a cloud-optimized GeoTIFF. Everything is
 range-readable over HTTPS — no download needed.
 
 ## Access pattern

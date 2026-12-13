@@ -1,6 +1,9 @@
 # Generated data artifacts — regenerable from staging sources, never committed
 catalog/**/*.parquet
 catalog/**/*.pmtiles
+# environment/canopy-height-2020's COG: 232 MB, rebuilt by
+# tools/build_canopy_height.py from the Meta/WRI tiles on S3.
+catalog/**/*.tif
 # `portolan add --pmtiles` (CLI 0.10) also writes its own <id>.thumb.jpg.
 # This catalog's thumbnails are thumbnail.png from tools/make_thumbnails.sh,
 # so the CLI's jpg is a build by-product; finalize_stac.py drops the asset

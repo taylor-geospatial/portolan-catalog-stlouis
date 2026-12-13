@@ -61,12 +61,36 @@ def _body(file):
     return file
 
 
+# The gateway serves whatever Content-Type the upload set, and obstore's
+# path does not set one, which is why every file already on this prefix is
+# `binary/octet-stream`. The boto3 fallback at least gets its own right: a
+# COG has a media type that a client can act on (the copernicus-dem mirror
+# serves exactly this string), and getting it wrong on a 220 MB raster is
+# worse than on a 3 KB json.
+CONTENT_TYPES = {
+    ".tif": "image/tiff; application=geotiff; profile=cloud-optimized",
+    ".tiff": "image/tiff; application=geotiff; profile=cloud-optimized",
+    ".parquet": "application/vnd.apache.parquet",
+    ".pmtiles": "application/vnd.pmtiles",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".json": "application/json",
+    ".md": "text/markdown",
+    ".yaml": "application/yaml",
+}
+
+
 def _route(store, path, file, kw):
     """Returns (handled, result, body). Large bodies go to boto3."""
     body = _body(file)
     if isinstance(body, bytes) and len(body) > BIG and "mode" not in kw:
-        _s3.put_object(Bucket=BUCKET, Key=path, Body=body)
-        print(f"   [boto3] {path} ({len(body) / 1048576:.1f} MB)", flush=True)
+        extra = {}
+        ct = CONTENT_TYPES.get(Path(path).suffix.lower())
+        if ct:
+            extra["ContentType"] = ct
+        _s3.put_object(Bucket=BUCKET, Key=path, Body=body, **extra)
+        print(f"   [boto3] {path} ({len(body) / 1048576:.1f} MB)"
+              f"{' ' + ct if ct else ''}", flush=True)
         return True, None, body
     return False, None, body
 

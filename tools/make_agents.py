@@ -18,6 +18,7 @@ from sources import SOURCES, coll_rel
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "catalog"
 BASE = "https://data.source.coop/tge-labs/st-louis-open-data-mirror"
+COG_TYPE = "image/tiff; application=geotiff; profile=cloud-optimized"
 # Human-facing markdown links use source.coop so pages render in the browser
 BROWSE = "https://source.coop/tge-labs/st-louis-open-data-mirror"
 BROWSER = "https://research.taylorgeospatial.org/stlouis-data-browser"
@@ -1560,8 +1561,22 @@ def root_agents() -> str:
         if any(link.get("rel") == "pmtiles"
                for link in json.loads(f.read_text()).get("links", []))
     )
-    formats = ("GeoParquet and PMTiles" if n_tiled == n_collections
+    # environment/canopy-height-2020 is a raster, not GeoParquet. Counted
+    # from its COG media type so the sentence below never claims a
+    # cloud-optimized GeoTIFF is a parquet file.
+    n_raster = sum(
+        1 for f in collection_files
+        if any(a.get("type") == COG_TYPE for a in
+               json.loads(f.read_text()).get("assets", {}).values())
+    )
+    n_vector = n_collections - n_raster
+    formats = ("GeoParquet and PMTiles" if n_tiled == n_vector
                else f"GeoParquet, {n_tiled} of them also as PMTiles")
+    raster_clause = ""
+    if n_raster:
+        raster_clause = (
+            f", and {n_raster} as "
+            f"{'a cloud-optimized GeoTIFF' if n_raster == 1 else 'cloud-optimized GeoTIFFs'}")
     parcels_n = _row_count("parcels")
     # Prefer the local build artifact; fall back to the published URL so a
     # root-AGENTS.md-only regen works on a clone with no local parquet
@@ -1574,7 +1589,7 @@ def root_agents() -> str:
     return f"""# AGENTS.md — City of St. Louis Open Data (Cloud-Native Mirror)
 
 {n_collections} collections mirrored from the [City of St. Louis open data
-portal](https://www.stlouis-mo.gov/data/) as {formats}. Everything is
+portal](https://www.stlouis-mo.gov/data/): {n_vector} as {formats}{raster_clause}. Everything is
 range-readable over HTTPS — no download needed.
 
 ## Access pattern
