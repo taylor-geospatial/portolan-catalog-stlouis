@@ -301,6 +301,17 @@
       "file:size": 310926,
       "file:checksum": "1220bbda47a977f56f5fb5e5eee3e02d12d07f67afa415e6545d44ad81b51ac747cd"
     },
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "roles": [
+        "thumbnail"
+      ],
+      "title": "Mortgage Lending (HMDA LAR) \u2014 St. Louis City rendered with the default style",
+      "description": "The default style rendered over the collection's extent, for catalog browsing.",
+      "file:size": 242823,
+      "file:checksum": "12207b40efddfaf7f5ac5681d3af794a74c49524c35ca1bfe8b086f7cfc9a20a8909"
+    },
     "styles/default": {
       "href": "./styles/default.json",
       "type": "application/vnd.mapbox.style+json",

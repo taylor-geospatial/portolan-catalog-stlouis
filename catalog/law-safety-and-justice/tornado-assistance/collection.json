@@ -241,6 +241,17 @@
       "file:size": 281156,
       "file:checksum": "122008ea60ac72283f55c345bc041b98ca82384ae122120f12640c79e9a388387a79"
     },
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "roles": [
+        "thumbnail"
+      ],
+      "title": "Tornado Assistance Registrations (FEMA DR-4877) rendered with the default style",
+      "description": "The default style rendered over the collection's extent, for catalog browsing.",
+      "file:size": 254488,
+      "file:checksum": "1220b2fb7bb0142d253ec4d8dc5307719f2f7ae545a2b93ddf671e832154214743d7"
+    },
     "styles/default": {
       "href": "./styles/default.json",
       "type": "application/vnd.mapbox.style+json",

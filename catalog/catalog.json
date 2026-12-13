@@ -127,8 +127,8 @@
   "stac_extensions": [
     "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
   ],
-  "portolan:total_size_bytes": 950026097,
-  "portolan:asset_count": 484,
+  "portolan:total_size_bytes": 950523408,
+  "portolan:asset_count": 486,
   "portolan:collection_count": 79,
   "updated": "2026-12-13T21:30:01+00:00",
   "providers": [
