@@ -69,6 +69,12 @@
     },
     {
       "rel": "child",
+      "href": "./canopy-height-2020/collection.json",
+      "type": "application/json",
+      "title": "Tree Canopy Height 2020 (1 m)"
+    },
+    {
+      "rel": "child",
       "href": "./overture-land/collection.json",
       "type": "application/json",
       "title": "Overture Land"
@@ -86,5 +92,5 @@
       "title": "Overture Water"
     }
   ],
-  "updated": "2026-12-12T14:47:51+00:00"
+  "updated": "2026-12-13T21:55:04+00:00"
 }

@@ -156,6 +156,85 @@ lives in `catalog/` and is synced 1:1 to
    either slips. Row groups stay at 4,096 rows: bigger groups mean bigger
    range reads for one lookup.
 
+10. **The canopy-height raster is the one COG, and it owns its own
+    metadata.** `environment/canopy-height-2020` is the catalog's first and
+    only raster: a single cloud-optimized GeoTIFF of 1 m tree-canopy height
+    from the Meta / World Resources Institute Canopy Height Model v2
+    (`dinov3_global_chm_v2_ml3`, two zoom-10 quadkeys on
+    `s3://dataforgood-fb-data`, anonymous read), built by
+    `tools/build_canopy_height.py`. Like the gazetteer it is deliberately
+    **not** in `tools/sources.py`, so `fetch`/`assemble`/`make_styles`/
+    `make_pmtiles`/`finalize_stac`/`write_metadata`/`make_agents` all skip
+    it, and its `collection.json`, `README.md`, `AGENTS.md`, `thumbnail.png`
+    and its child link in `environment/catalog.json` come from that one
+    script. Never hand-edit its outputs. What is different about a raster
+    here:
+    - **No GeoParquet, no PMTiles, no MapLibre style.** Portolan treats a
+      continuous COG carrying embedded min/max statistics as self-rendering
+      ("render from source" in core.md), so a style asset is not just
+      unnecessary — rashid's `PTL-VIZ-002` *demands* one if the COG carries
+      the `visual` role. The asset is `roles: ["data"]` and nothing else.
+      The colour ramp lives in the collection's `renders` object
+      (`colormap_name: ylgn`, `rescale: [[0, 25]]`), which is what
+      portolan-browser's deck.gl COG layer reads. A `renders` entry without
+      `rescale` silently saturates: the browser's default is `[0, 1]`, not
+      the data range.
+    - **Statistics are a MUST, embedded, at creation time.** Built with
+      `gdal_translate -of COG -stats` under `GDAL_PAM_ENABLED=NO`, so
+      min/max/mean/stddev/valid_percent land in the TIFF's `GDAL_METADATA`
+      tag and not in a `.aux.xml` sidecar, which the spec explicitly does
+      not accept. `rashid`'s `PTL-DAT-009`/`PTL-DAT-010` check this.
+    - **`BLOCKSIZE=256`, not the usual 512.** The raster is tall and narrow
+      (32,768 × 56,353). At 512 GDAL writes the 512 × 880 overview as
+      strips and `rio cogeo validate` fails it outright; stopping the
+      pyramid early instead leaves the coarsest level four tiles tall,
+      against OGC 21-026 `/req/optimized_geotiff/number`. 256 satisfies both
+      and is inside the spec's "no larger than a common screen viewport".
+    - **The source marks nodata with a mask band, not a nodata value**, and
+      stores 0 underneath it. Read naively those pixels publish as "0 m of
+      canopy" — a positive claim where the source makes none. Two obvious
+      fixes do not work: `gdal_translate` drops a mask band outright, and
+      `gdalwarp -dstnodata` honours a mask on a plain GeoTIFF (measured:
+      703,799 masked pixels in a 2,048 px test window came out as 255) but
+      **not through a `gdalbuildvrt` mosaic** — the whole-mosaic run produced
+      zero nodata pixels and the mistake was invisible until the build
+      counted them. What works is rewriting each VRT source as a
+      `ComplexSource` with `<UseMaskBand>true</UseMaskBand>` and
+      `<NODATA>255</NODATA>` (`mask_to_nodata_vrt()`), which survives the
+      mosaic. The build reports `histogram.count_255_nodata`; if that is 0,
+      the mask was lost again.
+    - **The region box is wider than the data.** `REGION_BBOX` runs
+      -90.75 → -89.95, 38.35 → 38.95, but the two quadkeys only cover
+      -90.3516 → -90.0 and 38.2727 → 38.8226. The published extent is the
+      *intersection*, computed and recorded in
+      `staging/canopy-height/build-report.json` rather than assumed. That
+      intersection does cover the whole City of St. Louis. Ten more
+      quadkeys (listed in the collection's AGENTS.md) would fill the box.
+    - **The COG is gitignored** (`catalog/**/*.tif`), like the parquet and
+      the tiles. `tests/test_catalog.py` exempts `.tif` from the LIGHT link
+      check alongside them, skips `table:columns` for any collection whose
+      assets carry the COG media type, and pins this collection's
+      `CC-BY-4.0` in `SELF_OWNED_LICENSE` — the first non-`other` licence
+      outside the census family, and the only one with a required
+      attribution string (reproduced in README.md and the collection's own
+      docs).
+    - **`portolan push` cannot publish it.** `portolan push -c <id>` wants a
+      per-collection `versions.json`, which a hand-authored collection does
+      not have (the gazetteer does not either, and was uploaded directly).
+      `build_canopy_height.py publish` uploads the collection plus the
+      catalog files a new collection changes, with real Content-Types. Two
+      gateway facts it encodes: `AWS_ENDPOINT_URL_STS` is **not** optional
+      (without it boto3 signs against real AWS STS and the service-account
+      token comes back "not a valid JWT"), and a single-part PUT of the
+      232 MB COG gets `413 Request Entity Too Large` — it has to go through
+      boto3's managed transfer (multipart), the same path `aws s3 cp` takes,
+      even though 232 MB is far inside S3's 5 GB single-part limit.
+    - **The group AGENTS.md does not list it**, the same way
+      `government/AGENTS.md` does not list the gazetteer:
+      `make_agents.group_agents()` is templated from `GROUPS` in
+      `sources.py` and would emit a `SELECT * FROM '…canopy-height-2020.parquet'`
+      line for a file that does not exist. Leave it out of `GROUPS`.
+
 ## Data quirks discovered during the build
 
 - BOE precinct FeatureServers 400 on paged queries — precincts use the

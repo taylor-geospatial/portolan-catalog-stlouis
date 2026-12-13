@@ -1,0 +1,1301 @@
+{
+  "sources": {
+    "0231113111": {
+      "s3_uri": "s3://dataforgood-fb-data/forests/v2/global/dinov3_global_chm_v2_ml3/chm/0231113111.tif",
+      "tif_bytes": 162827193,
+      "tif_checksum": "122042f87681ad38df61ed8c570d6289baeec47f84ac39f5b64827dad62868a40425",
+      "geojson_uri": "s3://dataforgood-fb-data/forests/v2/global/dinov3_global_chm_v2_ml3/metadata/0231113111.geojson",
+      "geojson_bytes": 16411929,
+      "geojson_checksum": "1220e3eed1fcea233652be83ca742a74ffc7e764bd539553eb51d07825be29929f2e",
+      "acq_dates": {
+        "min": "2019-04-12",
+        "max": "2020-03-30",
+        "n_footprints": 13,
+        "n_distinct_dates": 9
+      }
+    },
+    "0231113113": {
+      "s3_uri": "s3://dataforgood-fb-data/forests/v2/global/dinov3_global_chm_v2_ml3/chm/0231113113.tif",
+      "tif_bytes": 135593479,
+      "tif_checksum": "122032b95a4e14a2aca82a6a1476c93c907aa887e0c040f43f131b5f98d3b56bee48",
+      "geojson_uri": "s3://dataforgood-fb-data/forests/v2/global/dinov3_global_chm_v2_ml3/metadata/0231113113.geojson",
+      "geojson_bytes": 16882439,
+      "geojson_checksum": "1220823bf14e8469b16c78b85713d56992e551e045f893046420743f6af81acf0d3b",
+      "acq_dates": {
+        "min": "2019-04-10",
+        "max": "2020-03-30",
+        "n_footprints": 12,
+        "n_distinct_dates": 7
+      }
+    }
+  },
+  "source_grids": {
+    "0231113111": {
+      "epsg": "3857",
+      "wkt_kind": "projected",
+      "origin": [
+        -10057889.929876631,
+        4696291.017841229
+      ],
+      "res": [
+        1.1943285669558463,
+        -1.1943285669558463
+      ],
+      "size": [
+        32768,
+        32768
+      ],
+      "block": [
+        512,
+        512
+      ],
+      "overviews": 6,
+      "compression": "DEFLATE",
+      "layout": "COG"
+    },
+    "0231113113": {
+      "epsg": "3857",
+      "wkt_kind": "projected",
+      "origin": [
+        -10057889.929876631,
+        4657155.25935922
+      ],
+      "res": [
+        1.1943285669558463,
+        -1.1943285669559032
+      ],
+      "size": [
+        32768,
+        32768
+      ],
+      "block": [
+        512,
+        512
+      ],
+      "overviews": 6,
+      "compression": "DEFLATE",
+      "layout": "COG"
+    }
+  },
+  "crs_override_applied": false,
+  "mosaic": {
+    "size": [
+      32768,
+      65536
+    ],
+    "origin": [
+      -10057889.929876631,
+      4696291.017841229
+    ],
+    "res": 1.1943285669558463
+  },
+  "clip": {
+    "requested_bbox_4326": [
+      -90.75,
+      38.35,
+      -89.95,
+      38.95
+    ],
+    "region_bbox_3857": [
+      -10102243.789489577,
+      4628987.7470092885,
+      -10013188.196854958,
+      4714512.0301077925
+    ],
+    "mosaic_bbox_3857": [
+      -10057889.929876631,
+      4618019.500877211,
+      -10018754.171394622,
+      4696291.017841229
+    ],
+    "clip_bbox_3857": [
+      -10057889.929876631,
+      4628987.020107566,
+      -10018754.171394622,
+      4696291.017841229
+    ],
+    "clipped_to": "intersection of the region bbox and the source tiles"
+  },
+  "mask_to_nodata": {
+    "sources_rewritten": 0
+  },
+  "cog": {
+    "path": "catalog/environment/canopy-height-2020/canopy-height-2020.tif",
+    "bytes": 232442037,
+    "checksum": "122061302e6fe0fd3c496f3d26f6b8ad93e94c845eb9214e1166e4aa7dd972127e47",
+    "size": [
+      32768,
+      56353
+    ],
+    "block": [
+      256,
+      256
+    ],
+    "overviews": [
+      [
+        16384,
+        28176
+      ],
+      [
+        8192,
+        14088
+      ],
+      [
+        4096,
+        7044
+      ],
+      [
+        2048,
+        3522
+      ],
+      [
+        1024,
+        1761
+      ],
+      [
+        512,
+        880
+      ],
+      [
+        256,
+        440
+      ],
+      [
+        128,
+        220
+      ]
+    ],
+    "dtype": "Byte",
+    "nodata": 255.0,
+    "compression": "DEFLATE",
+    "predictor": "2",
+    "layout": "COG",
+    "statistics": {
+      "STATISTICS_MAXIMUM": 45.0,
+      "STATISTICS_MEAN": 3.1335972409132,
+      "STATISTICS_MINIMUM": 0.0,
+      "STATISTICS_STDDEV": 6.0768691120336,
+      "STATISTICS_VALID_PERCENT": 98.39
+    },
+    "geotransform": [
+      -10057889.929876631,
+      1.1943285669558463,
+      0.0,
+      4696291.017841229,
+      0.0,
+      -1.1943285669558747
+    ],
+    "proj_code": "3857",
+    "aux_xml_present": false,
+    "bbox_3857": [
+      -10057889.929876631,
+      4628987.0201075645,
+      -10018754.171394622,
+      4696291.017841229
+    ],
+    "bbox_4326": [
+      -90.35156249999999,
+      38.349994879046385,
+      -90.0,
+      38.82259097617711
+    ]
+  },
+  "spot_points": [
+    {
+      "name": "Gateway Arch, the monument's plaza",
+      "lon": -90.18488,
+      "lat": 38.62453,
+      "row": 23662,
+      "col": 15535,
+      "value_m": 0,
+      "window_px": 15,
+      "window_mean_m": 0.0,
+      "window_max_m": 0,
+      "window_nodata_px": 0
+    },
+    {
+      "name": "Gateway Arch grounds, tree rows by the north pond",
+      "lon": -90.1855,
+      "lat": 38.6285,
+      "row": 23188,
+      "col": 15478,
+      "value_m": 3,
+      "window_px": 15,
+      "window_mean_m": 3.87,
+      "window_max_m": 11,
+      "window_nodata_px": 0
+    },
+    {
+      "name": "Forest Park, Kennedy Forest",
+      "lon": -90.2935,
+      "lat": 38.6338,
+      "row": 22556,
+      "col": 5411,
+      "value_m": 9,
+      "window_px": 15,
+      "window_mean_m": 6.75,
+      "window_max_m": 11,
+      "window_nodata_px": 0
+    },
+    {
+      "name": "Downtown, 11th at Chestnut",
+      "lon": -90.193,
+      "lat": 38.628,
+      "row": 23248,
+      "col": 14779,
+      "value_m": 0,
+      "window_px": 15,
+      "window_mean_m": 0.0,
+      "window_max_m": 0,
+      "window_nodata_px": 0
+    },
+    {
+      "name": "Mississippi, mid-channel east of the Arch",
+      "lon": -90.177,
+      "lat": 38.625,
+      "row": 23606,
+      "col": 16270,
+      "value_m": 0,
+      "window_px": 15,
+      "window_mean_m": 0.0,
+      "window_max_m": 0,
+      "window_nodata_px": 0
+    },
+    {
+      "name": "Downtown, 9th at Washington (inside a nodata patch)",
+      "lon": -90.192,
+      "lat": 38.632,
+      "row": 22770,
+      "col": 14872,
+      "value_m": 255,
+      "window_px": 15,
+      "window_mean_m": null,
+      "window_max_m": null,
+      "window_nodata_px": 225
+    }
+  ],
+  "spot_windows": [
+    {
+      "name": "Forest Park",
+      "bbox_4326": [
+        -90.2955,
+        38.6275,
+        -90.2715,
+        38.647
+      ],
+      "pixels": 5203262,
+      "valid_pixels": 5203262,
+      "mean_m": 2.248,
+      "max_m": 29,
+      "pct_over_3m": 19.08
+    },
+    {
+      "name": "Downtown",
+      "bbox_4326": [
+        -90.198,
+        38.624,
+        -90.187,
+        38.634
+      ],
+      "pixels": 1222825,
+      "valid_pixels": 1071447,
+      "mean_m": 0.109,
+      "max_m": 21,
+      "pct_over_3m": 1.35
+    }
+  ],
+  "histogram": {
+    "total_pixels": 1846575104,
+    "valid_pixels": 1816835021,
+    "nodata_pixels": 29740083,
+    "pct_nodata": 1.611,
+    "count_0": 1318139261,
+    "pct_0_of_valid": 72.551,
+    "pct_over_3m": 23.939,
+    "pct_over_10m": 15.192,
+    "max_value": 45,
+    "counts": [
+      1318139261,
+      23698466,
+      20005991,
+      20063846,
+      20082528,
+      21105280,
+      23298684,
+      22090849,
+      23859312,
+      23368127,
+      25103067,
+      30259286,
+      30329323,
+      29676033,
+      23548109,
+      26711834,
+      27191638,
+      22982972,
+      17977565,
+      15999814,
+      10444261,
+      9388396,
+      10633421,
+      5122412,
+      4271691,
+      3735200,
+      2764808,
+      972338,
+      1466506,
+      1031413,
+      684913,
+      221262,
+      270468,
+      84934,
+      117568,
+      42145,
+      53799,
+      13883,
+      8944,
+      9947,
+      2625,
+      1249,
+      504,
+      312,
+      32,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "built_at": "2026-12-13T21:53:07Z",
+  "gdal_version": "GDAL 3.13.3 \"Iowa City\", released 2026/08/13",
+  "rio_cogeo_validate": {
+    "returncode": 0,
+    "stdout": "catalog/environment/canopy-height-2020/canopy-height-2020.tif is a valid cloud optimized GeoTIFF",
+    "stderr": ""
+  },
+  "neighborhood_canopy": [
+    {
+      "neighborhood": "Tower Grove Park",
+      "pixels": 1338514,
+      "area_km2": 1.166,
+      "canopy_pct_over_3m": 48.19,
+      "mean_height_m": 6.58,
+      "p95_height_m": 20
+    },
+    {
+      "neighborhood": "Missouri Botanical Garden",
+      "pixels": 394070,
+      "area_km2": 0.343,
+      "canopy_pct_over_3m": 41.47,
+      "mean_height_m": 5.04,
+      "p95_height_m": 18
+    },
+    {
+      "neighborhood": "Carondelet Park",
+      "pixels": 843502,
+      "area_km2": 0.736,
+      "canopy_pct_over_3m": 40.24,
+      "mean_height_m": 4.34,
+      "p95_height_m": 15
+    },
+    {
+      "neighborhood": "O'Fallon Park",
+      "pixels": 692391,
+      "area_km2": 0.602,
+      "canopy_pct_over_3m": 31.28,
+      "mean_height_m": 4.33,
+      "p95_height_m": 19
+    },
+    {
+      "neighborhood": "Bellefontaine/Calvary Cemetery",
+      "pixels": 4029111,
+      "area_km2": 3.501,
+      "canopy_pct_over_3m": 30.7,
+      "mean_height_m": 3.63,
+      "p95_height_m": 16
+    },
+    {
+      "neighborhood": "St. Louis Hills",
+      "pixels": 3504226,
+      "area_km2": 3.054,
+      "canopy_pct_over_3m": 29.37,
+      "mean_height_m": 3.45,
+      "p95_height_m": 16
+    },
+    {
+      "neighborhood": "Compton Heights",
+      "pixels": 830989,
+      "area_km2": 0.724,
+      "canopy_pct_over_3m": 29.08,
+      "mean_height_m": 3.07,
+      "p95_height_m": 14
+    },
+    {
+      "neighborhood": "DeBaliviere Place",
+      "pixels": 962293,
+      "area_km2": 0.837,
+      "canopy_pct_over_3m": 28.46,
+      "mean_height_m": 3.25,
+      "p95_height_m": 15
+    },
+    {
+      "neighborhood": "Holly Hills",
+      "pixels": 1149783,
+      "area_km2": 1.003,
+      "canopy_pct_over_3m": 28.29,
+      "mean_height_m": 2.91,
+      "p95_height_m": 13
+    },
+    {
+      "neighborhood": "Franz Park",
+      "pixels": 1176894,
+      "area_km2": 1.025,
+      "canopy_pct_over_3m": 28.13,
+      "mean_height_m": 3.02,
+      "p95_height_m": 14
+    },
+    {
+      "neighborhood": "Skinker DeBaliviere",
+      "pixels": 1534413,
+      "area_km2": 1.335,
+      "canopy_pct_over_3m": 26.67,
+      "mean_height_m": 2.9,
+      "p95_height_m": 14
+    },
+    {
+      "neighborhood": "Forest Park",
+      "pixels": 6337337,
+      "area_km2": 5.515,
+      "canopy_pct_over_3m": 25.76,
+      "mean_height_m": 3.31,
+      "p95_height_m": 18
+    },
+    {
+      "neighborhood": "Lafayette Square",
+      "pixels": 1008160,
+      "area_km2": 0.878,
+      "canopy_pct_over_3m": 24.39,
+      "mean_height_m": 2.56,
+      "p95_height_m": 13
+    },
+    {
+      "neighborhood": "Walnut Park West",
+      "pixels": 1294735,
+      "area_km2": 1.125,
+      "canopy_pct_over_3m": 24.04,
+      "mean_height_m": 2.56,
+      "p95_height_m": 14
+    },
+    {
+      "neighborhood": "Academy",
+      "pixels": 1334959,
+      "area_km2": 1.161,
+      "canopy_pct_over_3m": 23.93,
+      "mean_height_m": 2.36,
+      "p95_height_m": 12
+    },
+    {
+      "neighborhood": "Riverview",
+      "pixels": 3931648,
+      "area_km2": 3.411,
+      "canopy_pct_over_3m": 23.76,
+      "mean_height_m": 2.88,
+      "p95_height_m": 16
+    },
+    {
+      "neighborhood": "Wydown Skinker",
+      "pixels": 361045,
+      "area_km2": 0.314,
+      "canopy_pct_over_3m": 23.73,
+      "mean_height_m": 2.45,
+      "p95_height_m": 13
+    },
+    {
+      "neighborhood": "College Hill",
+      "pixels": 1183052,
+      "area_km2": 1.029,
+      "canopy_pct_over_3m": 23.01,
+      "mean_height_m": 2.26,
+      "p95_height_m": 12
+    },
+    {
+      "neighborhood": "Shaw",
+      "pixels": 1776315,
+      "area_km2": 1.547,
+      "canopy_pct_over_3m": 22.92,
+      "mean_height_m": 2.41,
+      "p95_height_m": 13
+    },
+    {
+      "neighborhood": "Walnut Park East",
+      "pixels": 1997576,
+      "area_km2": 1.736,
+      "canopy_pct_over_3m": 22.83,
+      "mean_height_m": 2.4,
+      "p95_height_m": 13
+    },
+    {
+      "neighborhood": "Willmore Park",
+      "pixels": 1192648,
+      "area_km2": 1.04,
+      "canopy_pct_over_3m": 22.25,
+      "mean_height_m": 2.39,
+      "p95_height_m": 13
+    },
+    {
+      "neighborhood": "Visitation Park",
+      "pixels": 442065,
+      "area_km2": 0.385,
+      "canopy_pct_over_3m": 22.02,
+      "mean_height_m": 2.37,
+      "p95_height_m": 13
+    },
+    {
+      "neighborhood": "Clifton Heights",
+      "pixels": 1449599,
+      "area_km2": 1.262,
+      "canopy_pct_over_3m": 21.53,
+      "mean_height_m": 2.23,
+      "p95_height_m": 13
+    },
+    {
+      "neighborhood": "Kingsway East",
+      "pixels": 1447236,
+      "area_km2": 1.258,
+      "canopy_pct_over_3m": 21.17,
+      "mean_height_m": 2.08,
+      "p95_height_m": 12
+    },
+    {
+      "neighborhood": "Greater Ville",
+      "pixels": 2833225,
+      "area_km2": 2.464,
+      "canopy_pct_over_3m": 20.42,
+      "mean_height_m": 1.91,
+      "p95_height_m": 11
+    },
+    {
+      "neighborhood": "Hi-Pointe",
+      "pixels": 829859,
+      "area_km2": 0.722,
+      "canopy_pct_over_3m": 19.97,
+      "mean_height_m": 1.98,
+      "p95_height_m": 12
+    },
+    {
+      "neighborhood": "Boulevard Heights",
+      "pixels": 4753413,
+      "area_km2": 4.146,
+      "canopy_pct_over_3m": 19.59,
+      "mean_height_m": 2.02,
+      "p95_height_m": 12
+    },
+    {
+      "neighborhood": "The Ville",
+      "pixels": 1236575,
+      "area_km2": 1.076,
+      "canopy_pct_over_3m": 19.53,
+      "mean_height_m": 1.79,
+      "p95_height_m": 11
+    },
+    {
+      "neighborhood": "Fountain Park",
+      "pixels": 719542,
+      "area_km2": 0.626,
+      "canopy_pct_over_3m": 19.08,
+      "mean_height_m": 1.91,
+      "p95_height_m": 12
+    },
+    {
+      "neighborhood": "Clayton-Tamm",
+      "pixels": 1044427,
+      "area_km2": 0.909,
+      "canopy_pct_over_3m": 18.53,
+      "mean_height_m": 1.9,
+      "p95_height_m": 12
+    },
+    {
+      "neighborhood": "Carondelet",
+      "pixels": 3320817,
+      "area_km2": 2.897,
+      "canopy_pct_over_3m": 18.45,
+      "mean_height_m": 1.87,
+      "p95_height_m": 12
+    },
+    {
+      "neighborhood": "Benton Park",
+      "pixels": 1421119,
+      "area_km2": 1.238,
+      "canopy_pct_over_3m": 18.36,
+      "mean_height_m": 1.78,
+      "p95_height_m": 11
+    },
+    {
+      "neighborhood": "O'Fallon",
+      "pixels": 1758450,
+      "area_km2": 1.529,
+      "canopy_pct_over_3m": 18.32,
+      "mean_height_m": 1.77,
+      "p95_height_m": 11
+    },
+    {
+      "neighborhood": "Wells Goodfellow",
+      "pixels": 3634339,
+      "area_km2": 3.159,
+      "canopy_pct_over_3m": 18.2,
+      "mean_height_m": 1.8,
+      "p95_height_m": 12
+    },
+    {
+      "neighborhood": "Lindenwood Park",
+      "pixels": 4444913,
+      "area_km2": 3.873,
+      "canopy_pct_over_3m": 18.18,
+      "mean_height_m": 1.89,
+      "p95_height_m": 12
+    },
+    {
+      "neighborhood": "Lewis Place",
+      "pixels": 992709,
+      "area_km2": 0.864,
+      "canopy_pct_over_3m": 18.18,
+      "mean_height_m": 1.73,
+      "p95_height_m": 11
+    },
+    {
+      "neighborhood": "Princeton Heights",
+      "pixels": 2457647,
+      "area_km2": 2.143,
+      "canopy_pct_over_3m": 18.08,
+      "mean_height_m": 1.94,
+      "p95_height_m": 13
+    },
+    {
+      "neighborhood": "Mount Pleasant",
+      "pixels": 1697852,
+      "area_km2": 1.48,
+      "canopy_pct_over_3m": 17.71,
+      "mean_height_m": 1.69,
+      "p95_height_m": 11
+    },
+    {
+      "neighborhood": "West End",
+      "pixels": 2975912,
+      "area_km2": 2.588,
+      "canopy_pct_over_3m": 17.64,
+      "mean_height_m": 1.71,
+      "p95_height_m": 11
+    },
+    {
+      "neighborhood": "Baden",
+      "pixels": 3276210,
+      "area_km2": 2.845,
+      "canopy_pct_over_3m": 17.56,
+      "mean_height_m": 1.87,
+      "p95_height_m": 13
+    },
+    {
+      "neighborhood": "Penrose",
+      "pixels": 2317165,
+      "area_km2": 2.014,
+      "canopy_pct_over_3m": 17.5,
+      "mean_height_m": 1.8,
+      "p95_height_m": 12
+    },
+    {
+      "neighborhood": "Southampton",
+      "pixels": 2085287,
+      "area_km2": 1.817,
+      "canopy_pct_over_3m": 17.38,
+      "mean_height_m": 1.81,
+      "p95_height_m": 12
+    },
+    {
+      "neighborhood": "Tower Grove East",
+      "pixels": 1536341,
+      "area_km2": 1.338,
+      "canopy_pct_over_3m": 17.34,
+      "mean_height_m": 1.7,
+      "p95_height_m": 11
+    },
+    {
+      "neighborhood": "Hamilton Heights",
+      "pixels": 1457954,
+      "area_km2": 1.268,
+      "canopy_pct_over_3m": 17.28,
+      "mean_height_m": 1.64,
+      "p95_height_m": 11
+    },
+    {
+      "neighborhood": "Gravois Park",
+      "pixels": 1308636,
+      "area_km2": 1.14,
+      "canopy_pct_over_3m": 16.97,
+      "mean_height_m": 1.66,
+      "p95_height_m": 11
+    },
+    {
+      "neighborhood": "Hyde Park",
+      "pixels": 1689772,
+      "area_km2": 1.47,
+      "canopy_pct_over_3m": 16.86,
+      "mean_height_m": 1.61,
+      "p95_height_m": 11
+    },
+    {
+      "neighborhood": "Southwest Garden",
+      "pixels": 2539492,
+      "area_km2": 2.212,
+      "canopy_pct_over_3m": 16.57,
+      "mean_height_m": 1.67,
+      "p95_height_m": 11
+    },
+    {
+      "neighborhood": "Kingsway West",
+      "pixels": 1249973,
+      "area_km2": 1.087,
+      "canopy_pct_over_3m": 16.12,
+      "mean_height_m": 1.57,
+      "p95_height_m": 11
+    },
+    {
+      "neighborhood": "North Hampton",
+      "pixels": 2744858,
+      "area_km2": 2.392,
+      "canopy_pct_over_3m": 16.02,
+      "mean_height_m": 1.66,
+      "p95_height_m": 12
+    },
+    {
+      "neighborhood": "Fox Park",
+      "pixels": 838902,
+      "area_km2": 0.731,
+      "canopy_pct_over_3m": 15.79,
+      "mean_height_m": 1.48,
+      "p95_height_m": 10
+    },
+    {
+      "neighborhood": "Tower Grove South",
+      "pixels": 4404477,
+      "area_km2": 3.838,
+      "canopy_pct_over_3m": 15.58,
+      "mean_height_m": 1.57,
+      "p95_height_m": 11
+    },
+    {
+      "neighborhood": "Benton Park West",
+      "pixels": 1208655,
+      "area_km2": 1.053,
+      "canopy_pct_over_3m": 15.33,
+      "mean_height_m": 1.45,
+      "p95_height_m": 10
+    },
+    {
+      "neighborhood": "Patch",
+      "pixels": 1706889,
+      "area_km2": 1.489,
+      "canopy_pct_over_3m": 15.26,
+      "mean_height_m": 1.49,
+      "p95_height_m": 11
+    },
+    {
+      "neighborhood": "Central West End",
+      "pixels": 5635953,
+      "area_km2": 4.904,
+      "canopy_pct_over_3m": 15.26,
+      "mean_height_m": 1.59,
+      "p95_height_m": 12
+    },
+    {
+      "neighborhood": "Fairground Neighborhood",
+      "pixels": 950165,
+      "area_km2": 0.826,
+      "canopy_pct_over_3m": 15.14,
+      "mean_height_m": 1.32,
+      "p95_height_m": 9
+    },
+    {
+      "neighborhood": "Ellendale",
+      "pixels": 2417806,
+      "area_km2": 2.106,
+      "canopy_pct_over_3m": 14.95,
+      "mean_height_m": 1.54,
+      "p95_height_m": 11
+    },
+    {
+      "neighborhood": "Dutchtown",
+      "pixels": 4100907,
+      "area_km2": 3.575,
+      "canopy_pct_over_3m": 14.72,
+      "mean_height_m": 1.45,
+      "p95_height_m": 11
+    },
+    {
+      "neighborhood": "Bevo Mill",
+      "pixels": 3802868,
+      "area_km2": 3.315,
+      "canopy_pct_over_3m": 14.68,
+      "mean_height_m": 1.49,
+      "p95_height_m": 11
+    },
+    {
+      "neighborhood": "Mark Twain",
+      "pixels": 1922038,
+      "area_km2": 1.67,
+      "canopy_pct_over_3m": 13.97,
+      "mean_height_m": 1.45,
+      "p95_height_m": 11
+    },
+    {
+      "neighborhood": "McKinley Heights",
+      "pixels": 647621,
+      "area_km2": 0.564,
+      "canopy_pct_over_3m": 13.88,
+      "mean_height_m": 1.28,
+      "p95_height_m": 10
+    },
+    {
+      "neighborhood": "Vandeventer",
+      "pixels": 1412074,
+      "area_km2": 1.229,
+      "canopy_pct_over_3m": 13.78,
+      "mean_height_m": 1.24,
+      "p95_height_m": 9
+    },
+    {
+      "neighborhood": "North Pointe",
+      "pixels": 1494208,
+      "area_km2": 1.298,
+      "canopy_pct_over_3m": 13.21,
+      "mean_height_m": 1.45,
+      "p95_height_m": 12
+    },
+    {
+      "neighborhood": "Soulard",
+      "pixels": 1786644,
+      "area_km2": 1.556,
+      "canopy_pct_over_3m": 12.43,
+      "mean_height_m": 1.17,
+      "p95_height_m": 9
+    },
+    {
+      "neighborhood": "Jeff Vanderlou",
+      "pixels": 3639878,
+      "area_km2": 3.167,
+      "canopy_pct_over_3m": 11.37,
+      "mean_height_m": 1.01,
+      "p95_height_m": 8
+    },
+    {
+      "neighborhood": "Carr Square",
+      "pixels": 1189668,
+      "area_km2": 1.035,
+      "canopy_pct_over_3m": 11.13,
+      "mean_height_m": 1.05,
+      "p95_height_m": 9
+    },
+    {
+      "neighborhood": "Old North St. Louis",
+      "pixels": 1162212,
+      "area_km2": 1.011,
+      "canopy_pct_over_3m": 10.93,
+      "mean_height_m": 0.99,
+      "p95_height_m": 9
+    },
+    {
+      "neighborhood": "Marine Villa",
+      "pixels": 1939875,
+      "area_km2": 1.691,
+      "canopy_pct_over_3m": 10.92,
+      "mean_height_m": 1.02,
+      "p95_height_m": 9
+    },
+    {
+      "neighborhood": "LaSalle Park",
+      "pixels": 625325,
+      "area_km2": 0.545,
+      "canopy_pct_over_3m": 10.49,
+      "mean_height_m": 0.93,
+      "p95_height_m": 8
+    },
+    {
+      "neighborhood": "Fairground Park",
+      "pixels": 639756,
+      "area_km2": 0.556,
+      "canopy_pct_over_3m": 10.41,
+      "mean_height_m": 1.07,
+      "p95_height_m": 9
+    },
+    {
+      "neighborhood": "The Gate District",
+      "pixels": 1918769,
+      "area_km2": 1.671,
+      "canopy_pct_over_3m": 10.03,
+      "mean_height_m": 0.89,
+      "p95_height_m": 8
+    },
+    {
+      "neighborhood": "St. Louis Place",
+      "pixels": 2063430,
+      "area_km2": 1.795,
+      "canopy_pct_over_3m": 9.41,
+      "mean_height_m": 0.85,
+      "p95_height_m": 8
+    },
+    {
+      "neighborhood": "Forest Park South East",
+      "pixels": 1923661,
+      "area_km2": 1.675,
+      "canopy_pct_over_3m": 8.06,
+      "mean_height_m": 0.77,
+      "p95_height_m": 7
+    },
+    {
+      "neighborhood": "Penrose Park",
+      "pixels": 339780,
+      "area_km2": 0.295,
+      "canopy_pct_over_3m": 7.59,
+      "mean_height_m": 0.76,
+      "p95_height_m": 7
+    },
+    {
+      "neighborhood": "North Riverfront",
+      "pixels": 7084400,
+      "area_km2": 6.155,
+      "canopy_pct_over_3m": 7.43,
+      "mean_height_m": 0.89,
+      "p95_height_m": 7
+    },
+    {
+      "neighborhood": "The Hill",
+      "pixels": 2879266,
+      "area_km2": 2.507,
+      "canopy_pct_over_3m": 7.17,
+      "mean_height_m": 0.69,
+      "p95_height_m": 6
+    },
+    {
+      "neighborhood": "Cheltenham",
+      "pixels": 988244,
+      "area_km2": 0.86,
+      "canopy_pct_over_3m": 6.34,
+      "mean_height_m": 0.57,
+      "p95_height_m": 5
+    },
+    {
+      "neighborhood": "Kings Oak",
+      "pixels": 503086,
+      "area_km2": 0.438,
+      "canopy_pct_over_3m": 6.32,
+      "mean_height_m": 0.6,
+      "p95_height_m": 5
+    },
+    {
+      "neighborhood": "Botanical Heights",
+      "pixels": 1238263,
+      "area_km2": 1.078,
+      "canopy_pct_over_3m": 6.22,
+      "mean_height_m": 0.56,
+      "p95_height_m": 5
+    },
+    {
+      "neighborhood": "Tiffany",
+      "pixels": 629197,
+      "area_km2": 0.548,
+      "canopy_pct_over_3m": 5.96,
+      "mean_height_m": 0.6,
+      "p95_height_m": 5
+    },
+    {
+      "neighborhood": "Covenant Blu-Grand Center",
+      "pixels": 1688166,
+      "area_km2": 1.469,
+      "canopy_pct_over_3m": 5.23,
+      "mean_height_m": 0.46,
+      "p95_height_m": 4
+    },
+    {
+      "neighborhood": "Peabody Darst Webbe",
+      "pixels": 599752,
+      "area_km2": 0.522,
+      "canopy_pct_over_3m": 4.16,
+      "mean_height_m": 0.36,
+      "p95_height_m": 2
+    },
+    {
+      "neighborhood": "Columbus Square",
+      "pixels": 555434,
+      "area_km2": 0.483,
+      "canopy_pct_over_3m": 4.15,
+      "mean_height_m": 0.32,
+      "p95_height_m": 2
+    },
+    {
+      "neighborhood": "Mark Twain I-70 Industrial",
+      "pixels": 3475761,
+      "area_km2": 3.021,
+      "canopy_pct_over_3m": 3.65,
+      "mean_height_m": 0.33,
+      "p95_height_m": 2
+    },
+    {
+      "neighborhood": "Near North Riverfront",
+      "pixels": 6316520,
+      "area_km2": 5.493,
+      "canopy_pct_over_3m": 3.59,
+      "mean_height_m": 0.37,
+      "p95_height_m": 2
+    },
+    {
+      "neighborhood": "Downtown West",
+      "pixels": 3381459,
+      "area_km2": 2.944,
+      "canopy_pct_over_3m": 2.85,
+      "mean_height_m": 0.25,
+      "p95_height_m": 0
+    },
+    {
+      "neighborhood": "Midtown",
+      "pixels": 3975716,
+      "area_km2": 3.461,
+      "canopy_pct_over_3m": 2.75,
+      "mean_height_m": 0.22,
+      "p95_height_m": 0
+    },
+    {
+      "neighborhood": "Downtown",
+      "pixels": 2920052,
+      "area_km2": 2.542,
+      "canopy_pct_over_3m": 2.71,
+      "mean_height_m": 0.24,
+      "p95_height_m": 0
+    },
+    {
+      "neighborhood": "Kosciusko",
+      "pixels": 3177947,
+      "area_km2": 2.769,
+      "canopy_pct_over_3m": 1.3,
+      "mean_height_m": 0.12,
+      "p95_height_m": 0
+    }
+  ],
+  "citywide": {
+    "pixels": 193502462,
+    "area_km2": 168.415,
+    "ground_pixel_m": 0.9329,
+    "canopy_pct_over_3m": 14.89,
+    "mean_height_m": 1.571,
+    "max_height_m": 38
+  },
+  "thumbnail": {
+    "bytes": 708541,
+    "checksum": "12204bcf611998fa4da62150111dce56e0ed4d14e5eeb828f5569435e9667cb919ec"
+  }
+}
