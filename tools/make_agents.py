@@ -1483,7 +1483,7 @@ def collection_agents(coll_id: str) -> str:
                 f"- [Browse on Source Cooperative]({BROWSE}/{rel}/) — rendered "
                 "README and file listing",
                 f"- [FFIEC HMDA LAR data fields]({HMDA_FIELDS_PAGE})",
-                f"- [FFIEC HMDA Data Browser](https://ffiec.cfpb.gov/data-browser/)",
+                "- [FFIEC HMDA Data Browser](https://ffiec.cfpb.gov/data-browser/)",
                 "", "## Provenance", "",
                 "FFIEC/CFPB HMDA Loan Application Register — **not** City "
                 f"of St. Louis data. Filing years {HMDA_YEARS[0]}-"
