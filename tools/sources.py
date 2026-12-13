@@ -660,6 +660,139 @@ SOURCES["area-schools"] = {
 
 
 # ---------------------------------------------------------------------------
+# Tornado Assistance — FEMA DR-4877 Individual and Households Program (IHP)
+# valid registrations for the May 16, 2025 St. Louis tornado. Federal data,
+# like area-schools/msd-cso-areas above — not a city-portal dataset, and not
+# an ArcGIS/static-file download: OpenFEMA's **v2** REST API
+# (`IndividualsAndHouseholdsProgramValidRegistrations`; v1 404s — see
+# NOTES-data-findings.md), paginated with OData `$filter`/`$top`/`$skip`.
+#
+# `disasterNumber eq 4877` alone returns every county FEMA attached to this
+# disaster; the storm's damage path crossed the city/county line, so this
+# pulls BOTH St. Louis city (`fips eq '29510'`, 14,716 rows) AND St. Louis
+# County (`fips eq '29189'`, 1,483 rows) in one filtered query — 16,199 rows
+# total (measured 2026-12-13; 112 more rows carry some other county's fips
+# and are excluded). `type` stays "static" (`openfema_fetch: True` swaps in
+# a dedicated paginated fetch, same mechanism as `area_schools_fetch`).
+#
+# No checksummable `source` asset: unlike area-schools' two flat-file
+# downloads, this is a live, filtered, paginated query against a dataset
+# FEMA keeps refreshing until the disaster closes out (rule 3's "pinning a
+# checksum to a query endpoint would rot" reasoning) — `rel: via` only,
+# pointing at the OpenFEMA dataset page, which also carries the field-level
+# data dictionary this collection's column notes are sourced from.
+#
+# `censusGeoid` is the 12-character Census Block Group GEOID FEMA geocodes
+# from the applicant's damaged-dwelling address — NOT the same as `fips`,
+# the applicant's self-reported county: 1,699 of the 14,716 city (fips
+# 29510) rows geocode into a St. Louis *County* (29189-prefixed) block
+# group, and 327 more are FEMA's own `NO_INTERSECT` (address did not fall
+# within any Census geography) — see AGENTS.md. The `-joined` block-group
+# aggregate (tools/make_joined_pmtiles.py) keys strictly on `censusGeoid`
+# against `acs-block-groups`, which is scoped to the city, so county-
+# geocoded and NO_INTERSECT rows have no geometry there and are not part of
+# the mapped aggregate; they remain in the full tabular file.
+# ---------------------------------------------------------------------------
+
+OPENFEMA_IHP_BASE = ("https://www.fema.gov/api/open/v2/"
+                     "IndividualsAndHouseholdsProgramValidRegistrations")
+OPENFEMA_IHP_DATASET_PAGE = ("https://www.fema.gov/openfema-data-page/"
+                             "individuals-and-households-program-valid-"
+                             "registrations-v2")
+FEMA_DISASTER_NUMBER = 4877
+FEMA_FIPS = ("29510", "29189")  # St. Louis city, St. Louis County
+FEDERAL_OPEN_LICENSE_URL = "https://resources.data.gov/open-licenses/"
+
+SOURCES["tornado-assistance"] = {
+    "title": "Tornado Assistance Registrations (FEMA DR-4877)",
+    "type": "static",
+    "url": OPENFEMA_IHP_BASE,
+    "openfema_fetch": True,
+    # No single GET returns the whole dataset — the server caps each
+    # response at 1000-10000 rows regardless of $top (confirmed
+    # 2026-12-13) — so this is exempt from the "every url gets a source
+    # asset" check the same way crime_scrape/dashboard_scrape are
+    # (tests/test_catalog.py check_source_manifest).
+    "paginated_query": True,
+    "portal_page": OPENFEMA_IHP_DATASET_PAGE,
+    "department": "Federal Emergency Management Agency (FEMA)",
+    "external": True,
+    "producer": "Federal Emergency Management Agency (FEMA)",
+    "producer_url": "https://www.fema.gov/",
+    "attribution": "Federal Emergency Management Agency (FEMA) — OpenFEMA",
+    "license_url": FEDERAL_OPEN_LICENSE_URL,
+}
+
+
+# ---------------------------------------------------------------------------
+# Mortgage Lending — FFIEC/CFPB Home Mortgage Disclosure Act (HMDA) Loan
+# Application Register (LAR), St. Louis city (county FIPS 29510). Federal
+# data, same "not a city dataset" family as tornado-assistance above.
+#
+# Source: the FFIEC HMDA Data Browser's CSV export API, one static file per
+# filing year (`?years=<Y>&counties=29510`). The endpoint 301-redirects
+# (NOTES-data-findings.md) — `curl -L` or a plain urllib GET without
+# redirect-following returns a 180-byte stub, not the CSV.
+#
+# Years: 2022-2025 only, not the full 2019-2025 range evaluated. HMDA
+# switched applicants' `census_tract` numbering from 2010-vintage to
+# 2020-vintage Census tracts starting with the 2022 filing year (measured
+# 2026-12-13: county 29510's distinct tract set for 2022 and 2025 are
+# IDENTICAL; 2019 and 2021 each differ from 2025 by 4 tracts that were
+# renumbered in the 2020 Census). `acs-tracts` here is GENZ2024 (2020-
+# vintage) geometry, so 2019-2021 rows would silently mis-join ~4 tracts'
+# worth of loans onto the wrong (now-dissolved) tract polygons. 2022-2025 is
+# tract-vintage-consistent with `acs-tracts` and small (~15.8 MB combined,
+# 41,481 rows) — shipped as one collection with a `year` column
+# (`activity_year`) rather than 2025-only, for the trend depth a single
+# year can't give.
+#
+# Column curation keeps the public LAR schema's equity-relevant columns:
+# derived_race/derived_ethnicity/derived_sex (CFPB's own single-category
+# aggregates — not the 5-slot applicant_race-1..5/ethnicity-1..5 raw
+# fields, which this collection drops), action_taken (decoded in column
+# notes — 1 Loan originated / 2 Approved not accepted / 3 Denied / 4
+# Withdrawn / 5 Closed incomplete / 6 Purchased loan / 7 Preapproval denied
+# / 8 Preapproval approved not accepted), denial_reason-1..4, loan/tract
+# economics. No applicant-identifying fields exist in the public LAR at
+# all (HMDA's privacy-protection rules already strip name/address/exact
+# age — applicant_age ships pre-banded, e.g. "25-34").
+#
+# `type` stays "static" (`hmda_fetch: True` swaps in a dedicated
+# multi-year fetch). Unlike tornado-assistance, each year's CSV IS a
+# checksummable `source` asset (SOURCE_FILES below): a published HMDA LAR
+# year is a fixed historical file, not a live filtered query.
+# ---------------------------------------------------------------------------
+
+HMDA_CSV_BASE = "https://ffiec.cfpb.gov/v2/data-browser-api/view/csv"
+HMDA_COUNTY_FIPS = "29510"
+HMDA_YEARS = (2022, 2023, 2024, 2025)
+HMDA_FIELDS_PAGE = ("https://ffiec.cfpb.gov/documentation/publications/"
+                    "loan-level-datasets/lar-data-fields")
+
+
+def hmda_csv_url(year: int) -> str:
+    return f"{HMDA_CSV_BASE}?years={year}&counties={HMDA_COUNTY_FIPS}"
+
+
+SOURCES["mortgage-lending"] = {
+    "title": "Mortgage Lending (HMDA LAR) — St. Louis City",
+    "type": "static",
+    "url": hmda_csv_url(HMDA_YEARS[-1]),
+    "urls": [hmda_csv_url(y) for y in HMDA_YEARS],
+    "hmda_fetch": True,
+    "portal_page": HMDA_FIELDS_PAGE,
+    "department": "Federal Financial Institutions Examination Council (FFIEC)",
+    "external": True,
+    "producer": ("Federal Financial Institutions Examination Council "
+                "(FFIEC) / Consumer Financial Protection Bureau (CFPB)"),
+    "producer_url": "https://ffiec.cfpb.gov/",
+    "attribution": "FFIEC / Consumer Financial Protection Bureau (CFPB) — HMDA",
+    "license_url": FEDERAL_OPEN_LICENSE_URL,
+}
+
+
+# ---------------------------------------------------------------------------
 # Overture Maps collections — NOT City of St. Louis data.
 #
 # St. Louis extracts of the Overture Maps Foundation's global open datasets
@@ -1217,6 +1350,19 @@ SOURCE_FILES = {
                   "public-use data — zipped CSV (private schools, all "
                   "states)"},
     ],
+    # tornado-assistance is deliberately NOT here — see the comment above
+    # its SOURCES entry: OpenFEMA's filtered, paginated query is a live
+    # endpoint FEMA keeps refreshing, not a fixed downloadable file, so it
+    # gets a `rel: via` link only (finalize_stac.py).
+    #
+    # Each HMDA filing year IS a fixed historical file once published
+    # (unlike OpenFEMA's live query above), so every year this collection
+    # merges gets its own checksummed `source` asset.
+    "mortgage-lending": [
+        {"key": f"source-{y}", "primary": True, "url": hmda_csv_url(y),
+         "title": f"FFIEC HMDA LAR {y} — St. Louis city (CSV)"}
+        for y in HMDA_YEARS
+    ],
 }
 
 # Extension → media type for the source assets above.
@@ -1239,6 +1385,9 @@ SOURCE_MEDIA_TYPE_OVERRIDES = {
     # ArcGIS Hub's export API path ends in the literal path segment "csv"
     # (no dot), which the suffix sniff above does not recognize.
     AREA_SCHOOLS_PUBLIC_URL: 'text/csv',
+    # Same shape of problem: the HMDA data-browser CSV export's path ends
+    # in "csv" with no dot, query params after it.
+    **{hmda_csv_url(y): 'text/csv' for y in HMDA_YEARS},
 }
 
 
@@ -1287,7 +1436,8 @@ GROUPS = {
         "lra-property", "property-sales", "market-value-analysis",
         "electrical-permits", "mechanical-permits", "plumbing-permits",
         "occupancy-permits", "demolition-permits", "building-permits",
-        "building-inspections", "housing-conservation-inspections"],
+        "building-inspections", "housing-conservation-inspections",
+        "mortgage-lending"],
     "business-and-industry": [
         "tif-districts", "opportunity-zones", "special-business-districts",
         "tax-abated-parcels", "business-licenses", "tax-sales",
@@ -1298,7 +1448,7 @@ GROUPS = {
         "overture-transportation", "overture-infrastructure"],
     "law-safety-and-justice": [
         "police-districts", "crime", "siren-locations",
-        "tornado-damage-2025"],
+        "tornado-damage-2025", "tornado-assistance"],
     "environment": [
         "floodplain", "flood-controls", "city-trees", "forest-park-trees",
         "msd-cso-areas",

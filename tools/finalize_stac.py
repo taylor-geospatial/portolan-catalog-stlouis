@@ -154,6 +154,15 @@ DERIVED_NOTES = {
     "SaleTypeDescr": ("Sale type name joined from the source MDB's "
                       "CdSaleType lookup table."),
     "n_permits": "Count of this table's rows joined to the neighborhood.",
+    "n_registrations": "Count of tornado-assistance registrations whose censusGeoid matches this block group.",
+    "total_ihp_amount": "Sum of ihpAmount over the matched registrations, in dollars.",
+    "n_destroyed": "Count of matched registrations with destroyed = true.",
+    "pct_uninsured_owners": "Of matched registrations with ownRent = 'O' (owner), the percentage reporting no homeowners insurance.",
+    "n_originations": "Count of mortgage-lending rows with action_taken = 1 (loan originated) for this tract and year.",
+    "n_denials": "Count of mortgage-lending rows with action_taken = 3 (application denied) for this tract and year.",
+    "denial_rate_pct": "n_denials divided by (n_originations + n_denials), as a percentage.",
+    "median_loan_amount": "Median loan_amount among originated loans (action_taken = 1) for this tract and year, in dollars.",
+    "year": "HMDA activity_year this row aggregates (one row per tract per year, 2022-2025).",
     "NHD_NAME": "Neighborhood name from the neighborhoods collection.",
     "name": "Precinct name from the election-precincts collection.",
     "Pres_Harris": "Sum of Total_Votes over choices naming HARRIS.",
@@ -306,6 +315,14 @@ def build_tabular(cid: str) -> None:
         # Scraped from the portal's own dashboard, whose default range is
         # 2021-2026 — there is no per-row date to derive this from.
         dates = [{"a": "2021-01-01 00:00:00", "b": "2026-12-31 23:59:59"}]
+    elif cid == "tornado-assistance":
+        # declarationDate is a constant (2025-06-09, the one DR-4877
+        # declaration) — a point-in-time extent, same pattern as
+        # election-results-nov-2024's single Election Day.
+        dates = duck(f"SELECT min(declarationDate)::VARCHAR a, "
+                     f"max(declarationDate)::VARCHAR b FROM '{pq}'")
+    elif cid == "mortgage-lending":
+        dates = [{"a": "2022-01-01 00:00:00", "b": "2025-12-31 23:59:59"}]
     n = duck(f"SELECT count(*) c FROM '{pq}'")[0]["c"]
     # The joined GeoParquet defines the collection's real footprint; fall
     # back to the city bbox when no join exists (rashid PTL-DAT-005).

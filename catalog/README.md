@@ -31,10 +31,10 @@ official city service.
 
 - [Urban Development and Planning](urban-development-and-planning/README.md) — 15 collections
 - [Government](government/README.md) — 10 collections
-- [Housing](housing/README.md) — 11 collections
+- [Housing](housing/README.md) — 12 collections
 - [Business and Industry](business-and-industry/README.md) — 8 collections
 - [Transportation, Infrastructure, and Utilities](transportation-infrastructure-and-utilities/README.md) — 9 collections
-- [Law, Safety, and Justice](law-safety-and-justice/README.md) — 4 collections
+- [Law, Safety, and Justice](law-safety-and-justice/README.md) — 5 collections
 - [Environment](environment/README.md) — 8 collections
 - [Leisure and Culture](leisure-and-culture/README.md) — 1 collection
 - [Health](health/README.md) — 2 collections

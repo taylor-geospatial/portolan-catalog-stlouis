@@ -7,7 +7,7 @@ Owning, Renting, Homelessness, Repairs, Financing Programs
 ## Collections
 
 <details>
-<summary>📁 11 collections (click to expand)</summary>
+<summary>📁 12 collections (click to expand)</summary>
 
 ### [Building Inspections - Existing Structures](building-inspections/README.md)
 
@@ -40,6 +40,10 @@ The Market Value Analysis (MVA) is an in-depth study and mapping of a community'
 ### [Mechanical Permits](mechanical-permits/README.md)
 
 Mechanical permit information by property type, year, neighborhood, ward, and project type.
+
+### [Mortgage Lending (HMDA LAR) — St. Louis City](mortgage-lending/README.md)
+
+Home Mortgage Disclosure Act (HMDA) Loan Application Register (LAR) records for St.
 
 ### [Occupancy Permits](occupancy-permits/README.md)
 

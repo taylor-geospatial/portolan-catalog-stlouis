@@ -4,6 +4,8 @@ Includes building inspections that have had complaints lodged against them. Incl
 
 ![st-louis](https://img.shields.io/badge/st--louis-blue) ![missouri](https://img.shields.io/badge/missouri-blue) ![open-data](https://img.shields.io/badge/open--data-blue) ![building](https://img.shields.io/badge/building-blue) ![inspections](https://img.shields.io/badge/inspections-blue)
 
+*Working with this data from code or an LLM agent? Read [AGENTS.md](AGENTS.md) — fields, quirks, joins, and runnable queries.*
+
 ## Spatial Coverage
 
 - **Bounding Box**: [-90.31663718063176, 38.54002528219566, -90.18238196250417, 38.72502865300412]

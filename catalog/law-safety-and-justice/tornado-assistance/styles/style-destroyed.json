@@ -1,0 +1,66 @@
+{
+  "version": 8,
+  "name": "Destroyed structures",
+  "metadata": {
+    "description": "Count of registrations FEMA marked `destroyed` per block group \u2014 the closest this dataset comes to a damage-severity map."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../tornado-assistance.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "tornado-assistance-legend",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "tornado-assistance",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "get",
+            "n_destroyed"
+          ],
+          "#dfe6ea",
+          1,
+          "#f4a582",
+          3,
+          "#d6604d",
+          8,
+          "#b2182b",
+          20,
+          "#67001f"
+        ],
+        "fill-opacity": 0
+      }
+    },
+    {
+      "id": "fill",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "tornado-assistance",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "get",
+            "n_destroyed"
+          ],
+          "#dfe6ea",
+          1,
+          "#f4a582",
+          3,
+          "#d6604d",
+          8,
+          "#b2182b",
+          20,
+          "#67001f"
+        ],
+        "fill-opacity": 0.8,
+        "fill-outline-color": "#ffffff00"
+      }
+    }
+  ]
+}

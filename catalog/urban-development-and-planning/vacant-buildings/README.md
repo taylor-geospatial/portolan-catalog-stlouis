@@ -4,6 +4,8 @@ Contains a list of all vacant buildings as maintained by the Building Division i
 
 ![st-louis](https://img.shields.io/badge/st--louis-blue) ![missouri](https://img.shields.io/badge/missouri-blue) ![open-data](https://img.shields.io/badge/open--data-blue) ![vacant](https://img.shields.io/badge/vacant-blue) ![buildings](https://img.shields.io/badge/buildings-blue)
 
+*Working with this data from code or an LLM agent? Read [AGENTS.md](AGENTS.md) — fields, quirks, joins, and runnable queries.*
+
 ## Spatial Coverage
 
 - **Bounding Box**: [-90.31800351133143, 38.53960863772232, -90.18109218846367, 38.72909921502287]

@@ -1,0 +1,31 @@
+title: "Tornado Assistance Registrations (FEMA DR-4877)"
+description: "FEMA Individual and Households Program (IHP) registrations for Major Disaster Declaration DR-4877 (\"Severe Storms, Straight-line Winds, Tornadoes, and Flooding\"), declared for the May 16, 2025 incident that included the St. Louis tornado. One row per valid registration for St. Louis city and St. Louis County, with the FEMA-determined damage assessment (destroyed, habitability repairs required, real/personal property loss value), assistance amounts (Housing Assistance, Other Needs Assistance, total IHP), insurance status, and a Census block-group-level geocode. Not a city dataset — see AGENTS.md for the block-group join and its quirks. Explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/law-safety-and-justice/tornado-assistance/collection.json)."
+contact:
+  name: "Chris Holmes"
+  email: "cholmes@9eo.org"
+license: "other"
+license_url: "https://resources.data.gov/open-licenses/"
+attribution: "Federal Emergency Management Agency (FEMA) — OpenFEMA"
+source_url: "https://www.fema.gov/api/open/v2/IndividualsAndHouseholdsProgramValidRegistrations"
+keywords: [st-louis, missouri, open-data, tornado, assistance]
+processing_notes: |
+  Not a city-portal dataset: FEMA's OpenFEMA **v2** API (https://www.fema.gov/openfema-data-page/individuals-and-households-program-valid-registrations-v2) — v1 of this dataset 404s. Paged with OData `$filter`/`$top`/`$skip` ($top above 1000 is not honored by the server):
+
+      https://www.fema.gov/api/open/v2/IndividualsAndHouseholdsProgramValidRegistrations
+        ?$filter=disasterNumber eq 4877 and (fips eq '29510' or fips eq '29189')
+
+  That one filter pulls BOTH St. Louis city (fips 29510, 14,716 rows) and St. Louis County (fips 29189, 1,483 rows) — the storm's damage path crossed the city/county line — 16,199 rows total (measured 2026-12-13; 112 more rows FEMA attaches to disaster 4877 under some other county's fips are excluded).
+
+  Curated from OpenFEMA's ~100-field schema to the columns documented in `table:columns`: declaration/geography, damage assessment (destroyed, habitabilityRepairsRequired, roofDamage, rpfvl/ppfvl), assistance amounts (ihpAmount/haAmount/onaAmount), insurance flags, and the applicant's ownRent/residenceType, decoded here from FEMA's own data dictionary into `_desc` columns alongside the raw codes. Registrations are already anonymized by FEMA — there is no applicant name, address, or free-text field anywhere in this source's ~100 columns, so nothing was dropped for privacy beyond the columns this mirror simply does not carry.
+
+  `censusGeoid` is FEMA's own address-based geocode of the damaged dwelling — a 12-character Census Block Group GEOID — and disagrees with the applicant's self-reported `fips` for a real fraction of rows: of the 14,716 city (fips 29510) registrations, 12,657 geocode into a city block group, 1,699 geocode into a St. Louis *County* block group (addresses near the city line), and 327 are FEMA's own `NO_INTERSECT` (no geocode at all). The `-joined` block-group aggregate (`tools/make_joined_pmtiles.py`) keys strictly on `censusGeoid` against `acs-block-groups`, which is scoped to the city, so county-geocoded and NO_INTERSECT rows are not part of that mapped aggregate — see AGENTS.md.
+
+  Converted straight to Parquet with DuckDB (no geometry; this is a tabular source, the same reasoning as lodes-commutes). FEMA keeps refreshing this dataset's rows until the disaster closes out, so there is no checksummed `source` asset — see sources.py rule 3's reasoning for a live, filtered query endpoint — only a `rel: via` link to https://www.fema.gov/openfema-data-page/individuals-and-households-program-valid-registrations-v2.
+examples:
+  - engine: duckdb
+    description: "Count rows by residenceType_desc, straight off the published file"
+    code: |
+      INSTALL httpfs; LOAD httpfs;
+      SELECT residenceType_desc, count(*) AS n
+      FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/law-safety-and-justice/tornado-assistance/tornado-assistance.parquet'
+      GROUP BY 1 ORDER BY 2 DESC LIMIT 10;

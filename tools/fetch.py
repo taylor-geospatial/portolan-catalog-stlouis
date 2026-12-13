@@ -261,6 +261,12 @@ def fetch_static(coll_id: str, src: dict) -> dict:
         return fetch_building_permits_dashboard(coll_id, src)
     if src.get("area_schools_fetch"):
         return fetch_area_schools(coll_id, src)
+    if src.get("openfema_fetch"):
+        from fetch_federal import fetch_tornado_assistance
+        return fetch_tornado_assistance(coll_id, src)
+    if src.get("hmda_fetch"):
+        from fetch_federal import fetch_hmda
+        return fetch_hmda(coll_id, src)
     if src.get("urls"):
         data_dir = STAGING / coll_id / "data"
         data_dir.mkdir(parents=True, exist_ok=True)

@@ -111,6 +111,35 @@ JOINS = {
         mode="aggregate", right="neighborhoods",
         on="t.NEIGHBORHOOD = p.NHD_NAME",
         select="p.NHD_NAME, count(*) AS n_permits"),
+    # Block-group aggregate: attribute join on the FEMA geocode (censusGeoid)
+    # against acs-block-groups' own GEOID — not spatial, so there is no
+    # centroid-double-count risk here (that trap is specific to
+    # holc-redlining, which carries no tract/BG key at all — see AGENTS.md).
+    # County-geocoded and NO_INTERSECT rows have no match in acs-block-groups
+    # (city-scoped) and are simply absent from this aggregate; see sources.py.
+    "tornado-assistance": dict(
+        mode="aggregate", right="acs-block-groups",
+        on="t.censusGeoid = p.geoid", group="p.geoid, p.geometry",
+        select="p.geoid, count(*) AS n_registrations, "
+               "sum(t.ihpAmount) AS total_ihp_amount, "
+               "count(*) FILTER (t.destroyed) AS n_destroyed, "
+               "round(100.0 * count(*) FILTER (t.ownRent = 'O' AND NOT t.homeOwnersInsurance) "
+               "/ NULLIF(count(*) FILTER (t.ownRent = 'O'), 0), 1) AS pct_uninsured_owners"),
+    # Tract aggregate, one row per tract PER YEAR (2022-2025) — same
+    # attribute-join reasoning as tornado-assistance above: census_tract is
+    # an 11-digit GEOID, matched directly against acs-tracts.geoid.
+    "mortgage-lending": dict(
+        mode="aggregate", right="acs-tracts",
+        on="t.census_tract = p.geoid",
+        group="p.geoid, p.geometry, t.activity_year",
+        select="p.geoid, t.activity_year AS year, "
+               "count(*) FILTER (t.action_taken = '1') AS n_originations, "
+               "count(*) FILTER (t.action_taken = '3') AS n_denials, "
+               "round(100.0 * count(*) FILTER (t.action_taken = '3') / "
+               "NULLIF(count(*) FILTER (t.action_taken IN ('1','3')), 0), 1) "
+               "AS denial_rate_pct, "
+               "median(TRY_CAST(t.loan_amount AS DOUBLE)) "
+               "FILTER (t.action_taken = '1') AS median_loan_amount"),
     "election-results-nov-2024": dict(
         mode="summary", right="election-precincts",
         on="TRY_CAST(regexp_extract(t.F_Precinct, 'Ward (\\d+)', 1) AS INT) = "
@@ -162,9 +191,10 @@ def make(coll_id: str, tiles: bool = True) -> None:
         sql = (f"SELECT {spec['select']}, p.geometry FROM '{left}' t "
                f"JOIN {right_rel} p ON {spec['on']}")
     elif spec["mode"] == "aggregate":
+        group = spec.get("group", "p.NHD_NAME, p.geometry")
         sql = (f"SELECT {spec['select']}, p.geometry FROM '{left}' t "
                f"JOIN '{right}' p ON {spec['on']} "
-               f"GROUP BY p.NHD_NAME, p.geometry")
+               f"GROUP BY {group}")
     else:  # summary
         sql = (f"SELECT {spec['select']}, p.geometry FROM '{left}' t "
                f"JOIN '{right}' p ON {spec['on']} GROUP BY {spec['group']}")
