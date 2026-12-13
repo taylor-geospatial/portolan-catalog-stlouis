@@ -272,6 +272,17 @@
       "file:size": 3970317,
       "file:checksum": "1220b9c85d08071b9e85bca5678e56fc9d78da0af97774703e4f332775f58283f01f",
       "description": "The file this collection was built from. Served upstream by nces.ed.gov, not by this mirror; size and checksum are of the bytes it served at the sync time in `updated`."
+    },
+    "thumbnail": {
+      "href": "./area-schools.thumb.jpg",
+      "type": "image/jpeg",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 89529,
+      "file:checksum": "1220129d39f976bcb53fb856e26fd7a9d6455d658e35e7639bb5d3038f2249ca9d37",
+      "title": "Area Schools \u2014 Public and Private, with Grade Levels (NCES) rendered with the default style",
+      "description": "The default style rendered over the collection's extent, for catalog browsing."
     }
   },
   "updated": "2026-12-13T09:33:47+00:00",

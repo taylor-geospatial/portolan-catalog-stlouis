@@ -45,6 +45,7 @@ Every NCES-recognized public and private K-12 school in the City of St. Louis an
 | ./styles/style-type.json | 1.4 KB | 1220721c33ec... |
 | https://hub.arcgis.com/api/download/v1/items/5cd68dad64f641f6b847367493e92657/csv?redirect=true&layers=1 | 42.7 MB | 1220d9538c86... |
 | https://nces.ed.gov/surveys/pss/zip/pss2324_pu_csv.zip | 3.8 MB | 1220b9c85d08... |
+| ./area-schools.thumb.jpg | 87.4 KB | 1220129d39f9... |
 
 ## Quick Start
 
