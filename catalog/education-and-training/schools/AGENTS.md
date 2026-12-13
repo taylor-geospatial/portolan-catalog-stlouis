@@ -22,7 +22,7 @@ Full schema: `table:columns` in collection.json.
 
 ## Quirks
 
-The portal description mentions grades and ages, but neither the mirrored extract nor the upstream ArcGIS layer carries a grade/level column; school level cannot be derived from this data.
+The portal description mentions grades and ages, but neither the mirrored extract nor the upstream ArcGIS layer carries a grade/level column; school level cannot be derived from this data. For grade levels, see the sibling `area-schools` collection in this same group — the NCES universe (public + private, city + county), with level and grade span. This layer is the city's own facility registry instead: it is not clipped to public-only or city-only, but it has no county, no private schools, and no grades.
 
 ## Joins
 

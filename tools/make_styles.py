@@ -129,14 +129,18 @@ def line(coll_id, color, width=1.5, lid="line", dash=None, opacity=1.0):
             "paint": paint}
 
 
-def circle(coll_id, color, radius=3, lid="circle", opacity=0.85, stroke=None):
+def circle(coll_id, color, radius=3, lid="circle", opacity=0.85, stroke=None,
+           filt=None):
     paint = {"circle-color": color, "circle-radius": radius,
              "circle-opacity": opacity}
     if stroke:
         paint["circle-stroke-color"] = stroke
         paint["circle-stroke-width"] = 0.5
-    return {"id": lid, "type": "circle", "source": "data",
-            "source-layer": coll_id, "paint": paint}
+    l = {"id": lid, "type": "circle", "source": "data",
+         "source-layer": coll_id, "paint": paint}
+    if filt is not None:
+        l["filter"] = filt
+    return l
 
 
 def label(coll_id, prop, size=11, minzoom=10):
@@ -1762,6 +1766,46 @@ emit("crime", "style-firearm", style(
     [circle("crime", CRIME_GUN,
             ["interpolate", ["linear"], ["zoom"], 9, 1.4, 12, 2.2, 16, 4.5],
             opacity=0.6)], legend=CRIME_GUN))
+
+LEVEL_COLORS = {
+    "elementary": BLUE, "middle": ORANGE, "high": RED,
+    "combined": "#7c5295", "prekindergarten": LIGHTBLUE, "other": GRAY}
+AREA_SCHOOLS_LEVEL = match("level", LEVEL_COLORS, GRAY)
+AREA_SCHOOLS_TYPE = match("type", {"public": BLUE, "private": RED}, GRAY)
+emit("area-schools", "default", style(
+    "area-schools", "Schools by level",
+    "533 public + private K-12 schools in St. Louis city and county, "
+    "colored by grade level: elementary blue, middle orange, high red, "
+    "combined (K-8, PK-12, etc.) purple, prekindergarten-only light blue. "
+    "Combined is common among private schools — many parochial K-8s.",
+    [circle("area-schools", AREA_SCHOOLS_LEVEL,
+            ["interpolate", ["linear"], ["zoom"], 9, 2.5, 12, 4, 16, 7],
+            opacity=0.8, stroke="#FFFFFF")], legend=AREA_SCHOOLS_LEVEL),
+    default=True)
+emit("area-schools", "style-type", style(
+    "area-schools", "Public vs. private",
+    "Every school colored by operator type: public blue, private red.",
+    [circle("area-schools", AREA_SCHOOLS_TYPE,
+            ["interpolate", ["linear"], ["zoom"], 9, 2.5, 12, 4, 16, 7],
+            opacity=0.8, stroke="#FFFFFF")], legend=AREA_SCHOOLS_TYPE))
+emit("area-schools", "style-public", style(
+    "area-schools", "Public schools by level",
+    "Public schools only (379 of 533), colored by grade level — the NCES "
+    "Common Core of Data universe the city's own `schools` layer does not "
+    "carry a level for.",
+    [circle("area-schools", AREA_SCHOOLS_LEVEL,
+            ["interpolate", ["linear"], ["zoom"], 9, 2.5, 12, 4, 16, 7],
+            opacity=0.8, stroke="#FFFFFF", filt=["==", ["get", "type"], "public"])],
+    legend=AREA_SCHOOLS_LEVEL))
+emit("area-schools", "style-private", style(
+    "area-schools", "Private schools by level",
+    "Private schools only (154 of 533), colored by grade level — most are "
+    "'combined' (106 of 154): parochial schools spanning kindergarten "
+    "through 8th grade or beyond are the norm here, not the exception.",
+    [circle("area-schools", AREA_SCHOOLS_LEVEL,
+            ["interpolate", ["linear"], ["zoom"], 9, 2.5, 12, 4, 16, 7],
+            opacity=0.8, stroke="#FFFFFF", filt=["==", ["get", "type"], "private"])],
+    legend=AREA_SCHOOLS_LEVEL))
 
 LANDMARK = match("SITE_TYPE", {
     "NR_SITE": BLUE, "CLM_SITE": RED, "NLM_SITE": "#7c5295"}, GRAY)

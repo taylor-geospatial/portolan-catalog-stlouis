@@ -291,6 +291,49 @@ def msd_cso_processing_notes() -> str:
         "tiled to PMTiles with tippecanoe. The source publishes no field "
         "descriptions beyond its own alias/domain metadata.")
 
+
+# area-schools is not a city-portal dataset either, and unlike msd-cso-areas
+# it merges TWO federal sources with different vintages into one union
+# schema — its own dedicated function, not the generic msd_cso text.
+def area_schools_processing_notes() -> str:
+    from sources import (AREA_SCHOOLS_CODEBOOK, AREA_SCHOOLS_PSS_PAGE,
+                         AREA_SCHOOLS_PSS_URL, AREA_SCHOOLS_PUBLIC_PAGE,
+                         AREA_SCHOOLS_PUBLIC_URL)
+    return (
+        "Two NCES products, different vintages, merged into one union "
+        "schema — not a city-portal dataset. Public schools: "
+        f"[Public School Characteristics 2024-25]({AREA_SCHOOLS_PUBLIC_PAGE}) "
+        "(NCES EDGE program, built on the Common Core of Data), filtered to "
+        "`CNTY IN ('29189','29510') AND STATUS = '1'` (St. Louis city + "
+        "county, open schools only) — 379 rows. Private schools: "
+        f"[Private School Universe Survey (PSS) 2023-24]({AREA_SCHOOLS_PSS_PAGE}) "
+        "public-use data (Institute of Education Sciences), filtered to "
+        "`PSTABB = 'MO' AND PCNTY IN ('189','510')` — 154 rows. Downloaded "
+        f"fresh from {AREA_SCHOOLS_PUBLIC_URL} and {AREA_SCHOOLS_PSS_URL} "
+        "respectively (the dataset page's plain convenience links 400; the "
+        "ArcGIS Hub export API is the one that serves bytes).\n\n"
+        "`level` is derived, not copied from either source's own label: "
+        "'combined' whenever the lowest grade is PK/K and the highest is "
+        "grade 7 or above (catches the many parochial K-8 and PK-12 "
+        "schools), otherwise the public SCHOOL_LEVEL (Secondary folded "
+        "into 'high') or the private LEVEL/LEVEL2 fields. `grade_low`/"
+        "`grade_high` are normalized to PK, K, or 1-12; the private side's "
+        f"LOGR2024/HIGR2024 codes are decoded per [the codebook]"
+        f"({AREA_SCHOOLS_CODEBOOK}) — transitional kindergarten and "
+        "transitional first grade (3 of 154 rows) map to the nearest "
+        "adjacent band, PK and K respectively, since this collection's "
+        "grade vocabulary has no slot for them. `county_fips` is the "
+        "county-equivalent FIPS (29510 St. Louis city, 29189 St. Louis "
+        "County); `city` is true for 29510.\n\n"
+        "Built directly with DuckDB's spatial extension — ST_Point from "
+        "each source's own lon/lat columns — then converted to spec "
+        "GeoParquet with gpio (zstd, Hilbert row order, covering bbox) and "
+        "tiled to PMTiles with tippecanoe, the same path as every other "
+        "point collection here. Both federal works are public domain under "
+        "17 U.S.C. § 105; the license link points at the open-licenses "
+        "page that statute citation resolves to.")
+
+
 # Collections whose Parquet has no geometry of its own, and whose map layer is
 # therefore built by running the documented join against a geometry
 # collection (tools/make_joined_pmtiles.py).
@@ -538,6 +581,8 @@ def processing_notes(coll_id: str) -> str:
         return census_processing_notes(coll_id)
     if src["type"] == "gtfs":
         return gtfs_processing_notes(coll_id)
+    if coll_id == "area-schools":
+        return area_schools_processing_notes()
     if src.get("external"):
         return msd_cso_processing_notes()
     origin = src.get("service") or src.get("url")

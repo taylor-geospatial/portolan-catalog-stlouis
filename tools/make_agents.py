@@ -307,13 +307,97 @@ NOTES = {
         "quirks": "The portal description mentions grades and ages, but "
                   "neither the mirrored extract nor the upstream ArcGIS "
                   "layer carries a grade/level column; school level cannot "
-                  "be derived from this data.",
+                  "be derived from this data. For grade levels, see the "
+                  "sibling `area-schools` collection in this same group — "
+                  "the NCES universe (public + private, city + county), "
+                  "with level and grade span. This layer is the city's "
+                  "own facility registry instead: it is not clipped to "
+                  "public-only or city-only, but it has no county, no "
+                  "private schools, and no grades.",
         "joins": "Spatial to neighborhoods and wards. Higher ed is not in "
                  "this layer: the us-federal-data registry catalog's "
                  "education/ipeds_institutions collection carries the "
                  "city's colleges and universities — filter county_geoid "
                  "= '29510' "
                  "(data.source.coop/portolan-mirrors/us-federal-data).",
+    },
+    "area-schools": {
+        "fields": {
+            "level": "elementary / middle / high / combined / "
+                     "prekindergarten / other — derived from grade span, "
+                     "not copied from either source's own label: see "
+                     "Quirks",
+            "grade_low": "normalized lowest grade: PK, K, or 1-12",
+            "grade_high": "normalized highest grade: PK, K, or 1-12",
+            "type": "public or private",
+            "source_id": "NCESSCH (public, 12-digit numeric string) or "
+                         "PPIN (private, letter-prefixed) — the two id "
+                         "spaces never collide",
+            "county_fips": "29510 St. Louis city, 29189 St. Louis County",
+            "city": "true for 29510, false for 29189",
+            "school_level_source": "the source's own level label, kept "
+                                   "for comparison: public SCHOOL_LEVEL "
+                                   "verbatim, private LEVEL2 decoded "
+                                   "(Elementary/Middle, Secondary/High, "
+                                   "Combined/Other)",
+            "vintage": "2024-25 for public rows, 2023-24 for private rows "
+                      "— the two sources are not the same school year",
+        },
+        "quirks": "`level` is derived from the grade span, not copied "
+                  "verbatim from either source: a school is 'combined' "
+                  "whenever its lowest grade is PK/K and its highest is "
+                  "grade 7 or above (the task's own examples are K-8 and "
+                  "PK-12) — this is deliberate, because trusting the "
+                  "source labels directly would call most K-8 parochial "
+                  "schools 'elementary'. 106 of 154 private schools (69%) "
+                  "are 'combined' by this rule; only 23 of 379 public "
+                  "schools (6%) are. Three private rows are 'ungraded' "
+                  "(LOGR2024/HIGR2024 = 1) and carry a NULL grade_low/"
+                  "grade_high; their level falls back to the decoded "
+                  "LEVEL2 label. Transitional kindergarten and "
+                  "transitional first grade (3 of 154 private rows) have "
+                  "no slot in the PK/K/1-12 vocabulary; they map to the "
+                  "nearest adjacent band (PK and K respectively) — a "
+                  "researched judgment call, not an NCES-stated "
+                  "equivalence.",
+        "joins": "Spatial to neighborhoods, wards, and the city boundary "
+                 "(29189 rows extend past it into the county — this "
+                 "collection is not clipped to the city line). The city's "
+                 "own `schools` collection, in this same group, is the "
+                 "facility registry without grade levels or county "
+                 "coverage; cross-reference its AGENTS.md. Higher ed is "
+                 "out of scope here too, same as `schools`: see "
+                 "us-federal-data's education/ipeds_institutions.",
+        "example": (
+            "-- Nearest elementary, middle, and high school to a point in "
+            "Soulard. ST_Distance_Sphere has read this catalog's lon/lat "
+            "in the wrong axis order in testing (root AGENTS.md); "
+            "transform to a metric CRS first instead.\n"
+            "INSTALL httpfs; LOAD httpfs; INSTALL spatial; LOAD spatial;\n"
+            "WITH pt AS (\n"
+            "  SELECT ST_Transform(ST_Point(-90.2075, 38.6095),\n"
+            "         'EPSG:4326', 'EPSG:26915', always_xy := true) AS geom\n"
+            "),\n"
+            "s AS (\n"
+            "  SELECT level, name,\n"
+            "         ST_Transform(geometry, 'EPSG:4326', 'EPSG:26915',\n"
+            "                      always_xy := true) AS geom_m\n"
+            "  FROM 'https://data.source.coop/tge-labs/st-louis-open-data-"
+            "mirror/education-and-training/area-schools/area-schools."
+            "parquet'\n"
+            "  WHERE level IN ('elementary', 'middle', 'high')\n"
+            ")\n"
+            "SELECT level, name,\n"
+            "       ST_Distance(geom_m, (SELECT geom FROM pt)) AS meters\n"
+            "FROM s\n"
+            "QUALIFY row_number() OVER (PARTITION BY level ORDER BY meters) = 1\n"
+            "ORDER BY level;\n\n"
+            "-- Counts by level x type (the combined-school prevalence above)\n"
+            "SELECT level, type, count(*) FROM "
+            "'https://data.source.coop/tge-labs/st-louis-open-data-mirror/"
+            "education-and-training/area-schools/area-schools.parquet'\n"
+            "GROUP BY 1, 2 ORDER BY 2, 3 DESC;"
+        ),
     },
     "city-blocks": {
         "fields": {"Name": "city block number (string); numbering grew "
@@ -1152,6 +1236,32 @@ def collection_agents(coll_id: str) -> str:
                 f"St. Louis data; St. Louis extract by this mirror. Source: "
                 f"{census_source_url(src['dataset'])}. License: "
                 f"{src['license']} ({src['license_url']}). "
+                f"Synced {coll.get('updated', '')}.", ""]
+        return "\n".join(out)
+    if coll_id == "area-schools":
+        from sources import (AREA_SCHOOLS_CODEBOOK, AREA_SCHOOLS_PSS_PAGE,
+                             AREA_SCHOOLS_PSS_URL, AREA_SCHOOLS_PUBLIC_PAGE,
+                             AREA_SCHOOLS_PUBLIC_URL)
+        out += ["## Links", "",
+                f"- [View on the data browser]({BROWSER}/#/{rel}/collection.json) "
+                "— map, styles, legends, downloads",
+                f"- [Browse on Source Cooperative]({BROWSE}/{rel}/) — rendered "
+                "README and file listing",
+                f"- [NCES Public School Characteristics]({AREA_SCHOOLS_PUBLIC_PAGE}) "
+                "— public schools, ArcGIS Hub dataset page",
+                f"- [NCES Private School Universe Survey (PSS)]({AREA_SCHOOLS_PSS_PAGE}) "
+                "— private schools, IES Resource Library",
+                f"- [PSS codebook]({AREA_SCHOOLS_CODEBOOK}) — decodes the "
+                "private side's coded grade-level columns",
+                "", "## Provenance", "",
+                f"Merged by this mirror from two NCES products — **not** "
+                "City of St. Louis data. Public: "
+                f"[Public School Characteristics 2024-25]({AREA_SCHOOLS_PUBLIC_URL}) "
+                "(NCES EDGE/Common Core of Data), St. Louis city + county, "
+                "open schools only. Private: "
+                f"[PSS 2023-24]({AREA_SCHOOLS_PSS_URL}) public-use data "
+                "(IES), Missouri, St. Louis city + county. Both are federal "
+                f"works, public domain under 17 U.S.C. § 105 ({src['license_url']}). "
                 f"Synced {coll.get('updated', '')}.", ""]
         return "\n".join(out)
     if src.get("external"):

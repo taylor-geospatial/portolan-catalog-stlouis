@@ -374,7 +374,13 @@
       "current_version": "1.0.0",
       "asset_count": 3,
       "total_size_bytes": 25413
+    },
+    "education-and-training/area-schools": {
+      "updated": "2026-12-13T09:36:00.274922+00:00",
+      "current_version": "1.0.0",
+      "asset_count": 3,
+      "total_size_bytes": 99869
     }
   },
-  "updated": "2026-12-12T13:49:52.943677+00:00"
+  "updated": "2026-12-13T09:36:00.274922+00:00"
 }

@@ -1,0 +1,41 @@
+{
+  "spec_version": "1.0.0",
+  "current_version": "1.0.0",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "created": "2026-12-13T09:36:00.262640Z",
+      "breaking": false,
+      "assets": {
+        "area-schools.parquet": {
+          "sha256": "ccb2335d0ff3bcf07107a02baab1e070dd4d04e1240b31c07790f5d5964e0f87",
+          "size_bytes": 41256,
+          "href": "education-and-training/area-schools/area-schools.parquet",
+          "source_path": "area-schools.parquet",
+          "source_mtime": 1797154451.4597957,
+          "mtime": 1797154451.4597957,
+          "feature_count": 533,
+          "schema_fingerprint": "9988d4d3ef3c3e6a"
+        },
+        "area-schools.pmtiles": {
+          "sha256": "dae0d3f073933ebc0c5ccf69e912fb5e15ed6c5e64cfed797a36d529a655d7cf",
+          "size_bytes": 39515,
+          "href": "education-and-training/area-schools/area-schools.pmtiles",
+          "mtime": 1797154559.6887708
+        },
+        "area-schools.thumb.jpg": {
+          "sha256": "9a79de6eeb3d61ce3a16e2b5c95cb55453655010b28c1fb7ba19dd299e93945d",
+          "size_bytes": 19098,
+          "href": "education-and-training/area-schools/area-schools.thumb.jpg",
+          "mtime": 1797154560.2235193
+        }
+      },
+      "changes": [
+        "area-schools.parquet",
+        "area-schools.pmtiles",
+        "area-schools.thumb.jpg"
+      ],
+      "message": "Generated PMTiles and thumbnail: area-schools.pmtiles, area-schools.thumb.jpg"
+    }
+  ]
+}

@@ -39,7 +39,7 @@ official city service.
 - [Leisure and Culture](leisure-and-culture/README.md) — 1 collection
 - [Health](health/README.md) — 2 collections
 - [Community](community/README.md) — 1 collection
-- [Education and Training](education-and-training/README.md) — 1 collection
+- [Education and Training](education-and-training/README.md) — 2 collections
 - [Demographics](demographics/README.md) — 6 collections
 
 ## Source

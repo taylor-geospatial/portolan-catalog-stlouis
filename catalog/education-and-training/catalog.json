@@ -42,7 +42,13 @@
       "href": "./schools/collection.json",
       "type": "application/json",
       "title": "City Public Schools"
+    },
+    {
+      "rel": "child",
+      "href": "./area-schools/collection.json",
+      "type": "application/json",
+      "title": "Area Schools \u2014 Public and Private, with Grade Levels (NCES)"
     }
   ],
-  "updated": "2026-08-05T16:51:48+00:00"
+  "updated": "2026-12-13T09:33:47+00:00"
 }

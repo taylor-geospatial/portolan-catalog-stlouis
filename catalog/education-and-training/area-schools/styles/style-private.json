@@ -1,0 +1,98 @@
+{
+  "version": 8,
+  "name": "Private schools by level",
+  "metadata": {
+    "description": "Private schools only (154 of 533), colored by grade level \u2014 most are 'combined' (106 of 154): parochial schools spanning kindergarten through 8th grade or beyond are the norm here, not the exception."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../area-schools.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "area-schools-legend",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "area-schools",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "level"
+          ],
+          "elementary",
+          "#1e526b",
+          "middle",
+          "#e89d07",
+          "high",
+          "#c03221",
+          "combined",
+          "#7c5295",
+          "prekindergarten",
+          "#a8d4e8",
+          "other",
+          "#9aa3a8",
+          "#9aa3a8"
+        ],
+        "fill-opacity": 0
+      }
+    },
+    {
+      "id": "circle",
+      "type": "circle",
+      "source": "data",
+      "source-layer": "area-schools",
+      "paint": {
+        "circle-color": [
+          "match",
+          [
+            "get",
+            "level"
+          ],
+          "elementary",
+          "#1e526b",
+          "middle",
+          "#e89d07",
+          "high",
+          "#c03221",
+          "combined",
+          "#7c5295",
+          "prekindergarten",
+          "#a8d4e8",
+          "other",
+          "#9aa3a8",
+          "#9aa3a8"
+        ],
+        "circle-radius": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          9,
+          2.5,
+          12,
+          4,
+          16,
+          7
+        ],
+        "circle-opacity": 0.8,
+        "circle-stroke-color": "#FFFFFF",
+        "circle-stroke-width": 0.5
+      },
+      "filter": [
+        "==",
+        [
+          "get",
+          "type"
+        ],
+        "private"
+      ]
+    }
+  ]
+}

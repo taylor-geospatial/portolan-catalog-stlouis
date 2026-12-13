@@ -588,6 +588,78 @@ SOURCES["msd-cso-areas"] = {
 
 
 # ---------------------------------------------------------------------------
+# Area Schools — NCES public + private K-12 schools with grade levels, for
+# the City of St. Louis AND St. Louis County. Federal data, like the
+# `demographics/` census family (AGENTS.md rule 7), but deliberately placed
+# in `education-and-training` next to the city's own `schools` facility
+# registry rather than in the demographics sub-catalog: this is the
+# education topic's county+grade-level universe, the thing `schools` itself
+# says it lacks (its AGENTS.md: "neither the mirrored extract nor the
+# upstream ArcGIS layer carries a grade/level column").
+#
+# Two NCES products, different vintages, merged into one collection:
+#   - Public: "Public School Characteristics 2024-25" (NCES EDGE program,
+#     built on the Common Core of Data), served as a CSV export of the
+#     ArcGIS Hub item below. The plain convenience download links on the
+#     dataset page 400; the ArcGIS Hub export API (`.../csv?redirect=
+#     true&layers=1`) is the one that actually serves bytes (verified
+#     2026-12-13).
+#   - Private: "Private School Universe Survey (PSS) 2023-24" public-use
+#     data (Institute of Education Sciences), a zipped CSV with a codebook
+#     PDF decoding its coded grade-level and level-of-instruction columns.
+#     PSS is biennial (IES: "a biennial data collection"); the next
+#     collection covers 2025-26.
+#
+# `type` stays "static" (fetch.py's generic download path handles both
+# files; `area_schools_fetch: True` below swaps in a dedicated fetch
+# function because the public URL's only "filename" is a query string).
+# `external: True` attributes NCES/IES rather than a city department, same
+# mechanism as msd-cso-areas. License: both are federal works, public
+# domain under 17 U.S.C. §105 — attested directly in the ArcGIS Hub item's
+# own `licenseInfo` field, which points at resources.data.gov's open-
+# licenses page (verified 2026-12-13: `curl .../items/<id>?f=json` →
+# licenseInfo contains that URL). The PSS/IES page states no license of its
+# own, but it is the same federal agency's work under the same statute, so
+# the same citation applies (researched, not assumed per-page).
+#
+# tools/assemble.py builds the merged GeoParquet directly with DuckDB
+# spatial (ST_Point from each file's lon/lat columns, grade/level decoded
+# in SQL) rather than fetch.py's generic CSV path — the two sources need a
+# union and a shared level/grade vocabulary before they are one collection.
+# ---------------------------------------------------------------------------
+
+AREA_SCHOOLS_PUBLIC_URL = ("https://hub.arcgis.com/api/download/v1/items/"
+                           "5cd68dad64f641f6b847367493e92657/csv"
+                           "?redirect=true&layers=1")
+AREA_SCHOOLS_PUBLIC_PAGE = ("https://data-nces.opendata.arcgis.com/datasets/"
+                            "nces::public-school-characteristics-current")
+AREA_SCHOOLS_PSS_URL = "https://nces.ed.gov/surveys/pss/zip/pss2324_pu_csv.zip"
+AREA_SCHOOLS_PSS_PAGE = (
+    "https://ies.ed.gov/use-work/resource-library/resource/other-resource/"
+    "2023-24-private-school-universe-survey-pss-public-use-data")
+AREA_SCHOOLS_CODEBOOK = "https://nces.ed.gov/surveys/pss/pdf/codebook2023_24.pdf"
+NCES_OPEN_LICENSE_URL = "https://resources.data.gov/open-licenses/"
+
+SOURCES["area-schools"] = {
+    "title": "Area Schools — Public and Private, with Grade Levels (NCES)",
+    "type": "static",
+    "url": AREA_SCHOOLS_PUBLIC_URL,
+    "urls": [AREA_SCHOOLS_PUBLIC_URL, AREA_SCHOOLS_PSS_URL],
+    "area_schools_fetch": True,
+    "portal_page": AREA_SCHOOLS_PUBLIC_PAGE,
+    "department": "National Center for Education Statistics (NCES)",
+    "external": True,
+    "producer": ("National Center for Education Statistics (NCES), "
+                "Institute of Education Sciences, U.S. Department of "
+                "Education"),
+    "producer_url": "https://nces.ed.gov/",
+    "attribution": ("U.S. Department of Education — National Center for "
+                    "Education Statistics (NCES)"),
+    "license_url": NCES_OPEN_LICENSE_URL,
+}
+
+
+# ---------------------------------------------------------------------------
 # Overture Maps collections — NOT City of St. Louis data.
 #
 # St. Louis extracts of the Overture Maps Foundation's global open datasets
@@ -1129,6 +1201,22 @@ SOURCE_FILES = {
     # whatever is there at sync time. tools/fetch_source_meta.py scrapes the
     # index and writes the month-by-month entries into the checksum sidecar.
     "crime": "scrape",
+    # Not city files, but both are genuinely directly downloadable — the
+    # same "source role when it's a real download, not just an API" rule
+    # that covers the city's own SOURCE_FILES applies to NCES. Both are
+    # `primary` because the collection is built from both, not one plus an
+    # alternate distribution of the same layer.
+    "area-schools": [
+        {"key": "source-public", "primary": True,
+         "url": AREA_SCHOOLS_PUBLIC_URL,
+         "title": "NCES Public School Characteristics 2024-25 — ArcGIS Hub "
+                  "CSV export (public schools, all states)"},
+        {"key": "source-private", "primary": True,
+         "url": AREA_SCHOOLS_PSS_URL,
+         "title": "NCES Private School Universe Survey (PSS) 2023-24 "
+                  "public-use data — zipped CSV (private schools, all "
+                  "states)"},
+    ],
 }
 
 # Extension → media type for the source assets above.
@@ -1148,6 +1236,9 @@ SOURCE_MEDIA_TYPE_OVERRIDES = {
     'https://www.stlcitypermits.com/API/HCES/GetExistingStructureInspections': 'application/json',
     'https://www.stlcitypermits.com/API/HCES/GetHousingConservationInspections': 'application/json',
     'https://www.stlcitypermits.com/API/VacantBuilding/GetVacantBuildingOverview': 'application/json',
+    # ArcGIS Hub's export API path ends in the literal path segment "csv"
+    # (no dot), which the suffix sniff above does not recognize.
+    AREA_SCHOOLS_PUBLIC_URL: 'text/csv',
 }
 
 
@@ -1215,7 +1306,7 @@ GROUPS = {
     "leisure-and-culture": ["parks"],
     "health": ["animal-bites", "lead-service-lines"],
     "community": ["neighborhood-organizations"],
-    "education-and-training": ["schools"],
+    "education-and-training": ["schools", "area-schools"],
     # Not a portal topic: the census family (federal and third-party
     # demographic data) gets its own sub-catalog rather than being spread
     # across the city's topics — the "not city data" boundary stays visible.

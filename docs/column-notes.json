@@ -868,5 +868,18 @@
     "SHAPE": "Raw geometry column as the service returns it; superseded by the `geometry` column in this GeoParquet.",
     "SHAPE_Area": "Polygon area in square meters (EPSG:26915), as the service computes it.",
     "SHAPE_Length": "Perimeter length in meters (EPSG:26915), as the service computes it \u2014 duplicates SHAPE_LENG under ArcGIS's newer field name."
+  },
+  "area-schools": {
+    "name": "School name, as published by NCES (public SCH_NAME or private PINST).",
+    "type": "'public' or 'private'.",
+    "level": "Derived from the grade span (see AGENTS.md), not copied from either source's own label: elementary, middle, high, prekindergarten, or combined (lowest grade PK/K and highest grade 7 or above \u2014 common among parochial K-8 schools).",
+    "grade_low": "Lowest grade the school serves, normalized to PK, K, or 1-12. NULL for ungraded private schools.",
+    "grade_high": "Highest grade the school serves, normalized to PK, K, or 1-12. NULL for ungraded private schools.",
+    "enrollment": "Total enrollment: public MEMBER (NCES Common Core of Data) or private NUMSTUDS (PSS, K-12 + ungraded).",
+    "source_id": "NCESSCH (public, 12-digit numeric string) or PPIN (private, letter-prefixed) \u2014 the originating NCES identifier.",
+    "county_fips": "County-equivalent FIPS: 29510 St. Louis city (independent city, no county), 29189 St. Louis County.",
+    "city": "True when county_fips is 29510 (St. Louis city), false for St. Louis County (29189).",
+    "school_level_source": "The source's own level label, kept for comparison: public SCHOOL_LEVEL verbatim (Elementary/Middle/High/Secondary/Prekindergarten/Other), private LEVEL2 decoded (Elementary/Middle, Secondary/High, Combined/Other).",
+    "vintage": "School year this row's data describes: 2024-25 for public rows, 2023-24 for private rows."
   }
 }
