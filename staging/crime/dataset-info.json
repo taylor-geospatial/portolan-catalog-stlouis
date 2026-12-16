@@ -5,7 +5,7 @@
  "department": "Metropolitan Police Department",
  "source": "https://www.slmpd.org/crime_stats.shtml",
  "source_type": "static",
- "synced": "2026-12-09T10:03:06+00:00",
+ "synced": "2026-12-16T11:10:13+00:00",
  "fetch": {
   "status": "ok",
   "files": 36,

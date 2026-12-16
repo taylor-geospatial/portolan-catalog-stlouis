@@ -336,9 +336,9 @@
       "href": "./styles/style-open.json",
       "type": "application/vnd.mapbox.style+json",
       "title": "Open vs. resolved",
-      "description": "Requests not yet closed or cancelled in red \u2014 the live backlog against 1.4M resolved (light).",
-      "file:size": 1575,
-      "file:checksum": "1220181d4924107e356b7fd55d2ddc5ca31563f0361f6e8cf10501b314be54e904aa",
+      "description": "Where a request sits in the workflow: new, pending, dispatched, out for inspection, scheduled or on hold \u2014 against the 1.4M already closed (light) and 83k cancelled (gray). Status spellings vary in the source and are folded together here.",
+      "file:size": 2164,
+      "file:checksum": "12205fbdc7b7f666a2d4ca3dd4bf06e5ddcc433f4dd7af219fa5e7e37bf9d9cd454c",
       "roles": [
         "style"
       ]
@@ -353,6 +353,17 @@
         "thumbnail"
       ],
       "description": "The default style rendered over the collection's extent, for catalog browsing."
+    },
+    "styles/style-recent": {
+      "href": "./styles/style-recent.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style"
+      ],
+      "title": "Last 30 days",
+      "description": "Only requests opened since 2026-11-07, coloured by category \u2014 the current month of work instead of eighteen years of it. The window is measured from where the data ends, not from today, so it stays populated between refreshes; rebuild the styles to move it.",
+      "file:size": 2381,
+      "file:checksum": "122007bdf4519bb685c22f79d104adef381c627eade9612474c378977c3e69776806"
     },
     "source": {
       "href": "https://www.stlouis-mo.gov/data/upload/data-files/csb.zip",
