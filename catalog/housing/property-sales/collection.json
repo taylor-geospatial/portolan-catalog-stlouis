@@ -162,8 +162,8 @@
       ],
       "title": "Property Sales (PMTiles)",
       "description": "Vector tiles built from the joined GeoParquet in this collection, for map display.",
-      "file:size": 14417857,
-      "file:checksum": "122081938be9ede3dfd994cdb32c3d7fc218007c667fb0512f137fc900fd748c3e49"
+      "file:size": 14417338,
+      "file:checksum": "1220667cd73bfc002fa173ae349847bba3562f8367bd392451e5e5c3ba66efa43668"
     },
     "thumbnail": {
       "href": "./thumbnail.png",
@@ -230,7 +230,7 @@
       "title": "Property Sales joined to parcels (GeoParquet)",
       "description": "The documented join of this table with the parcels collection's geometries, materialized as spec GeoParquet. The PMTiles are built from this file, and AGENTS.md states the same join for reproducing it.",
       "table:primary_geometry": "geometry",
-      "table:row_count": 191040,
+      "table:row_count": 191036,
       "table:columns": [
         {
           "name": "AsrParcelId",
@@ -268,8 +268,8 @@
           "description": "Per-row bounding box of the geometry (the GeoParquet covering column)."
         }
       ],
-      "file:size": 9900282,
-      "file:checksum": "12209bdb48adea51c595f648a9b259fe38791a65f5a9e9b9b2ffc4259c2c78de324b"
+      "file:size": 9899587,
+      "file:checksum": "1220261639eb736a7878d2091eb62f1ef66ce9408f1b187255108571512d5f373ad7"
     },
     "source": {
       "href": "https://www.stlouis-mo.gov/data/upload/data-files/prclsale.zip",

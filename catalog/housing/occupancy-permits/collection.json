@@ -366,8 +366,8 @@
       ],
       "title": "Occupancy Permits (PMTiles)",
       "description": "Vector tiles built from the joined GeoParquet in this collection, for map display.",
-      "file:size": 11560125,
-      "file:checksum": "1220046cb3b7aea01dca622651ba6ddd643a9c7b35318af3de1202e63eccc4eee314"
+      "file:size": 11560864,
+      "file:checksum": "1220d8e87bd034efff2e825903ee9ccfac4649a3a8c0fcd0d9212e1062fac0753c43"
     },
     "thumbnail": {
       "href": "./thumbnail.png",
@@ -423,7 +423,7 @@
       "title": "Occupancy Permits joined to parcels (GeoParquet)",
       "description": "The documented join of this table with the parcels collection's geometries, materialized as spec GeoParquet. The PMTiles are built from this file, and AGENTS.md states the same join for reproducing it.",
       "table:primary_geometry": "geometry",
-      "table:row_count": 76764,
+      "table:row_count": 76754,
       "table:columns": [
         {
           "name": "HANDLE",
@@ -460,8 +460,8 @@
           "description": "Per-row bounding box of the geometry (the GeoParquet covering column)."
         }
       ],
-      "file:size": 5700605,
-      "file:checksum": "1220fa126ced0616e25d9c67fd57033a7e9f1ef0cece492a1aabfb5074a1e004608c"
+      "file:size": 5700647,
+      "file:checksum": "12202ca5d59c9f848b45968045047a7df6eb4cc90ae0a2a98d2de2733ffb4f7d43d0"
     },
     "source": {
       "href": "https://www.stlouis-mo.gov/data/upload/data-files/occupancy-permits.zip",

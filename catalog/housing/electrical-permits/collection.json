@@ -314,8 +314,8 @@
       ],
       "title": "Electrical Permits (PMTiles)",
       "description": "Vector tiles built from the joined GeoParquet in this collection, for map display.",
-      "file:size": 21965385,
-      "file:checksum": "1220912db07f5988ec826aafb9d91b79fd7cfc0cb2ee84535f78b2475571b5e83c28"
+      "file:size": 21967187,
+      "file:checksum": "122069110eda318308da407faa671e8354a9e18bf53e378de59c0bfb610da97dddfb"
     },
     "thumbnail": {
       "href": "./thumbnail.png",
@@ -371,7 +371,7 @@
       "title": "Electrical Permits joined to parcels (GeoParquet)",
       "description": "The documented join of this table with the parcels collection's geometries, materialized as spec GeoParquet. The PMTiles are built from this file, and AGENTS.md states the same join for reproducing it.",
       "table:primary_geometry": "geometry",
-      "table:row_count": 295473,
+      "table:row_count": 295456,
       "table:columns": [
         {
           "name": "HANDLE",
@@ -409,8 +409,8 @@
           "description": "Per-row bounding box of the geometry (the GeoParquet covering column)."
         }
       ],
-      "file:size": 13999875,
-      "file:checksum": "1220d0d66d1aa5d59c549e7fe392777bb06983e91fa53fee87c62a1cb2d418a33b88"
+      "file:size": 14000455,
+      "file:checksum": "122057812a7db99083d0a59375735f4267e3c29f26159e7847030c294738363486b0"
     },
     "source": {
       "href": "https://www.stlouis-mo.gov/data/upload/data-files/electrical-permits.zip",

@@ -327,8 +327,8 @@
       ],
       "title": "Mechanical Permits (PMTiles)",
       "description": "Vector tiles built from the joined GeoParquet in this collection, for map display.",
-      "file:size": 11242753,
-      "file:checksum": "12206ae8988c3543ca695482a4c30fcc493745f61c8877d5e65ba9198a499737c1f3"
+      "file:size": 11242201,
+      "file:checksum": "1220d684be1b5ce6bcc3c21e7c25c4548bcc3bcd8e61cd081f1234ac266ff96e6754"
     },
     "thumbnail": {
       "href": "./thumbnail.png",
@@ -384,7 +384,7 @@
       "title": "Mechanical Permits joined to parcels (GeoParquet)",
       "description": "The documented join of this table with the parcels collection's geometries, materialized as spec GeoParquet. The PMTiles are built from this file, and AGENTS.md states the same join for reproducing it.",
       "table:primary_geometry": "geometry",
-      "table:row_count": 68276,
+      "table:row_count": 68274,
       "table:columns": [
         {
           "name": "HANDLE",
@@ -422,8 +422,8 @@
           "description": "Per-row bounding box of the geometry (the GeoParquet covering column)."
         }
       ],
-      "file:size": 5835929,
-      "file:checksum": "122066248fcf6fde540b1357882728359ab4af121938fdce2427f2023ea6cd91e9ce"
+      "file:size": 5833651,
+      "file:checksum": "122056f70d39d68df27fbb18919db3e006fb55b932bac3de0a3e07b70a5eef62f3b3"
     },
     "source": {
       "href": "https://www.stlouis-mo.gov/data/upload/data-files/mechanical-permits.zip",

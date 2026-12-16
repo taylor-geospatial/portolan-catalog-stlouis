@@ -306,8 +306,8 @@
       ],
       "title": "Plumbing Permits (PMTiles)",
       "description": "Vector tiles built from the joined GeoParquet in this collection, for map display.",
-      "file:size": 19212709,
-      "file:checksum": "1220be45211cdeb311a728aca817b21bd97345c3d0df894f10e628f0c9be73556438"
+      "file:size": 19224988,
+      "file:checksum": "1220d1c86a014259e1823b5b7eaae359d4fbfd8a6e0f4389efe75c658df8688e5350"
     },
     "thumbnail": {
       "href": "./thumbnail.png",
@@ -363,7 +363,7 @@
       "title": "Plumbing Permits joined to parcels (GeoParquet)",
       "description": "The documented join of this table with the parcels collection's geometries, materialized as spec GeoParquet. The PMTiles are built from this file, and AGENTS.md states the same join for reproducing it.",
       "table:primary_geometry": "geometry",
-      "table:row_count": 209118,
+      "table:row_count": 209108,
       "table:columns": [
         {
           "name": "HANDLE",
@@ -401,8 +401,8 @@
           "description": "Per-row bounding box of the geometry (the GeoParquet covering column)."
         }
       ],
-      "file:size": 12298623,
-      "file:checksum": "12206c436314efed95ba19dd1c1173ea9d2a32282a1975a755f8e063fd609bfbb6b1"
+      "file:size": 12276942,
+      "file:checksum": "1220fb07a9e6b829e2483843a374d16bfdb4316607d8d61db1ad698d0e9b20d73f76"
     },
     "source": {
       "href": "https://www.stlouis-mo.gov/data/upload/data-files/plumbing-permits.zip",
