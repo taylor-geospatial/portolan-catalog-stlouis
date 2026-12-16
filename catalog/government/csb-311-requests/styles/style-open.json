@@ -2,7 +2,7 @@
   "version": 8,
   "name": "Open vs. resolved",
   "metadata": {
-    "description": "Requests not yet closed or cancelled in red \u2014 the live backlog against 1.4M resolved (light)."
+    "description": "Where a request sits in the workflow: new, pending, dispatched, out for inspection, scheduled or on hold \u2014 against the 1.4M already closed (light) and 83k cancelled (gray). Status spellings vary in the source and are folded together here."
   },
   "sources": {
     "data": {
@@ -20,18 +20,29 @@
         "fill-color": [
           "match",
           [
-            "get",
-            "STATUS"
+            "upcase",
+            [
+              "get",
+              "STATUS"
+            ]
           ],
-          "CLOSED",
-          "#dfe6ea",
-          "Closed",
-          "#dfe6ea",
+          "NEW",
+          "#c03221",
+          "PENDING",
+          "#e89d07",
+          "DISPTCH",
+          "#1e526b",
+          "INSPECT",
+          "#a8d4e8",
+          "SCHEDULED",
+          "#538400",
+          "ON HOLD",
+          "#7c5295",
           "CANCEL",
           "#cfd6da",
-          "Cancel",
-          "#cfd6da",
-          "#c03221"
+          "CLOSED",
+          "#dfe6ea",
+          "#9aa3a8"
         ],
         "fill-opacity": 0
       }
@@ -45,18 +56,29 @@
         "circle-color": [
           "match",
           [
-            "get",
-            "STATUS"
+            "upcase",
+            [
+              "get",
+              "STATUS"
+            ]
           ],
-          "CLOSED",
-          "#dfe6ea",
-          "Closed",
-          "#dfe6ea",
+          "NEW",
+          "#c03221",
+          "PENDING",
+          "#e89d07",
+          "DISPTCH",
+          "#1e526b",
+          "INSPECT",
+          "#a8d4e8",
+          "SCHEDULED",
+          "#538400",
+          "ON HOLD",
+          "#7c5295",
           "CANCEL",
           "#cfd6da",
-          "Cancel",
-          "#cfd6da",
-          "#c03221"
+          "CLOSED",
+          "#dfe6ea",
+          "#9aa3a8"
         ],
         "circle-radius": [
           "interpolate",

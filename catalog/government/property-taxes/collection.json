@@ -868,18 +868,18 @@
       "title": "Dataset page on the City of St. Louis open data portal"
     },
     {
+      "rel": "via",
+      "href": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=3",
+      "type": "text/html",
+      "title": "Dataset page on the City of St. Louis open data portal"
+    },
+    {
       "rel": "pmtiles",
       "href": "./property-taxes.pmtiles",
       "type": "application/vnd.pmtiles",
       "pmtiles:layers": [
         "property-taxes"
       ]
-    },
-    {
-      "rel": "via",
-      "href": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=3",
-      "type": "text/html",
-      "title": "Dataset page on the City of St. Louis open data portal"
     }
   ],
   "assets": {
@@ -902,8 +902,8 @@
       ],
       "title": "Property Taxes (PMTiles)",
       "description": "Vector tiles built from the joined GeoParquet in this collection, for map display.",
-      "file:size": 23724594,
-      "file:checksum": "1220072ab2c2ed9ea25b3602ee455b32e42124667c4dce4634688d100efe07edf86d"
+      "file:size": 23724353,
+      "file:checksum": "122089956a2f2bdb4ee08965940d3a17e14a9b649f3883ab4d8c3b4af0592e69c7cf"
     },
     "thumbnail": {
       "href": "./thumbnail.png",
@@ -959,7 +959,7 @@
       "title": "Property Taxes joined to parcels (GeoParquet)",
       "description": "The documented join of this table with the parcels collection's geometries, materialized as spec GeoParquet. The PMTiles are built from this file, and AGENTS.md states the same join for reproducing it.",
       "table:primary_geometry": "geometry",
-      "table:row_count": 134286,
+      "table:row_count": 134280,
       "table:columns": [
         {
           "name": "AsrParcelId",
@@ -1001,8 +1001,8 @@
           "description": "Per-row bounding box of the geometry (the GeoParquet covering column)."
         }
       ],
-      "file:size": 16178823,
-      "file:checksum": "122024a0f484b2f058facbd4911e34f4835c4dc1b9345ba2bd2b319d5ff38e8a3d76"
+      "file:size": 16176506,
+      "file:checksum": "122014af8c6b75e00444c5811a4d957d8249598009d2e3890456161543843e6e10fc"
     },
     "source": {
       "href": "https://www.stlouis-mo.gov/data/upload/data-files/prcl.zip",

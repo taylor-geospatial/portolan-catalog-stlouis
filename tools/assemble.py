@@ -546,7 +546,7 @@ def assemble(coll_id: str) -> dict:
         run(["duckdb", "-c",
              f"INSTALL spatial; LOAD spatial; COPY ({selects}) TO '{merged}' "
              "(FORMAT PARQUET, COMPRESSION ZSTD)"])
-        run(["gpio", "convert", "geoparquet", merged, out])
+        run(["gpio", "convert", "geoparquet", merged, out, "--overwrite"])
         tmp_sorted = out.parent / f".{out.stem}.sorted.parquet"
         run(["gpio", "sort", "hilbert", out, tmp_sorted])
         tmp_sorted.replace(out)
@@ -685,7 +685,7 @@ def assemble(coll_id: str) -> dict:
         run(["duckdb", "-c",
              f"INSTALL spatial; LOAD spatial; COPY ({selects}) TO '{merged}' "
              "(FORMAT PARQUET, COMPRESSION ZSTD)"])
-        run(["gpio", "convert", "geoparquet", merged, out])
+        run(["gpio", "convert", "geoparquet", merged, out, "--overwrite"])
         restore_stats(out)
         city_style = STAGING / "extracts" / coll_id / "styles" / "city-renderer.json"
         if city_style.exists():
@@ -874,13 +874,13 @@ def assemble(coll_id: str) -> dict:
         src = filtered
 
     if is_tabular:
-        run(["gpio", "convert", "geoparquet", src, out,
+        run(["gpio", "convert", "geoparquet", src, out, "--overwrite",
              "--allow-no-geometry", "--skip-hilbert"])
     else:
         # Read the staged source's CRS before converting — the conversion
         # can drop one it does not recognise (see to_4326).
         staged_crs = geo_crs(src) if src.suffix == ".parquet" else None
-        run(["gpio", "convert", "geoparquet", src, out])
+        run(["gpio", "convert", "geoparquet", src, out, "--overwrite"])
         # Normalize the CRS before anything depends on the coordinates:
         # city shapefiles ship in MO State Plane East, and the ArcGIS
         # services answer in their own native CRS too (see to_4326).
@@ -926,7 +926,7 @@ def assemble(coll_id: str) -> dict:
         # duckdb writes GeoParquet 1.0 without covering stats — re-run the
         # gpio conversion to restore a spec-conformant file.
         tmp_g = out.parent / f".{out.stem}.gpio.parquet"
-        run(["gpio", "convert", "geoparquet", tmp_d, tmp_g])
+        run(["gpio", "convert", "geoparquet", tmp_d, tmp_g, "--overwrite"])
         tmp_g.replace(out)
         tmp_d.unlink(missing_ok=True)
         restore_stats(out)

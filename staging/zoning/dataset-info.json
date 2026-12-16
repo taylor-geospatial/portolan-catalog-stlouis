@@ -5,7 +5,7 @@
  "department": "Planning and Urban Design",
  "source": "https://maps9.stlouis-mo.gov/arcgis/rest/services/PDA/Zoning/MapServer",
  "source_type": "arcgis",
- "synced": "2026-12-09T09:57:53+00:00",
+ "synced": "2026-12-16T12:20:28+00:00",
  "fetch": {
   "status": "ok",
   "parquets": [

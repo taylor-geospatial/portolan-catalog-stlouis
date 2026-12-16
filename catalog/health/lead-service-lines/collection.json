@@ -23,12 +23,6 @@
       "title": "Human-readable documentation"
     },
     {
-      "rel": "license",
-      "href": "https://stlcity.maps.arcgis.com/home/item.html?id=80c69343cc2d418fb1796a342a863aac",
-      "type": "text/html",
-      "title": "Dataset page in the city's ArcGIS Online organization"
-    },
-    {
       "rel": "pmtiles",
       "href": "./lead-service-lines.pmtiles",
       "type": "application/vnd.pmtiles",
@@ -41,6 +35,12 @@
       "href": "../catalog.json",
       "type": "application/json",
       "title": "Health"
+    },
+    {
+      "rel": "license",
+      "href": "https://stlcity.maps.arcgis.com/home/item.html?id=80c69343cc2d418fb1796a342a863aac",
+      "type": "text/html",
+      "title": "Dataset page in the city's ArcGIS Online organization"
     },
     {
       "rel": "via",
@@ -125,7 +125,7 @@
   ],
   "portolan:total_size_bytes": 8781788,
   "portolan:asset_count": 1,
-  "updated": "2026-12-09T09:57:53+00:00",
+  "updated": "2026-12-16T11:14:57+00:00",
   "themes": [
     {
       "scheme": "https://www.stlouis-mo.gov/data/topics/",
@@ -199,8 +199,8 @@
       "href": "./lead-service-lines.parquet",
       "type": "application/vnd.apache.parquet",
       "title": "Lead Service Line Inventory (GeoParquet)",
-      "file:size": 8875793,
-      "file:checksum": "1220c4251232522bcf2404ba5443d659d69ecf7e806cf32fa937ebb7e51ca766e1ff",
+      "file:size": 8874176,
+      "file:checksum": "1220b55b1da3e9a04cc7ffe96c95594660138e3150ce92c9e61598aa8ab0c9a1f50d",
       "roles": [
         "data"
       ],
@@ -210,8 +210,8 @@
       "href": "./lead-service-lines.pmtiles",
       "type": "application/vnd.pmtiles",
       "title": "Lead Service Line Inventory (PMTiles)",
-      "file:size": 2343296,
-      "file:checksum": "12206dff187a49e836b668789972da0f8ffc4a8b635f9c773dd05008971b82422c05",
+      "file:size": 2343959,
+      "file:checksum": "1220fe44b8e43508f0dcf4b524f3cbc1d92f066c967b78ef82a0f9bff682ba4f88de",
       "roles": [
         "visual"
       ],
@@ -255,8 +255,8 @@
       "href": "./thumbnail.png",
       "type": "image/png",
       "title": "Lead Service Line Inventory rendered with the default style",
-      "file:size": 386457,
-      "file:checksum": "1220706a3b94b5b2006419e19aa7f3494ca000202142b7d6ed1513be84d991611ac6",
+      "file:size": 386458,
+      "file:checksum": "122054503cda6337712308539a1b61219d19217306a989d915416b3f723897e4a8e9",
       "roles": [
         "thumbnail"
       ],

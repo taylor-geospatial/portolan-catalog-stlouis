@@ -1,14 +1,14 @@
 {
-  "extraction_date": "2026-12-09T09:59:50.962540+00:00",
+  "extraction_date": "2026-12-16T13:06:03.741442+00:00",
   "source_url": "https://maps8.stlouis-mo.gov/arcgis/rest/services/PDA/PARCELS_PUBLIC/MapServer",
-  "portolan_version": "0.8.0",
-  "gpio_version": "1.6.0",
+  "portolan_version": "0.10.0",
+  "gpio_version": "1.8.0",
   "metadata_extracted": {
     "source_url": "https://maps8.stlouis-mo.gov/arcgis/rest/services/PDA/PARCELS_PUBLIC/MapServer",
     "description": null,
     "attribution": null,
     "keywords": null,
-    "contact_name": null,
+    "producer": null,
     "processing_notes": null,
     "known_issues": null,
     "license_info_raw": null
@@ -20,9 +20,9 @@
       "status": "success",
       "warnings": [],
       "attempts": 1,
-      "features": 134298,
-      "size_bytes": 27726794,
-      "duration_seconds": 113.87749308301136,
+      "features": 134297,
+      "size_bytes": 25559701,
+      "duration_seconds": 185.62627141701523,
       "output_path": "parcels/parcels.parquet"
     }
   ],
@@ -32,8 +32,9 @@
     "failed": 0,
     "skipped": 0,
     "empty": 0,
-    "total_features": 134298,
-    "total_size_bytes": 27726794,
-    "total_duration_seconds": 113.87749308301136
+    "total_features": 134297,
+    "total_size_bytes": 25559701,
+    "total_duration_seconds": 185.62627141701523,
+    "wall_duration_seconds": 186.526
   }
 }

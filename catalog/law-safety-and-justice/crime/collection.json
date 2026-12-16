@@ -29,18 +29,18 @@
       "title": "Human-readable documentation"
     },
     {
-      "rel": "license",
-      "href": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=69",
-      "type": "text/html",
-      "title": "Dataset page on the City of St. Louis open data portal"
-    },
-    {
       "rel": "pmtiles",
       "href": "./crime.pmtiles",
       "type": "application/vnd.pmtiles",
       "pmtiles:layers": [
         "crime"
       ]
+    },
+    {
+      "rel": "license",
+      "href": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=69",
+      "type": "text/html",
+      "title": "Dataset page on the City of St. Louis open data portal"
     },
     {
       "rel": "via",
@@ -273,6 +273,17 @@
       "file:size": 451895,
       "file:checksum": "1220e8033ea1f50556072abcfc7e97ad8ef7a8d147521b3cc1f192ef5a57198669c9",
       "description": "The default style rendered over the collection's extent, for catalog browsing."
+    },
+    "styles/style-recent": {
+      "href": "./styles/style-recent.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style"
+      ],
+      "title": "Last 30 days",
+      "description": "Only incidents on or after 2026-10-31, coloured by the crime-against classification \u2014 the current month rather than the whole archive. The window is measured from where the data ends, not from today, so it stays populated between refreshes; rebuild the styles to move it. SLMPD posts one CSV a month, so the newest month arrives in a block.",
+      "file:size": 2051,
+      "file:checksum": "1220a3ead49d28587f4f7213f1ca8be5a6cc9e6d4c6c5ca72fd2ea882f12bf764c14"
     },
     "source-2021-2023": {
       "href": "https://slmpd.org/wp-content/uploads/2024/03/2021-2023.csv",
@@ -627,7 +638,7 @@
       "description": "The file this collection was built from. Served upstream by slmpd.org, not by this mirror; size and checksum are of the bytes it served at the sync time in `updated`."
     }
   },
-  "updated": "2026-12-09T10:03:06+00:00",
+  "updated": "2026-12-16T11:10:13+00:00",
   "themes": [
     {
       "scheme": "https://www.stlouis-mo.gov/data/topics/",

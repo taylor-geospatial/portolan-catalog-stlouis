@@ -19,12 +19,6 @@
       ]
     },
     {
-      "rel": "license",
-      "href": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=121",
-      "type": "text/html",
-      "title": "Dataset page on the City of St. Louis open data portal"
-    },
-    {
       "rel": "describedby",
       "href": "./README.md",
       "type": "text/markdown",
@@ -40,6 +34,12 @@
       "href": "../catalog.json",
       "type": "application/json",
       "title": "Environment"
+    },
+    {
+      "rel": "license",
+      "href": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=121",
+      "type": "text/html",
+      "title": "Dataset page on the City of St. Louis open data portal"
     },
     {
       "rel": "via",
@@ -62,8 +62,8 @@
     "https://stac-extensions.github.io/web-map-links/v1.3.0/schema.json"
   ],
   "geoparquet:geometry_type": "Point",
-  "geoparquet:feature_count": 135241,
-  "table:row_count": 135241,
+  "geoparquet:feature_count": 135244,
+  "table:row_count": 135244,
   "table:primary_geometry": "geometry",
   "table:columns": [
     {
@@ -165,7 +165,7 @@
     "styles/default",
     "styles/city-renderer"
   ],
-  "updated": "2026-12-09T09:57:53+00:00",
+  "updated": "2026-12-16T12:21:27+00:00",
   "themes": [
     {
       "scheme": "https://www.stlouis-mo.gov/data/topics/",
@@ -238,8 +238,8 @@
       "href": "./city-trees.parquet",
       "type": "application/vnd.apache.parquet",
       "title": "City Trees (Planting Sites) (GeoParquet)",
-      "file:size": 12069867,
-      "file:checksum": "122014d271aefb00b08ea55acc536842bb1c3b6679f5f73a97f242ce0f7b817689a4",
+      "file:size": 12068165,
+      "file:checksum": "1220f12430a13d829e6c87a4396c072e016245fd5ea73b3be66b3a56af20403dc691",
       "roles": [
         "data"
       ],
@@ -249,8 +249,8 @@
       "href": "./city-trees.pmtiles",
       "type": "application/vnd.pmtiles",
       "title": "city-trees (vector tiles)",
-      "file:size": 3108986,
-      "file:checksum": "122057dd7fe8fa60f3f35d41fc04bc8a8ac0cbb5d7a573ea3865360696be6f3554f5",
+      "file:size": 3110726,
+      "file:checksum": "1220d6b1d666b44a4fd68f8d57ad3f8b15d2aea9afc0b4f733e627b0c9a03abbe9ee",
       "roles": [
         "visual"
       ],
@@ -327,8 +327,8 @@
       "href": "./thumbnail.png",
       "type": "image/png",
       "title": "City Trees (Planting Sites) rendered with the default style",
-      "file:size": 395491,
-      "file:checksum": "122050ba5069627533ed63d0c0b93ea5d81e81e997f1217558abcf74a2675b5f012e",
+      "file:size": 395334,
+      "file:checksum": "1220f66d7b890c892fa2949d04bcdc964b60f1c4f4ce898240336a4edf895e6b8c93",
       "roles": [
         "thumbnail"
       ],

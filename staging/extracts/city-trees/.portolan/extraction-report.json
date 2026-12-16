@@ -1,8 +1,8 @@
 {
-  "extraction_date": "2026-12-09T10:02:14.172910+00:00",
+  "extraction_date": "2026-12-16T12:22:26.478058+00:00",
   "source_url": "https://maps9.stlouis-mo.gov/arcgis/rest/services/FORESTRY/FORESTRY_TREES/MapServer",
-  "portolan_version": "0.8.0",
-  "gpio_version": "1.6.0",
+  "portolan_version": "0.10.0",
+  "gpio_version": "1.8.0",
   "metadata_extracted": {
     "source_url": "https://maps9.stlouis-mo.gov/arcgis/rest/services/FORESTRY/FORESTRY_TREES/MapServer",
     "description": "Forestry data including park and easement trees, forest park's trees, and assignment layers",
@@ -12,7 +12,7 @@
       "trees",
       "forestry"
     ],
-    "contact_name": null,
+    "producer": null,
     "processing_notes": "<div style='text-align:Left;font-size:12pt'><p><span>Forestry data including park and easement trees, forest park's trees, and assignment layers</span></p></div>",
     "known_issues": null,
     "license_info_raw": null
@@ -24,9 +24,9 @@
       "status": "success",
       "warnings": [],
       "attempts": 1,
-      "features": 135241,
-      "size_bytes": 10190898,
-      "duration_seconds": 101.44541204196867,
+      "features": 135244,
+      "size_bytes": 9759142,
+      "duration_seconds": 57.15945799998008,
       "output_path": "city_trees_all_sites/city_trees_all_sites.parquet"
     }
   ],
@@ -36,8 +36,9 @@
     "failed": 0,
     "skipped": 0,
     "empty": 0,
-    "total_features": 135241,
-    "total_size_bytes": 10190898,
-    "total_duration_seconds": 101.44541204196867
+    "total_features": 135244,
+    "total_size_bytes": 9759142,
+    "total_duration_seconds": 57.15945799998008,
+    "wall_duration_seconds": 57.944
   }
 }

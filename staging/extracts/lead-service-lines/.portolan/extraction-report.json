@@ -1,14 +1,14 @@
 {
-  "extraction_date": "2026-12-09T10:04:01.290514+00:00",
+  "extraction_date": "2026-12-16T11:15:52.895072+00:00",
   "source_url": "https://services6.arcgis.com/HZXbCkpCSqbGd0vK/arcgis/rest/services/STLWD_LSLI__Read_Only_View/FeatureServer",
-  "portolan_version": "0.8.0",
-  "gpio_version": "1.6.0",
+  "portolan_version": "0.10.0",
+  "gpio_version": "1.8.0",
   "metadata_extracted": {
     "source_url": "https://services6.arcgis.com/HZXbCkpCSqbGd0vK/arcgis/rest/services/STLWD_LSLI__Read_Only_View/FeatureServer",
     "description": null,
     "attribution": null,
     "keywords": null,
-    "contact_name": null,
+    "producer": null,
     "processing_notes": null,
     "known_issues": null,
     "license_info_raw": null
@@ -21,8 +21,8 @@
       "warnings": [],
       "attempts": 1,
       "features": 112950,
-      "size_bytes": 7544462,
-      "duration_seconds": 59.90563329204451,
+      "size_bytes": 7263715,
+      "duration_seconds": 52.09379054105375,
       "output_path": "utility_side_customer_side/utility_side_customer_side.parquet"
     }
   ],
@@ -33,7 +33,8 @@
     "skipped": 0,
     "empty": 0,
     "total_features": 112950,
-    "total_size_bytes": 7544462,
-    "total_duration_seconds": 59.90563329204451
+    "total_size_bytes": 7263715,
+    "total_duration_seconds": 52.09379054105375,
+    "wall_duration_seconds": 53.647
   }
 }

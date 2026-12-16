@@ -5,7 +5,7 @@
  "department": "Water Division",
  "source": "https://services6.arcgis.com/HZXbCkpCSqbGd0vK/arcgis/rest/services/STLWD_LSLI__Read_Only_View/FeatureServer",
  "source_type": "arcgis",
- "synced": "2026-12-09T09:57:53+00:00",
+ "synced": "2026-12-16T11:14:57+00:00",
  "fetch": {
   "status": "ok",
   "parquets": [

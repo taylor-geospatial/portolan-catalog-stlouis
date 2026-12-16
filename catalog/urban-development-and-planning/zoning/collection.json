@@ -19,12 +19,6 @@
       ]
     },
     {
-      "rel": "license",
-      "href": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=78",
-      "type": "text/html",
-      "title": "Dataset page on the City of St. Louis open data portal"
-    },
-    {
       "rel": "describedby",
       "href": "./README.md",
       "type": "text/markdown",
@@ -40,6 +34,12 @@
       "href": "../catalog.json",
       "type": "application/json",
       "title": "Urban Development and Planning"
+    },
+    {
+      "rel": "license",
+      "href": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=78",
+      "type": "text/html",
+      "title": "Dataset page on the City of St. Louis open data portal"
     },
     {
       "rel": "via",
@@ -61,8 +61,8 @@
     "https://stac-extensions.github.io/themes/v1.0.0/schema.json",
     "https://stac-extensions.github.io/web-map-links/v1.3.0/schema.json"
   ],
-  "geoparquet:feature_count": 126911,
-  "table:row_count": 126911,
+  "geoparquet:feature_count": 126912,
+  "table:row_count": 126912,
   "table:primary_geometry": "geometry",
   "table:columns": [
     {
@@ -108,7 +108,7 @@
     "styles/style-boundaries",
     "styles/style-broad-use"
   ],
-  "updated": "2026-12-09T09:57:53+00:00",
+  "updated": "2026-12-16T12:20:28+00:00",
   "themes": [
     {
       "scheme": "https://www.stlouis-mo.gov/data/topics/",
@@ -173,8 +173,8 @@
       "href": "./zoning.parquet",
       "type": "application/vnd.apache.parquet",
       "title": "Zoning (GeoParquet)",
-      "file:size": 16974552,
-      "file:checksum": "122068074a329a407c481e3b4197596cff6fe33da172d819b5d883d57459f6ed4178",
+      "file:size": 16974921,
+      "file:checksum": "1220256ce26d3fef6c38b3708fd7866b046c9e9e6e16b043845e68c3808deff2c70f",
       "roles": [
         "data"
       ],
@@ -184,8 +184,8 @@
       "href": "./zoning.pmtiles",
       "type": "application/vnd.pmtiles",
       "title": "zoning (vector tiles)",
-      "file:size": 9663203,
-      "file:checksum": "1220ce35368fb8a209acd60267b5c40124f89ffd96b778928b7bcff753e5a0b79e86",
+      "file:size": 9663313,
+      "file:checksum": "122075a563d81946656a64f0c18bac979673ceded7702c23fe65c454fb9ccbcd04f2",
       "roles": [
         "visual"
       ],

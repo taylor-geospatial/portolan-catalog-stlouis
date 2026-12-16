@@ -5,7 +5,7 @@
  "department": "Assessor's Office",
  "source": "https://maps8.stlouis-mo.gov/arcgis/rest/services/PDA/PARCELS_PUBLIC/MapServer",
  "source_type": "arcgis",
- "synced": "2026-12-09T09:57:53+00:00",
+ "synced": "2026-12-16T13:02:55+00:00",
  "fetch": {
   "status": "ok",
   "parquets": [

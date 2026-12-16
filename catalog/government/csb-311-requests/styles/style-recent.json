@@ -1,0 +1,106 @@
+{
+  "version": 8,
+  "name": "Last 30 days",
+  "metadata": {
+    "description": "Only requests opened since 2026-11-07, coloured by category \u2014 the current month of work instead of eighteen years of it. The window is measured from where the data ends, not from today, so it stays populated between refreshes; rebuild the styles to move it."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../csb-311-requests.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "csb-311-requests-legend",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "csb-311-requests",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "GROUP"
+          ],
+          "Trash/Debris/Green Waste",
+          "#8b6f5e",
+          "Right of Way Issues",
+          "#9aa3a8",
+          "Trees",
+          "#538400",
+          "Vehicles",
+          "#7c5295",
+          "Street Lights",
+          "#e89d07",
+          "Weeds/Grass",
+          "#a6c96a",
+          "Animals",
+          "#c98bab",
+          "Street Sign/Painting",
+          "#a8d4e8",
+          "#dfe6ea"
+        ],
+        "fill-opacity": 0
+      }
+    },
+    {
+      "id": "circle",
+      "type": "circle",
+      "source": "data",
+      "source-layer": "csb-311-requests",
+      "paint": {
+        "circle-color": [
+          "match",
+          [
+            "get",
+            "GROUP"
+          ],
+          "Trash/Debris/Green Waste",
+          "#8b6f5e",
+          "Right of Way Issues",
+          "#9aa3a8",
+          "Trees",
+          "#538400",
+          "Vehicles",
+          "#7c5295",
+          "Street Lights",
+          "#e89d07",
+          "Weeds/Grass",
+          "#a6c96a",
+          "Animals",
+          "#c98bab",
+          "Street Sign/Painting",
+          "#a8d4e8",
+          "#dfe6ea"
+        ],
+        "circle-radius": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          1.2000000000000002,
+          13,
+          3.0,
+          16,
+          6.6000000000000005
+        ],
+        "circle-opacity": 0.85,
+        "circle-stroke-color": "#FFFFFF",
+        "circle-stroke-width": 0.5
+      },
+      "filter": [
+        ">=",
+        [
+          "get",
+          "DATETIMEINIT"
+        ],
+        "2026-11-07"
+      ]
+    }
+  ]
+}

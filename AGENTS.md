@@ -286,6 +286,24 @@ lives in `catalog/` and is synced 1:1 to
   `csb.zip` is regenerated daily (129,400,350 B on Dec 07, 129,469,946 B
   hours later), and resuming across a regeneration silently splices two
   different files into one corrupt archive.
+- **The 311 archive `csb.zip` was withdrawn upstream (confirmed 2026-12-16).**
+  `https://www.stlouis-mo.gov/data/upload/data-files/csb.zip` answers a hard
+  404 on a ranged GET, from the hijack-free IP as well, while its neighbours
+  in the same directory (`prclsale.zip`, `par.zip`) still serve 206. The
+  portal page (dataset id=5) and the collection's `source` asset both still
+  advertise it, so that asset can no longer be byte-verified — rashid reports
+  it as "not verified", not as a checksum failure. No replacement was found:
+  the per-year CSVs are not published individually at any guessable path, and
+  `static.stlouis-mo.gov/open-data/csb/` does not exist. The city's own CSB
+  (Open311) API is not a substitute for the archive — it caps responses at
+  1,000 records, needs an API key, and its documentation points back at this
+  same zip for bulk use. The merged history survives in the
+  published `csb-311-requests.parquet`, so the data itself is not at risk,
+  but the staged per-year CSVs under `staging/csb-311-requests/data/csb/`
+  (gitignored) are now the only copy of the raw originals — do not delete
+  them without archiving them first. Treat 311 as frozen at the 2026-12-09
+  extract until the city republishes.
+
 - **`HEAD` lies on this host.** A file that is *gone* answers
   `200 OK, Content-Length: 0` from the CMS error handler; only a ranged GET
   (`-r 0-0`) returns the honest `404`. Any freshness survey built on `HEAD`

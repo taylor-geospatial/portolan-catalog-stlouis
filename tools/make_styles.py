@@ -76,6 +76,21 @@ def match(prop, mapping, fallback=GRAY):
     return expr
 
 
+def match_on(inp, mapping, fallback=GRAY):
+    """`match` over an arbitrary input expression rather than a bare field.
+
+    Used where one legend entry has to cover several raw values — the 311
+    STATUS column carries both "CLOSED" and "Closed" — so the input is
+    normalized (e.g. ["upcase", ["get", "STATUS"]]) and the legend shows one
+    entry per real state instead of one per spelling.
+    """
+    expr = ["match", inp]
+    for k, v in mapping.items():
+        expr += [k, v]
+    expr.append(fallback)
+    return expr
+
+
 def step(prop, base, stops, to_number=False):
     """stops: flat [threshold, color, ...] applied at >= threshold."""
     inp = ["to-number", ["get", prop]] if to_number else ["get", prop]
@@ -136,11 +151,11 @@ def circle(coll_id, color, radius=3, lid="circle", opacity=0.85, stroke=None,
     if stroke:
         paint["circle-stroke-color"] = stroke
         paint["circle-stroke-width"] = 0.5
-    l = {"id": lid, "type": "circle", "source": "data",
-         "source-layer": coll_id, "paint": paint}
+    layer = {"id": lid, "type": "circle", "source": "data",
+             "source-layer": coll_id, "paint": paint}
     if filt is not None:
-        l["filter"] = filt
-    return l
+        layer["filter"] = filt
+    return layer
 
 
 def label(coll_id, prop, size=11, minzoom=10):
@@ -156,6 +171,32 @@ def label(coll_id, prop, size=11, minzoom=10):
 def zoom_radius(base):
     return ["interpolate", ["linear"], ["zoom"],
             10, base * 0.4, 13, base, 16, base * 2.2]
+
+
+def recent_cutoff(coll_id, column, days):
+    """ISO cutoff `days` back from where the collection's data actually ends.
+
+    Anchored on the data, not on wall-clock now, so the window still holds
+    data when a refresh lags. The anchor is capped at build time because
+    these feeds carry a few future-dated rows (311 has a single request
+    booked three weeks out); an uncapped max would slide the window past
+    everything real and paint an empty map.
+
+    The tiles carry these columns as ISO strings ("2026-03-22 11:37:03"),
+    which order lexicographically, so the style can compare them directly
+    with >= and needs no date support in the expression language.
+    """
+    import datetime
+    import duckdb
+    pq = CATALOG / coll_rel(coll_id) / f"{coll_id}.parquet"
+    now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+    anchor = duckdb.connect().execute(
+        f"SELECT max(CAST({column} AS TIMESTAMP)) FROM read_parquet('{pq}') "
+        f"WHERE CAST({column} AS TIMESTAMP) <= TIMESTAMP '{now:%Y-%m-%d %H:%M:%S}'"
+    ).fetchone()[0]
+    if anchor is None:
+        raise RuntimeError(f"{coll_id}: no usable {column} to anchor on")
+    return (anchor - datetime.timedelta(days=days)).strftime("%Y-%m-%d")
 
 
 STYLES = {}  # coll_id -> {filename(no .json): (style_obj, is_default)}
@@ -309,9 +350,24 @@ GROUPS = match("GROUP", {
     "Trees": GREEN, "Vehicles": "#7c5295", "Street Lights": ORANGE,
     "Weeds/Grass": "#a6c96a", "Animals": "#c98bab",
     "Street Sign/Painting": LIGHTBLUE}, LIGHT)
-OPEN = ["match", ["get", "STATUS"],
-        "CLOSED", LIGHT, "Closed", LIGHT, "CANCEL", "#cfd6da",
-        "Cancel", "#cfd6da", RED]
+# STATUS is written in two cases ("CLOSED" and "Closed", "CANCEL" and
+# "Cancel"), which the old match listed as separate branches — so the legend
+# showed each state twice and had nothing for the open ones, which all fell
+# to the fallback and painted red with no entry to explain them. Upcasing the
+# input folds the spellings together; the open states are then enumerated so
+# the legend accounts for every colour on the map. Keys are the city's own
+# values, upcased, not relabelled. Open states lead, closed and cancelled
+# last: the backlog is the point of the style.
+OPEN = match_on(["upcase", ["get", "STATUS"]], {
+    "NEW": RED,                 # 7,869
+    "PENDING": ORANGE,          # 8,001
+    "DISPTCH": BLUE,            # 10,564
+    "INSPECT": LIGHTBLUE,       # 1,820
+    "SCHEDULED": GREEN,         # 750
+    "ON HOLD": "#7c5295",       # 113
+    "CANCEL": "#cfd6da",        # 82,540
+    "CLOSED": LIGHT,            # 1,406,033
+}, GRAY)
 CALLER = match("CALLERTYPE", {
     "WEB": BLUE, "PHONE": GREEN, "NSO": ORANGE, "INDETERMINATE": LIGHT,
     "TWITTER": LIGHTBLUE, "EMAIL": "#7c5295"}, GRAY)
@@ -331,10 +387,23 @@ emit("csb-311-requests", "style-category", style(
     legend=GROUPS))
 emit("csb-311-requests", "style-open", style(
     "csb-311-requests", "Open vs. resolved",
-    "Requests not yet closed or cancelled in red — the live backlog against "
-    "1.4M resolved (light).",
+    "Where a request sits in the workflow: new, pending, dispatched, out "
+    "for inspection, scheduled or on hold — against the 1.4M already "
+    "closed (light) and 83k cancelled (gray). Status spellings vary in "
+    "the source and are folded together here.",
     [circle("csb-311-requests", OPEN, zoom_radius(1.8), opacity=0.55)],
     legend=OPEN))
+CSB_RECENT = recent_cutoff("csb-311-requests", "DATETIMEINIT", 30)
+emit("csb-311-requests", "style-recent", style(
+    "csb-311-requests", "Last 30 days",
+    f"Only requests opened since {CSB_RECENT}, coloured by category — the "
+    "current month of work instead of eighteen years of it. The window is "
+    "measured from where the data ends, not from today, so it stays "
+    "populated between refreshes; rebuild the styles to move it.",
+    [circle("csb-311-requests", GROUPS, zoom_radius(3.0), opacity=0.85,
+            stroke="#FFFFFF",
+            filt=[">=", ["get", "DATETIMEINIT"], CSB_RECENT])],
+    legend=GROUPS))
 emit("csb-311-requests", "style-channel", style(
     "csb-311-requests", "Reporting channel",
     "How requests arrive: web vs. phone vs. NSO staff vs. the Twitter era.",
@@ -1760,6 +1829,20 @@ emit("crime", "style-category", style(
     [circle("crime", CRIME_CAT,
             ["interpolate", ["linear"], ["zoom"], 9, 1.4, 12, 2.2, 16, 4.5],
             opacity=0.65)], legend=CRIME_CAT))
+CRIME_RECENT = recent_cutoff("crime", "IncidentDate", 30)
+emit("crime", "style-recent", style(
+    "crime", "Last 30 days",
+    f"Only incidents on or after {CRIME_RECENT}, coloured by the "
+    "crime-against classification — the current month rather than the whole "
+    "archive. The window is measured from where the data ends, not from "
+    "today, so it stays populated between refreshes; rebuild the styles to "
+    "move it. SLMPD posts one CSV a month, so the newest month arrives in "
+    "a block.",
+    [circle("crime", CRIME_AGAINST,
+            ["interpolate", ["linear"], ["zoom"], 9, 2.4, 12, 3.6, 16, 7.0],
+            opacity=0.85, stroke="#FFFFFF",
+            filt=[">=", ["get", "IncidentDate"], CRIME_RECENT])],
+    legend=CRIME_AGAINST))
 emit("crime", "style-firearm", style(
     "crime", "Firearm involved",
     "Incidents where a firearm was used, in red.",

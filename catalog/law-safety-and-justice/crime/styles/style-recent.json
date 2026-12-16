@@ -1,0 +1,94 @@
+{
+  "version": 8,
+  "name": "Last 30 days",
+  "metadata": {
+    "description": "Only incidents on or after 2026-10-31, coloured by the crime-against classification \u2014 the current month rather than the whole archive. The window is measured from where the data ends, not from today, so it stays populated between refreshes; rebuild the styles to move it. SLMPD posts one CSV a month, so the newest month arrives in a block."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../crime.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "crime-legend",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "crime",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "CrimeAgainst"
+          ],
+          "Person",
+          "#c03221",
+          "Property",
+          "#e89d07",
+          "Society",
+          "#7c5295",
+          "Unspecified",
+          "#9aa3a8",
+          "NULL",
+          "#dfe6ea",
+          "#dfe6ea"
+        ],
+        "fill-opacity": 0
+      }
+    },
+    {
+      "id": "circle",
+      "type": "circle",
+      "source": "data",
+      "source-layer": "crime",
+      "paint": {
+        "circle-color": [
+          "match",
+          [
+            "get",
+            "CrimeAgainst"
+          ],
+          "Person",
+          "#c03221",
+          "Property",
+          "#e89d07",
+          "Society",
+          "#7c5295",
+          "Unspecified",
+          "#9aa3a8",
+          "NULL",
+          "#dfe6ea",
+          "#dfe6ea"
+        ],
+        "circle-radius": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          9,
+          2.4,
+          12,
+          3.6,
+          16,
+          7.0
+        ],
+        "circle-opacity": 0.85,
+        "circle-stroke-color": "#FFFFFF",
+        "circle-stroke-width": 0.5
+      },
+      "filter": [
+        ">=",
+        [
+          "get",
+          "IncidentDate"
+        ],
+        "2026-10-31"
+      ]
+    }
+  ]
+}
