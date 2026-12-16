@@ -1,0 +1,78 @@
+{
+  "version": 8,
+  "name": "Denial rate by tract (2025)",
+  "metadata": {
+    "description": "HMDA LAR applications aggregated to Census tract and filing year, showing 2025: the share of originated-or-denied applications (action_taken 1 or 3) that were denied. Filtered to one year so shade reflects a single lending year, not an average across 2022-2025 \u2014 see AGENTS.md for the multi-year file and the HOLC-overlay query."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../mortgage-lending.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "mortgage-lending-legend",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "mortgage-lending",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "get",
+            "denial_rate_pct"
+          ],
+          "#f7f4f2",
+          10,
+          "#f4d9c9",
+          20,
+          "#e8a87c",
+          30,
+          "#d1783f",
+          45,
+          "#a84a1f",
+          100,
+          "#5c2308"
+        ],
+        "fill-opacity": 0
+      }
+    },
+    {
+      "id": "fill",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "mortgage-lending",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "get",
+            "denial_rate_pct"
+          ],
+          "#f7f4f2",
+          10,
+          "#f4d9c9",
+          20,
+          "#e8a87c",
+          30,
+          "#d1783f",
+          45,
+          "#a84a1f",
+          100,
+          "#5c2308"
+        ],
+        "fill-opacity": 0.8,
+        "fill-outline-color": "#ffffff00"
+      },
+      "filter": [
+        "==",
+        [
+          "get",
+          "year"
+        ],
+        "2025"
+      ]
+    }
+  ]
+}

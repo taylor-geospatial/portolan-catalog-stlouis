@@ -1,0 +1,15 @@
+{
+ "collection": "vacant-buildings",
+ "title": "Vacant Buildings",
+ "portal_page": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=108",
+ "department": "Building Commissioner",
+ "source": "https://www.stlcitypermits.com/API/VacantBuilding/GetVacantBuildingOverview",
+ "source_type": "static",
+ "synced": "2026-12-12T13:47:30+00:00",
+ "fetch": {
+  "status": "ok",
+  "file": "GetVacantBuildingOverview",
+  "sha256": "8d466744b9d84d0187ce8280fc7b5da2ea252153c9fbd1c251e77da7594b0b0c",
+  "bytes": 561195
+ }
+}

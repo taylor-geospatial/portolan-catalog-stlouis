@@ -18,12 +18,15 @@ from sources import SOURCES, coll_rel
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "catalog"
 BASE = "https://data.source.coop/tge-labs/st-louis-open-data-mirror"
+COG_TYPE = "image/tiff; application=geotiff; profile=cloud-optimized"
 # Human-facing markdown links use source.coop so pages render in the browser
 BROWSE = "https://source.coop/tge-labs/st-louis-open-data-mirror"
-BROWSER = "https://cholmes.github.io/stlouis-data-browser"
+BROWSER = "https://research.taylorgeospatial.org/stlouis-data-browser"
 DESCRIPTIONS = json.loads((ROOT / "docs" / "portal-descriptions.json").read_text())
 DESCRIPTIONS.update(json.loads(
     (ROOT / "docs" / "overture-descriptions.json").read_text()))
+DESCRIPTIONS.update(json.loads(
+    (ROOT / "docs" / "transit-descriptions.json").read_text()))
 
 # fields: worth-knowing columns; quirks: caveats found in profiling;
 # joins: cross-collection recipes; example: an extra worked query.
@@ -38,7 +41,11 @@ NOTES = {
             "FirstYearBuilt": "0 means unknown (28k parcels)",
             "NBRHD": "neighborhood number (joins neighborhoods.NHD_NUM)",
             "WARD": "current ward number",
-            "Zoning": "zoning code on the parcel record",
+            "Zoning": "zoning code on the parcel record — mostly the same "
+                      "A-L letters as the zoning collection's LAYER, but "
+                      "carries an undocumented 'EH' value on 45 parcels "
+                      "that is not one of those letters and has no legend "
+                      "entry anywhere",
         },
         "quirks": "134,362 parcels. Owner addresses and legal descriptions are "
                   "as-recorded by the assessor; casing is inconsistent. Many "
@@ -48,30 +55,99 @@ NOTES = {
                  "tax-abated-parcels and lra-property share HANDLE; "
                  "neighborhoods via NBRHD = NHD_NUM; wards via WARD.",
     },
+    "demolition-permits": {
+        "fields": {
+            "ProjectHandle": "parcel handle — joins to parcels.HANDLE",
+            "CurrentResult": "application status: Draft, Pending "
+                             "Application, Pending Approval, Issued, "
+                             "Canceled",
+            "CurrentResultDate": "date CurrentResult was last set",
+            "ProjectX": "ESRI:102696 (MO State Plane East, feet) — not "
+                       "reprojected; join ProjectHandle to map this data",
+            "ProjectY": "ESRI:102696 (MO State Plane East, feet) — not "
+                       "reprojected; join ProjectHandle to map this data",
+        },
+        "quirks": "Unlike the other permit families, the portal has no "
+                  "zip/CSV for this dataset — this collection mirrors the "
+                  "live stlcitypermits.com feed directly. Every query "
+                  "parameter tried (?all, ?days, ?StartDate...) was "
+                  "ignored; it is a live snapshot of currently pending/"
+                  "recent applications, not a historical archive. 23 of "
+                  "24 rows' ProjectHandle join to parcels.HANDLE.",
+        "joins": "ProjectHandle = parcels.HANDLE (parcel handle).",
+        "example": (
+            "INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs;\n"
+            "WITH path AS (\n"
+            "  SELECT ST_Transform(geometry, 'OGC:CRS84', 'EPSG:26915', always_xy := true) g\n"
+            f"  FROM '{BASE}/law-safety-and-justice/tornado-damage-2025/tornado-damage-2025.parquet'\n"
+            "  WHERE source_layer = 'Nws Dat Damage Paths'\n"
+            "),\n"
+            "demo AS (\n"
+            "  SELECT t.ProjectAddress, t.ProjectNeighborhood,\n"
+            "    ST_Transform(ST_Centroid(p.geometry), 'OGC:CRS84', 'EPSG:26915', always_xy := true) c\n"
+            f"  FROM '{BASE}/housing/demolition-permits/demolition-permits.parquet' t\n"
+            f"  JOIN '{BASE}/urban-development-and-planning/parcels/parcels.parquet' p\n"
+            "    ON t.ProjectHandle = p.HANDLE\n"
+            ")\n"
+            "-- distance from each joined permit to the May 16, 2025 EF3 tornado path\n"
+            "SELECT demo.ProjectAddress, round(ST_Distance(demo.c, path.g)) AS meters_from_path\n"
+            "FROM demo, path ORDER BY meters_from_path LIMIT 5;\n"
+            "-- 2026-12-12: 4 of 23 joined rows within 2 km; closest 1,129 m (622 N Skinker, West End)"),
+    },
+    "building-permits": {
+        "fields": {
+            "Neighborhood": "neighborhood name as published on the "
+                           "portal's by-neighborhood dashboard",
+            "TotalNumber": "total building permits, 2021-2026 (the "
+                          "dashboard's default range)",
+            "TotalValue": "total permit dollar value, same range",
+            "AvgDaysToIssue": "average days from application to "
+                              "issuance, same range",
+        },
+        "quirks": "The portal has no zip/CSV and no API for this "
+                  "dataset — every one of its 5 distributions is an HTML "
+                  "dashboard. This collection scrapes the richest one "
+                  "verbatim (one row per neighborhood, already "
+                  "aggregated by the city); there is no row-level "
+                  "permit data published anywhere for Building Permits. "
+                  "88 of 91 rows join to neighborhoods.NHD_NAME after "
+                  "normalizing a few spelling differences (see AGENTS.md "
+                  "in this collection); Outside of City/Unknown/Unknown "
+                  "City are the dashboard's own catch-alls and don't.",
+        "joins": "Neighborhood (normalized) = neighborhoods.NHD_NAME "
+                 "(normalized) — exact alias map in this collection's "
+                 "AGENTS.md.",
+    },
     "zoning": {
         "fields": {"LAYER": "district letter A-L; official names are in the "
                             "default style legend (from the city's renderer)"},
         "quirks": "Parcel-level zoning (126,945 features). Overlay districts "
                   "(CUP/FBD/SUD) live on a separate service layer not mirrored "
-                  "here yet.",
+                  "here yet. The LAYER codes here (A-L) are this collection's "
+                  "own districts, enumerated in the default style legend. A "
+                  "related but different field, parcels.Zoning, carries a "
+                  "value 'EH' on 45 parcels that has no entry in that legend "
+                  "and no known decode — it is not one of this collection's "
+                  "LAYER codes, so it cannot be looked up here; left "
+                  "undocumented rather than guessed.",
         "joins": "Spatial join to parcels, or parcels.Zoning carries a code "
                  "per parcel record.",
     },
     "city-trees": {
         "fields": {
             "COMMON": "common name; the literal value 'Vacant' marks an empty "
-                      "planting site (30,935 of them)",
+                      "planting site (31,994 of them)",
             "DBH": "trunk diameter (inches) at breast height",
             "CONDITION": "Excellent..Dead, Stump; N/A mostly = vacant sites",
             "LOCATION_TYPE": "Easement (street trees), Park, Median",
         },
-        "quirks": "134,588 records = trees AND empty planting sites; filter "
+        "quirks": "135,241 records = trees AND empty planting sites; filter "
                   "COMMON <> 'Vacant' for actual trees.",
         "claim_checks": [
-            f"SELECT 'vacant planting sites no longer 30,935' AS drifted\n"
+            f"SELECT 'vacant planting sites no longer 31,994' AS drifted\n"
             f"FROM (SELECT count(*) FILTER (COMMON = 'Vacant') AS v\n"
             f"      FROM '{BASE}/environment/city-trees/city-trees.parquet')\n"
-            f"WHERE v <> 30935;"],
+            f"WHERE v <> 31994;"],
         "joins": "Address fields (STREET_NUM, STREET) join loosely to parcel "
                  "situs addresses.",
     },
@@ -85,12 +161,18 @@ NOTES = {
             "NEIGHBORHOOD": "neighborhood number (joins neighborhoods.NHD_NUM)",
             "WARD": "ward at time of request",
         },
-        "quirks": "1,477,057 rows; 18,177 have no usable coordinates (geometry "
+        "quirks": "1,518,085 rows; 18,244 have no usable coordinates (geometry "
                   "IS NULL) — they remain in the table, so tabular counts and "
                   "map counts differ. Coordinates were Web-Mercator SRX/SRY in "
                   "the source, reprojected to WGS84; ~500 points falling "
                   "outside the (buffered) city boundary were nulled. Status "
                   "casing varies (CLOSED vs Closed).",
+        "claim_checks": [
+            f"SELECT 'csb-311-requests counts drifted from 1,518,085 rows / "
+            f"18,244 NULL-geometry' AS drifted\n"
+            f"FROM (SELECT count(*) AS n, count(*) FILTER (geometry IS NULL) AS g\n"
+            f"      FROM '{BASE}/government/csb-311-requests/csb-311-requests.parquet')\n"
+            f"WHERE n <> 1518085 OR g <> 18244;"],
         "joins": "PROBADDRESS matches parcel situs addresses (fuzzy); "
                  "NEIGHBORHOOD = neighborhoods.NHD_NUM; WARD = wards.DISTRICT.",
     },
@@ -168,6 +250,20 @@ NOTES = {
     },
     "parks": {"fields": {"TEXT_": "park name", "ACRES": "official acreage",
                          "NEW_CLASS": "park classification"},
+              "quirks": "**Known issue, checked 2026-12-12: upstream is "
+                        "dead.** The ArcGIS layer this was extracted from "
+                        "(PARKS/Reservable_Park_Amenities, layer \"Parks\") "
+                        "no longer exists — that FeatureServer now serves "
+                        "only a point layer of reservable amenities, not "
+                        "park boundaries. A sweep of every maps8/maps9 "
+                        "ArcGIS folder found no renamed replacement. The "
+                        "portal's static download (parks.zip) is reachable "
+                        "but dated 2013-05-30, older and smaller (116 rows) "
+                        "than the extract already published here. With no "
+                        "working upstream, this collection stays frozen at "
+                        "its last successful sync below; see "
+                        "`tools/sources.py` (the `parks` entry's `status`) "
+                        "for the fetch-side handling.",
               "joins": "Spatial: ST_Within against neighborhoods or wards; "
                        "city-trees LOCATION_TYPE = 'Park' points fall "
                        "inside these polygons."},
@@ -188,15 +284,15 @@ NOTES = {
         "quirks": "One row per offense, not per incident — count DISTINCT "
                   "IncidentNum for incident-level figures, or filter on "
                   "IncidentTopSRS_UCR for the hierarchy-rule top offense. "
-                  "6,413 rows have NULL geometry (keep = false): table "
+                  "6,977 rows have NULL geometry (keep = false): table "
                   "counts exceed map counts. SLMPD posts one CSV per "
                   "month; a month's file can carry late-reported incidents "
                   "from years earlier.",
         "claim_checks": [
-            f"SELECT 'crime NULL-geometry count no longer 6,413' AS drifted\n"
+            f"SELECT 'crime NULL-geometry count no longer 6,977' AS drifted\n"
             f"FROM (SELECT count(*) FILTER (geometry IS NULL) AS g\n"
             f"      FROM '{BASE}/law-safety-and-justice/crime/crime.parquet')\n"
-            f"WHERE g <> 6413;"],
+            f"WHERE g <> 6977;"],
         "joins": "NbhdNum = neighborhoods.NHD_NUM; District = "
                  "police-districts.DISTNO; spatial joins to block groups "
                  "power the ambient-population rates in the demographics "
@@ -209,12 +305,296 @@ NOTES = {
                                   "Independent, plus 'Public - *' program "
                                   "variants",
         },
+        "quirks": "The portal description mentions grades and ages, but "
+                  "neither the mirrored extract nor the upstream ArcGIS "
+                  "layer carries a grade/level column; school level cannot "
+                  "be derived from this data. For grade levels, see the "
+                  "sibling `area-schools` collection in this same group — "
+                  "the NCES universe (public + private, city + county), "
+                  "with level and grade span. This layer is the city's "
+                  "own facility registry instead: it is not clipped to "
+                  "public-only or city-only, but it has no county, no "
+                  "private schools, and no grades.",
         "joins": "Spatial to neighborhoods and wards. Higher ed is not in "
                  "this layer: the us-federal-data registry catalog's "
                  "education/ipeds_institutions collection carries the "
                  "city's colleges and universities — filter county_geoid "
                  "= '29510' "
                  "(data.source.coop/portolan-mirrors/us-federal-data).",
+    },
+    "area-schools": {
+        "fields": {
+            "level": "elementary / middle / high / combined / "
+                     "prekindergarten / other — derived from grade span, "
+                     "not copied from either source's own label: see "
+                     "Quirks",
+            "grade_low": "normalized lowest grade: PK, K, or 1-12",
+            "grade_high": "normalized highest grade: PK, K, or 1-12",
+            "type": "public or private",
+            "source_id": "NCESSCH (public, 12-digit numeric string) or "
+                         "PPIN (private, letter-prefixed) — the two id "
+                         "spaces never collide",
+            "county_fips": "29510 St. Louis city, 29189 St. Louis County",
+            "city": "true for 29510, false for 29189",
+            "school_level_source": "the source's own level label, kept "
+                                   "for comparison: public SCHOOL_LEVEL "
+                                   "verbatim, private LEVEL2 decoded "
+                                   "(Elementary/Middle, Secondary/High, "
+                                   "Combined/Other)",
+            "vintage": "2024-25 for public rows, 2023-24 for private rows "
+                      "— the two sources are not the same school year",
+        },
+        "quirks": "`level` is derived from the grade span, not copied "
+                  "verbatim from either source: a school is 'combined' "
+                  "whenever its lowest grade is PK/K and its highest is "
+                  "grade 7 or above (the task's own examples are K-8 and "
+                  "PK-12) — this is deliberate, because trusting the "
+                  "source labels directly would call most K-8 parochial "
+                  "schools 'elementary'. 106 of 154 private schools (69%) "
+                  "are 'combined' by this rule; only 23 of 379 public "
+                  "schools (6%) are. Three private rows are 'ungraded' "
+                  "(LOGR2024/HIGR2024 = 1) and carry a NULL grade_low/"
+                  "grade_high; their level falls back to the decoded "
+                  "LEVEL2 label. Transitional kindergarten and "
+                  "transitional first grade (3 of 154 private rows) have "
+                  "no slot in the PK/K/1-12 vocabulary; they map to the "
+                  "nearest adjacent band (PK and K respectively) — a "
+                  "researched judgment call, not an NCES-stated "
+                  "equivalence.",
+        "joins": "Spatial to neighborhoods, wards, and the city boundary "
+                 "(29189 rows extend past it into the county — this "
+                 "collection is not clipped to the city line). The city's "
+                 "own `schools` collection, in this same group, is the "
+                 "facility registry without grade levels or county "
+                 "coverage; cross-reference its AGENTS.md. Higher ed is "
+                 "out of scope here too, same as `schools`: see "
+                 "us-federal-data's education/ipeds_institutions.",
+        "example": (
+            "-- Nearest elementary, middle, and high school to a point in "
+            "Soulard. ST_Distance_Sphere has read this catalog's lon/lat "
+            "in the wrong axis order in testing (root AGENTS.md); "
+            "transform to a metric CRS first instead.\n"
+            "INSTALL httpfs; LOAD httpfs; INSTALL spatial; LOAD spatial;\n"
+            "WITH pt AS (\n"
+            "  SELECT ST_Transform(ST_Point(-90.2075, 38.6095),\n"
+            "         'EPSG:4326', 'EPSG:26915', always_xy := true) AS geom\n"
+            "),\n"
+            "s AS (\n"
+            "  SELECT level, name,\n"
+            "         ST_Transform(geometry, 'EPSG:4326', 'EPSG:26915',\n"
+            "                      always_xy := true) AS geom_m\n"
+            "  FROM 'https://data.source.coop/tge-labs/st-louis-open-data-"
+            "mirror/education-and-training/area-schools/area-schools."
+            "parquet'\n"
+            "  WHERE level IN ('elementary', 'middle', 'high')\n"
+            ")\n"
+            "SELECT level, name,\n"
+            "       ST_Distance(geom_m, (SELECT geom FROM pt)) AS meters\n"
+            "FROM s\n"
+            "QUALIFY row_number() OVER (PARTITION BY level ORDER BY meters) = 1\n"
+            "ORDER BY level;\n\n"
+            "-- Counts by level x type (the combined-school prevalence above)\n"
+            "SELECT level, type, count(*) FROM "
+            "'https://data.source.coop/tge-labs/st-louis-open-data-mirror/"
+            "education-and-training/area-schools/area-schools.parquet'\n"
+            "GROUP BY 1, 2 ORDER BY 2, 3 DESC;"
+        ),
+    },
+    "tornado-assistance": {
+        "fields": {
+            "censusGeoid": "FEMA's geocode of the damaged dwelling — a "
+                           "12-character Census block group GEOID, "
+                           "'NO_INTERSECT' when unmappable. Joins to "
+                           "acs-block-groups.geoid, NOT the same as `fips`",
+            "fips": "applicant-reported county (29510 city, 29189 county) "
+                   "— can disagree with censusGeoid's county: see Quirks",
+            "ownRent_desc / residenceType_desc": "decoded from FEMA's own "
+                                                 "code list — ownRent raw "
+                                                 "codes O/R, residenceType "
+                                                 "raw codes A/B/C/H/M/N/O/"
+                                                 "TH/T/ALF/MIL/CD/CF",
+            "ihpAmount / haAmount / onaAmount": "approved assistance "
+                                                "dollars: total IHP, "
+                                                "Housing Assistance, Other "
+                                                "Needs Assistance",
+            "destroyed": "FEMA's determination that the home was "
+                        "destroyed — 113 of 14,716 city registrations",
+            "rpfvl / ppfvl": "FEMA-verified real/personal property loss "
+                             "value in dollars (does not include land)",
+        },
+        "quirks": (
+            "16,199 rows: 14,716 St. Louis city (fips 29510) + 1,483 "
+            "St. Louis County (fips 29189) — one combined OpenFEMA query, "
+            "since the storm's damage path crossed the city/county line. "
+            "`censusGeoid` (FEMA's address geocode) disagrees with the "
+            "applicant's self-reported `fips` for a real share of rows: "
+            "of the 14,716 city registrations, 12,657 geocode into a city "
+            "block group, 1,699 geocode into a St. Louis *County* block "
+            "group (addresses near the line), and 327 are FEMA's own "
+            "`NO_INTERSECT`. `tornado-assistance-joined` keys on "
+            "censusGeoid against the city-scoped acs-block-groups, so "
+            "those 2,026 rows are not part of the mapped aggregate — "
+            "they remain in the full tabular file. 292 of the city's 314 "
+            "block groups have at least one registration."
+        ),
+        "joins": (
+            "`censusGeoid` = acs-block-groups.geoid (attribute join, not "
+            "spatial — no centroid risk here; see "
+            "tornado-assistance-joined, built with this exact join). "
+            "Cross-reference `law-safety-and-justice/tornado-damage-2025` "
+            "in this same group (NWS/NOAA damage-path polygons) for a "
+            "second, independently-sourced view of the same event."
+        ),
+        "example": (
+            "-- Registrations + total IHP $ by neighborhood, via block-group\n"
+            "-- centroids (measured 2026-12-13; real numbers, not estimates).\n"
+            "-- Top 5 by registration count:\n"
+            "--   Greater Ville    1,473 regs   $9,092,554   31 destroyed\n"
+            "--   O'Fallon         1,285 regs   $6,517,548    8 destroyed\n"
+            "--   Penrose            928 regs   $4,104,121    4 destroyed\n"
+            "--   Academy             876 regs   $4,336,933   10 destroyed\n"
+            "--   The Ville           875 regs   $5,245,313   35 destroyed\n"
+            "INSTALL httpfs; LOAD httpfs; INSTALL spatial; LOAD spatial;\n"
+            "WITH bg AS (\n"
+            "  SELECT geoid, ST_Centroid(geometry) AS centroid\n"
+            f"  FROM '{BASE}/demographics/acs-block-groups/acs-block-groups.parquet'\n"
+            "),\n"
+            "bg_nbhd AS (\n"
+            "  SELECT bg.geoid, n.NHD_NAME\n"
+            "  FROM bg LEFT JOIN "
+            f"'{BASE}/urban-development-and-planning/neighborhoods/neighborhoods.parquet' n\n"
+            "    ON ST_Within(bg.centroid, n.geometry)\n"
+            ")\n"
+            "SELECT coalesce(bn.NHD_NAME, 'No BG match') AS neighborhood,\n"
+            "       count(*) AS n_registrations, sum(r.ihpAmount) AS total_ihp,\n"
+            "       count(*) FILTER (r.destroyed) AS n_destroyed\n"
+            f"FROM '{BASE}/law-safety-and-justice/tornado-assistance/tornado-assistance.parquet' r\n"
+            "LEFT JOIN bg_nbhd bn ON bn.geoid = r.censusGeoid\n"
+            "GROUP BY 1 ORDER BY 2 DESC LIMIT 10;\n\n"
+            "-- Uninsured share among owner-occupied damage registrations:\n"
+            "-- 7,096 owner + homeDamage rows, 3,181 (44.8%) report no\n"
+            "-- homeowners insurance.\n"
+            "SELECT count(*) AS n_owner_damage,\n"
+            "       count(*) FILTER (NOT homeOwnersInsurance) AS n_uninsured,\n"
+            "       round(100.0 * count(*) FILTER (NOT homeOwnersInsurance)\n"
+            "             / count(*), 1) AS pct_uninsured\n"
+            f"FROM '{BASE}/law-safety-and-justice/tornado-assistance/tornado-assistance.parquet'\n"
+            "WHERE ownRent = 'O' AND homeDamage;\n\n"
+            "-- Destroyed-structures map: block groups by count destroyed\n"
+            "-- (113 destroyed city-wide; The Ville 35, Greater Ville 31,\n"
+            "-- Kingsway East 12 are the top three neighborhoods).\n"
+            "SELECT geoid, n_destroyed, geometry\n"
+            f"FROM '{BASE}/law-safety-and-justice/tornado-assistance/tornado-assistance-joined.parquet'\n"
+            "WHERE n_destroyed > 0 ORDER BY n_destroyed DESC;"
+        ),
+    },
+    "mortgage-lending": {
+        "fields": {
+            "census_tract": "11-digit Census tract GEOID, 2020 vintage "
+                            "(2022+ filing years only — see Quirks). "
+                            "Joins to acs-tracts.geoid",
+            "action_taken / action_taken_desc": "1 Loan originated, 2 "
+                                                "Approved not accepted, 3 "
+                                                "Denied, 4 Withdrawn, 5 "
+                                                "Closed incomplete, 6 "
+                                                "Purchased loan, 7/8 "
+                                                "preapproval outcomes",
+            "derived_race / derived_ethnicity / derived_sex": "CFPB's own "
+                "single-category aggregates — use these, not the raw "
+                "5-slot applicant_race-1..5 fields (not carried here)",
+            "denial_reason-1..4": "up to 4 reasons per denial, FFIEC's "
+                                  "code list (1 Debt-to-income, 3 Credit "
+                                  "history, 4 Collateral, ...)",
+            "loan_amount / property_value / income": "dollars (income in "
+                                                      "thousands); "
+                                                      "income/property_value "
+                                                      "are banded/rounded "
+                                                      "by HMDA's own "
+                                                      "privacy rules",
+        },
+        "quirks": (
+            "41,481 rows, filing years 2022-2025 — NOT 2019-2025. HMDA's "
+            "`census_tract` switched from 2010-vintage to 2020-vintage "
+            "Census tracts starting with the 2022 filing year (measured "
+            "2026-12-13: county 29510's distinct tract set is IDENTICAL "
+            "between 2022 and 2025; 2019 and 2021 each differ from 2025 "
+            "by 4 renumbered tracts). `acs-tracts` here is 2020-vintage "
+            "(GENZ2024), so 2022-2025 is the tract-vintage-consistent "
+            "range; mixing in 2019-2021 would silently mis-join those 4 "
+            "tracts onto the wrong, now-dissolved polygons."
+        ),
+        "joins": (
+            "`census_tract` = acs-tracts.geoid (attribute join — see "
+            "mortgage-lending-joined, one row per tract per year). "
+            "**Flagship: denial rate by 1937 HOLC grade.** `holc-redlining` "
+            "carries no tract GEOID at all (127 polygons keyed on "
+            "area_id/grade only), so this is NOT a key join — it must be "
+            "a spatial overlay. Assigning each tract to the HOLC grade at "
+            "its CENTROID silently gives a split tract's *entire* loan "
+            "count to one grade; the areal-weighted method below splits "
+            "each tract's counts across every grade it actually overlaps, "
+            "proportional to overlap area. The two methods give similar "
+            "but not identical answers (measured 2026-12-13, 2022-2025 "
+            "combined, tracts transformed to EPSG:26915 for area):\n\n"
+            "| grade | centroid denial rate | areal-weighted denial rate |\n"
+            "|---|---|---|\n"
+            "| A | 13.1% (6 tracts, 3,103 orig / 469 denied) | 15.9% |\n"
+            "| B | 21.8% (38 tracts, 8,077 / 2,247) | 21.7% |\n"
+            "| C | 23.1% (25 tracts, 4,923 / 1,482) | 23.6% |\n"
+            "| D | 21.4% (18 tracts, 2,862 / 778) | 21.5% |\n"
+            "| ungraded | 25.6% (17 tracts, 2,775 / 954) | 20.9% |\n\n"
+            "The areal method narrows the ungraded-vs-graded gap (25.6% "
+            "-> 20.9%) and raises grade A (13.1% -> 15.9%) — exactly the "
+            "direction you'd expect once split tracts stop being fully "
+            "credited to whichever grade happens to contain the centroid."
+        ),
+        "example": (
+            "-- Flagship: denial rate by HOLC grade, areal-weighted overlay.\n"
+            "-- holc-redlining has no tract key, so this overlays geometry:\n"
+            "-- each tract's loan counts are split across every HOLC grade\n"
+            "-- it overlaps, weighted by the overlap's share of the tract's\n"
+            "-- area (computed in EPSG:26915, not WGS84 degrees).\n"
+            "INSTALL httpfs; LOAD httpfs; INSTALL spatial; LOAD spatial;\n"
+            "CREATE TEMP TABLE hmda AS\n"
+            "  SELECT census_tract AS geoid,\n"
+            "         count(*) FILTER (action_taken = '1') AS n_orig,\n"
+            "         count(*) FILTER (action_taken = '3') AS n_denial\n"
+            f"  FROM '{BASE}/housing/mortgage-lending/mortgage-lending.parquet'\n"
+            "  GROUP BY 1;\n"
+            "CREATE TEMP TABLE tracts AS\n"
+            "  SELECT geoid,\n"
+            "         ST_Transform(geometry, 'EPSG:4326', 'EPSG:26915', always_xy := true) AS geom_m,\n"
+            "         ST_Area(ST_Transform(geometry, 'EPSG:4326', 'EPSG:26915', always_xy := true)) AS area_m2\n"
+            f"  FROM '{BASE}/demographics/acs-tracts/acs-tracts.parquet';\n"
+            "CREATE TEMP TABLE holc_by_grade AS\n"
+            "  SELECT grade, ST_Union_Agg(ST_Transform(geometry, 'EPSG:4326', 'EPSG:26915', always_xy := true)) AS geom_m\n"
+            f"  FROM '{BASE}/demographics/holc-redlining/holc-redlining.parquet'\n"
+            "  WHERE grade IS NOT NULL GROUP BY grade;\n"
+            "CREATE TEMP TABLE graded_weights AS\n"
+            "  SELECT t.geoid, h.grade,\n"
+            "         ST_Area(ST_Intersection(t.geom_m, h.geom_m)) / t.area_m2 AS w\n"
+            "  FROM tracts t CROSS JOIN holc_by_grade h\n"
+            "  WHERE ST_Intersects(t.geom_m, h.geom_m);\n"
+            "CREATE TEMP TABLE weights AS\n"
+            "  SELECT geoid, grade, w FROM graded_weights\n"
+            "  UNION ALL\n"
+            "  SELECT t.geoid, 'ungraded' AS grade,\n"
+            "         1.0 - coalesce((SELECT sum(w) FROM graded_weights g WHERE g.geoid = t.geoid), 0) AS w\n"
+            "  FROM tracts t;\n"
+            "SELECT grade,\n"
+            "       round(100.0 * sum(wt.w * h.n_denial) / nullif(sum(wt.w * h.n_orig) + sum(wt.w * h.n_denial), 0), 1) AS denial_rate_pct\n"
+            "FROM weights wt JOIN hmda h ON h.geoid = wt.geoid\n"
+            "GROUP BY grade ORDER BY grade;\n"
+            "-- -> A 15.9, B 21.7, C 23.6, D 21.5, ungraded 20.9\n\n"
+            "-- Simpler centroid version (the mis-attribution trap this\n"
+            "-- flagship is built to avoid — see Joins above for why it\n"
+            "-- differs): join each tract's centroid to whichever HOLC\n"
+            "-- polygon contains it, then group/count normally.\n"
+            "SELECT geoid,\n"
+            "       (SELECT h.grade FROM holc_by_grade h\n"
+            "        WHERE ST_Contains(h.geom_m, ST_Centroid(t.geom_m)) LIMIT 1) AS grade\n"
+            "FROM tracts t;"
+        ),
     },
     "city-blocks": {
         "fields": {"Name": "city block number (string); numbering grew "
@@ -298,6 +678,169 @@ NOTES = {
         "quirks": "NWS Damage Assessment Toolkit record of the May 16, 2025 "
                   "EF-3 tornado: one damage-path polygon plus 286 surveyed "
                   "points (source_layer distinguishes them)."},
+    "building-inspections": {
+        "fields": {
+            "ProjectHandle": "parcel handle — joins to parcels.HANDLE",
+            "InspectionType": "'ES - Complaint' dominates (1,127 of 1,277); "
+                              "'ES - 5-16-25 Tornado' (74) flags the "
+                              "post-tornado inspection sweep",
+            "CurrentResult": "status in the city's permit-tracking system, "
+                             "e.g. Violation Letter, Structural "
+                             "Condemnation, Notice to Secure, Abated",
+            "ProjectX": "ESRI:102696 (MO State Plane East, feet) — not "
+                       "reprojected; join ProjectHandle to map this data",
+            "ProjectY": "ESRI:102696 (MO State Plane East, feet) — not "
+                       "reprojected; join ProjectHandle to map this data",
+        },
+        "quirks": "Unlike demolition-permits/building-permits, this "
+                  "dataset has a working row-level API "
+                  "(GetExistingStructureInspections), but every query "
+                  "parameter tried was ignored: it is a rolling ~30-day "
+                  "snapshot of complaint-based inspections (observed "
+                  "2026-11-11 to 2026-12-11), not a historical archive — "
+                  "same caveat as demolition-permits. 1,277 of 1,277 rows' "
+                  "ProjectHandle join to parcels.HANDLE.",
+        "joins": "ProjectHandle = parcels.HANDLE (parcel handle).",
+        "example": (
+            "-- The May 16, 2025 EF-3 tornado's inspection sweep, by\n"
+            "-- neighborhood (dedupe parcels first: a HANDLE can repeat\n"
+            "-- across condo/sub-account rows, which would otherwise fan\n"
+            "-- out the join).\n"
+            "-- Verified 2026-12-12: Academy 34, Greater Ville 10,\n"
+            "-- Fountain Park 9, O'Fallon 6 — the tornado's own path.\n"
+            "INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs;\n"
+            "WITH p AS (\n"
+            "  SELECT HANDLE, any_value(NBRHD) AS NBRHD\n"
+            f"  FROM '{BASE}/urban-development-and-planning/parcels/parcels.parquet'\n"
+            "  GROUP BY HANDLE)\n"
+            "SELECT n.NHD_NAME, count(*) AS n_tornado_inspections\n"
+            f"FROM '{BASE}/housing/building-inspections/building-inspections.parquet' t\n"
+            "JOIN p ON t.ProjectHandle = p.HANDLE\n"
+            f"JOIN '{BASE}/urban-development-and-planning/neighborhoods/neighborhoods.parquet' n\n"
+            "  ON p.NBRHD = n.NHD_NUM\n"
+            "WHERE t.InspectionType = 'ES - 5-16-25 Tornado'\n"
+            "GROUP BY 1 ORDER BY 2 DESC LIMIT 8;"),
+    },
+    "housing-conservation-inspections": {
+        "fields": {
+            "ProjectHandle": "parcel handle — joins to parcels.HANDLE",
+            "InspectionType": "always 'Housing Conservation' in this feed",
+            "CurrentResult": "status, e.g. Certificate Issued, Certificate "
+                             "Denial Letter - Major Violations, No Entry",
+        },
+        "quirks": "Same API family and live-snapshot caveat as "
+                  "building-inspections: GetHousingConservationInspections "
+                  "ignores every query parameter and returns a rolling "
+                  "~30-day window (observed 2026-11-11 to 2026-12-12), not "
+                  "a historical archive. This is genuinely row-level data "
+                  "— more than parcels.HouseConsDist, which only says "
+                  "whether a parcel sits in a housing conservation "
+                  "district, not whether or when it was inspected. 1,407 "
+                  "of 1,413 rows' ProjectHandle join to parcels.HANDLE.",
+        "joins": "ProjectHandle = parcels.HANDLE (parcel handle).",
+        "example": (
+            "-- Inspection volume and certificate-denial rate by\n"
+            "-- neighborhood (parcels deduped first — see\n"
+            "-- building-inspections' AGENTS.md for why).\n"
+            "-- Verified 2026-12-12: Central West End leads at 152\n"
+            "-- inspections; Dutchtown and Tower Grove South carry the\n"
+            "-- highest denial counts (13, 12).\n"
+            "INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs;\n"
+            "WITH p AS (\n"
+            "  SELECT HANDLE, any_value(NBRHD) AS NBRHD\n"
+            f"  FROM '{BASE}/urban-development-and-planning/parcels/parcels.parquet'\n"
+            "  GROUP BY HANDLE)\n"
+            "SELECT n.NHD_NAME, count(*) AS n_inspections,\n"
+            "       count(*) FILTER (t.CurrentResult LIKE 'Certificate Denial%') AS n_denials\n"
+            f"FROM '{BASE}/housing/housing-conservation-inspections/housing-conservation-inspections.parquet' t\n"
+            "JOIN p ON t.ProjectHandle = p.HANDLE\n"
+            f"JOIN '{BASE}/urban-development-and-planning/neighborhoods/neighborhoods.parquet' n\n"
+            "  ON p.NBRHD = n.NHD_NUM\n"
+            "GROUP BY 1 ORDER BY 2 DESC LIMIT 8;"),
+    },
+    "vacant-buildings": {
+        "fields": {
+            "ParcelHandle": "parcel handle — joins to parcels.HANDLE; the "
+                            "source API's dictionary key, promoted to a "
+                            "column here",
+            "mo": "undocumented by the source; inferred (0-366 observed) "
+                 "to be months on the vacant-building list",
+            "vmin": "undocumented; inferred (0-37 observed) to be minor "
+                   "violations",
+            "vmaj": "undocumented; inferred (0-54 observed) to be major "
+                   "violations",
+            "csb": "undocumented; inferred (0-4 observed) to be a CSB "
+                  "complaint count, not a yes/no flag",
+            "unpd": "undocumented; inferred ($0-$9,450 observed, 2,415 of "
+                   "9,162 nonzero) to be unpaid registration fees/fines",
+        },
+        "quirks": "The only working distribution for this dataset "
+                  "(GetAllVacantBuildings) timed out on every attempt; "
+                  "this collection mirrors GetVacantBuildingOverview "
+                  "instead, a JSON object keyed by parcel handle rather "
+                  "than an array of rows — each key was promoted to a "
+                  "ParcelHandle column. Unlike the inspection feeds above, "
+                  "this is NOT a rolling date window: it is the Building "
+                  "Division's current per-parcel registry, 9,162 parcels "
+                  "as of this sync, with no historical versioning. 9,113 "
+                  "of 9,162 rows' ParcelHandle join to parcels.HANDLE.",
+        "joins": "ParcelHandle = parcels.HANDLE (parcel handle).",
+        "example": (
+            "-- Unpaid fees and major violations by neighborhood\n"
+            "-- (parcels deduped first — see building-inspections'\n"
+            "-- AGENTS.md for why).\n"
+            "-- Verified 2026-12-12: Jeff Vanderlou leads at $594,150\n"
+            "-- unpaid across 355 vacant parcels; O'Fallon, Greater\n"
+            "-- Ville, Wells Goodfellow, and Penrose follow — all\n"
+            "-- North St. Louis.\n"
+            "INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs;\n"
+            "WITH p AS (\n"
+            "  SELECT HANDLE, any_value(NBRHD) AS NBRHD\n"
+            f"  FROM '{BASE}/urban-development-and-planning/parcels/parcels.parquet'\n"
+            "  GROUP BY HANDLE)\n"
+            "SELECT n.NHD_NAME, count(*) AS n_vacant,\n"
+            "       sum(t.unpd) AS total_unpaid, sum(t.vmaj) AS total_major_violations\n"
+            f"FROM '{BASE}/urban-development-and-planning/vacant-buildings/vacant-buildings.parquet' t\n"
+            "JOIN p ON t.ParcelHandle = p.HANDLE\n"
+            f"JOIN '{BASE}/urban-development-and-planning/neighborhoods/neighborhoods.parquet' n\n"
+            "  ON p.NBRHD = n.NHD_NUM\n"
+            "GROUP BY 1 ORDER BY 3 DESC LIMIT 8;"),
+    },
+    "msd-cso-areas": {
+        "fields": {
+            "CA_NAME": "always 'Metropolitan St. Louis Sewer District' in "
+                       "this collection — the service's other four "
+                       "jurisdictions were filtered out before publishing",
+            "SHAPE_Area": "polygon area in square meters, as the service "
+                         "computes it (EPSG:26915)",
+        },
+        "quirks": "Missouri DNR's statewide service, not a city dataset "
+                  "(see the description) — one polygon kept from its five. "
+                  "99.3% of St. Louis city's area (170.3 of 171.6 km²) "
+                  "falls inside this MSD combined-sewer extent, which is "
+                  "itself larger than the city (226.4 km²) — it reaches "
+                  "into inner St. Louis County, and nothing here is "
+                  "clipped to the city line.",
+        "joins": "Spatial only — no shared key with city layers. "
+                 "ST_Intersects/ST_Within against parcels or neighborhoods "
+                 "flags which fall inside the combined-sewer area.",
+        "example": (
+            "-- Share of the city's own area inside the MSD combined-sewer\n"
+            "-- extent, computed in EPSG:26915 (meters).\n"
+            "-- Verified 2026-12-12: 99.3% (170.3 of 171.6 km2); the CSO\n"
+            "-- area itself is 226.4 km2, larger than the city.\n"
+            "INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs;\n"
+            "WITH city AS (\n"
+            "  SELECT ST_Transform(geometry, 'OGC:CRS84', 'EPSG:26915', always_xy := true) g\n"
+            f"  FROM '{BASE}/urban-development-and-planning/city-boundary/city-boundary.parquet'),\n"
+            "cso AS (\n"
+            "  SELECT ST_Transform(geometry, 'OGC:CRS84', 'EPSG:26915', always_xy := true) g\n"
+            f"  FROM '{BASE}/environment/msd-cso-areas/msd-cso-areas.parquet')\n"
+            "SELECT round(ST_Area((SELECT g FROM city)) / 1e6, 1) AS city_km2,\n"
+            "       round(ST_Area((SELECT g FROM cso)) / 1e6, 1) AS cso_km2,\n"
+            "       round(100.0 * ST_Area(ST_Intersection((SELECT g FROM city), (SELECT g FROM cso)))\n"
+            "             / ST_Area((SELECT g FROM city)), 1) AS pct_city_in_cso;"),
+    },
 }
 
 # Overture collections share most quirks; per-collection extras below.
@@ -557,6 +1100,164 @@ NOTES.update({
     },
 })
 
+# Metro Transit (GTFS). Shared quirks first: these two are the catalog's
+# only bi-state collections, and everything in them is a published
+# schedule rather than an observation.
+_GTFS_COMMON = (
+    "Bi-State Development Agency dba Metro's data, not the city's — see "
+    "the description. It is derived from Metro's static GTFS feed, so every "
+    "count here describes the **published schedule**, not service actually "
+    "operated. The feed carries no `feed_info.txt` and therefore no "
+    "`feed_version`; the snapshot is identified by the archive's ETag and "
+    "sha2-256 and by the `calendar.txt` window, which is this collection's "
+    "temporal extent. Nothing is clipped to the city line: Metro is a "
+    "bi-state agency and the network runs from Chesterfield Valley, "
+    "Missouri to Shiloh-Scott, Illinois, so joins against city layers need "
+    "a spatial filter, not an assumption. `weekday_trips` counts one "
+    "reference service date (stated in README.md's processing notes) with "
+    "`calendar_dates.txt` holiday exceptions applied; `trips_total` counts "
+    "every service day in the feed.")
+
+NOTES.update({
+    "transit-stops": {
+        "fields": {
+            "stop_id": "GTFS stop id — the key stop_times.txt references; "
+                       "`stop_code` (what riders see) is identical here",
+            "stop_name": "`STREET @ CROSS STREET` plus NB/SB/EB/WB, or a "
+                         "transit centre / MetroLink station name",
+            "wheelchair_boarding": "1 = boardable by a rider in a "
+                                   "wheelchair, 2 = not possible, NULL = "
+                                   "unknown (one stop)",
+            "n_routes": "distinct routes calling here; 4,672 of 5,215 "
+                        "stops have exactly one",
+            "routes_served": "their route_short_names, numeric first",
+            "modes": "bus or rail — never both, see quirks",
+            "weekday_trips": "trips on the reference weekday (max 361, "
+                             "North Hanley Transit Center)",
+            "trips_total": "trips on every service day in the feed",
+        },
+        "quirks": _GTFS_COMMON + " `modes` is only ever `bus` or `rail`: "
+                  "Metro gives MetroLink platforms their own stop ids and "
+                  "publishes no `parent_station`, so a station and the bus "
+                  "stops outside it are separate rows — counting rail and "
+                  "bus stops as distinct places is correct here, but "
+                  "treating them as distinct *locations* is not.",
+        "joins": "Spatial, always — there is no shared key with the city's "
+                 "layers. Transform to EPSG:26915 before any distance "
+                 "work: ST_Transform(geometry, 'EPSG:4326', 'EPSG:26915', "
+                 "always_xy := true), then ST_DWithin in metres. "
+                 "`transit-routes` joins by route_short_name, but that name "
+                 "is not unique (Metro numbers its Missouri and Illinois "
+                 "route sets from 1 independently).",
+        "example": (
+            "-- Transit access to the land bank: how many LRA vacant lots\n"
+            "-- sit within 400 m of a Metro stop, and of a frequent one.\n"
+            "-- Aggregate per lot, not per lot/stop pair: most lots have\n"
+            "-- several stops in range, so a bare join counts pairs.\n"
+            "-- Verified 2026-12-12: 7,993 vacant lots, 7,626 within 400 m,\n"
+            "-- 2,846 within 400 m of a stop with 50+ weekday trips.\n"
+            "INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs;\n"
+            "WITH s AS (\n"
+            "  SELECT ST_Transform(geometry, 'EPSG:4326', 'EPSG:26915',\n"
+            "                      always_xy := true) AS g, weekday_trips\n"
+            f"  FROM '{BASE}/transportation-infrastructure-and-utilities/"
+            "transit-stops/transit-stops.parquet'),\n"
+            "lra AS (\n"
+            "  SELECT row_number() OVER () AS lot_id,\n"
+            "         ST_Transform(ST_Centroid(geometry), 'EPSG:4326',\n"
+            "                      'EPSG:26915', always_xy := true) AS g\n"
+            f"  FROM '{BASE}/housing/lra-property/lra-property.parquet'\n"
+            "  WHERE Usage ILIKE 'vacant lot'),\n"
+            "near AS (\n"
+            "  SELECT l.lot_id, max(s.weekday_trips) AS best_weekday_trips\n"
+            "  FROM lra l JOIN s ON ST_DWithin(l.g, s.g, 400)\n"
+            "  GROUP BY 1)\n"
+            "SELECT (SELECT count(*) FROM lra)          AS vacant_lots,\n"
+            "       count(*)                            AS within_400m,\n"
+            "       count(*) FILTER (best_weekday_trips >= 50)\n"
+            "                                           AS near_frequent\n"
+            "FROM near;"),
+        "claim_checks": [
+            # Returns rows only if the stop counts quoted above have drifted
+            # from the published file — i.e. after a feed change.
+            f"SELECT count(*) AS stops,\n"
+            f"       count(*) FILTER (n_routes = 1) AS single_route\n"
+            f"FROM '{BASE}/transportation-infrastructure-and-utilities/"
+            "transit-stops/transit-stops.parquet'\n"
+            "HAVING count(*) <> 5215\n"
+            "    OR count(*) FILTER (n_routes = 1) <> 4672;",
+        ],
+    },
+    "transit-routes": {
+        "fields": {
+            "route_id": "GTFS route id — the unique key; "
+                        "`route_short_name` is not unique",
+            "route_type": "GTFS mode code: 3 = Bus, 2 = Rail (MetroLink)",
+            "mode": "derived coarse split, bus or rail",
+            "direction_id": "0 or 1; the spec gives them no fixed meaning, "
+                            "read `direction_headsign`",
+            "shape_id": "the alignment published here — the longest of the "
+                        "direction's shapes",
+            "n_shapes": "shape variants set aside; > 1 means short-turns "
+                        "or deviations are not shown",
+            "length_km": "length of the published line, measured in "
+                         "EPSG:26915",
+            "route_color": "Metro publishes FFFFFF for all 59 bus routes; "
+                           "only MetroLink has real colors",
+            "weekday_trips": "trips on the reference weekday; 0 for the "
+                             "four route records of the other schedule "
+                             "period",
+        },
+        "quirks": _GTFS_COMMON + " One row per (route_id, direction_id) — "
+                  "122 rows over 63 route records. Metro publishes the "
+                  "MetroLink Blue and Red lines as two route records each, "
+                  "one per schedule period in the feed, so each line "
+                  "appears up to four times and four route-directions have "
+                  "`weekday_trips = 0`. Filter `weekday_trips > 0` for the "
+                  "network in service on the reference date. A GTFS shape "
+                  "approximates the path a vehicle follows; it is not a "
+                  "survey of the right-of-way, so it will not line up "
+                  "exactly with the city's `streets` centerlines.",
+        "joins": "`transit-stops` by route_short_name (not unique — prefer "
+                 "a spatial join, or rebuild the exact membership from the "
+                 "feed's trips.txt/stop_times.txt). Spatially: against "
+                 "`streets` for the corridors a route follows, and against "
+                 "`acs-block-groups.pct_commute_transit` to compare "
+                 "supplied service with reported transit commuting.",
+        "example": (
+            "-- Where the scheduled network is densest: route-kilometres\n"
+            "-- inside each city neighborhood, counting only the route\n"
+            "-- records in service on the reference weekday.\n"
+            "-- Verified 2026-12-12: Central West End 48.4 km, Downtown\n"
+            "-- West 47.1, Baden 28.3, Midtown 22.7.\n"
+            "INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs;\n"
+            "SELECT n.NHD_NAME,\n"
+            "       round(sum(ST_Length(ST_Transform(\n"
+            "         ST_Intersection(r.geometry, n.geometry),\n"
+            "         'EPSG:4326', 'EPSG:26915', always_xy := true)) / 1000),\n"
+            "         1) AS route_km\n"
+            f"FROM '{BASE}/transportation-infrastructure-and-utilities/"
+            "transit-routes/transit-routes.parquet' r\n"
+            f"JOIN '{BASE}/urban-development-and-planning/neighborhoods/"
+            "neighborhoods.parquet' n\n"
+            "  ON ST_Intersects(r.geometry, n.geometry)\n"
+            "WHERE r.weekday_trips > 0\n"
+            "GROUP BY 1 ORDER BY 2 DESC LIMIT 10;"),
+        "claim_checks": [
+            # Returns rows only if the route-record counts quoted above have
+            # drifted from the published file — i.e. after a feed change.
+            f"SELECT count(*) AS route_directions,\n"
+            f"       count(DISTINCT route_id) AS route_records,\n"
+            f"       count(*) FILTER (weekday_trips = 0) AS off_period\n"
+            f"FROM '{BASE}/transportation-infrastructure-and-utilities/"
+            "transit-routes/transit-routes.parquet'\n"
+            "HAVING count(*) <> 122\n"
+            "    OR count(DISTINCT route_id) <> 63\n"
+            "    OR count(*) FILTER (weekday_trips = 0) <> 4;",
+        ],
+    },
+})
+
 
 # Documented joins for the tabular collections whose PMTiles are
 # join-materialized (kept in sync with tools/make_joined_pmtiles.py JOINS).
@@ -578,7 +1279,7 @@ def join_section(coll_id: str) -> list:
         f"  JOIN '{right_url}' p\n"
         f"    ON {spec['on']}\n")
     if spec["mode"] == "aggregate":
-        sql += "  GROUP BY p.NHD_NAME, p.geometry\n"
+        sql += f"  GROUP BY {spec.get('group', 'p.NHD_NAME, p.geometry')}\n"
     elif spec["mode"] == "summary":
         sql += f"  GROUP BY {spec['group']}\n"
     sql += f") TO '{coll_id}-geo.parquet' (FORMAT PARQUET, COMPRESSION ZSTD);"
@@ -626,14 +1327,19 @@ def collection_agents(coll_id: str) -> str:
     if geom and src["type"] == "overture" and not local_pm.exists():
         from sources import OVERTURE_RELEASE, OVERTURE_TILES, \
             OVERTURE_TILES_RELEASE
+        if OVERTURE_TILES_RELEASE == OVERTURE_RELEASE:
+            tiles_rel_note = f"The tiles are the same release, {OVERTURE_TILES_RELEASE}."
+        else:
+            tiles_rel_note = (
+                f"The tiles are release {OVERTURE_TILES_RELEASE}, "
+                f"newer than the {OVERTURE_RELEASE} extract — Overture "
+                "removes older tile builds from its bucket.")
         out += [f"PMTiles for maps: Overture's own global theme tiles at "
                 f"`{OVERTURE_TILES}/{src['theme']}.pmtiles` "
                 f"(layers {', '.join('`' + t + '`' for t in src['types'])}), "
                 f"styled by `styles/*.json` — `styles/default.json` is the "
                 "default. Not clipped to St. Louis: only the Parquet is the "
-                f"extract. The tiles are release {OVERTURE_TILES_RELEASE}, "
-                f"newer than the {OVERTURE_RELEASE} extract — Overture "
-                "removes older tile builds from its bucket.", ""]
+                f"extract. {tiles_rel_note}", ""]
     elif geom:
         out += [f"PMTiles for maps: `{BASE}/{coll_rel(coll_id)}/{coll_id}.pmtiles` "
                 f"(layer `{coll_id}`), styled by `styles/*.json` — "
@@ -682,6 +1388,38 @@ def collection_agents(coll_id: str) -> str:
                 "[Overture attribution](https://docs.overturemaps.org/attribution/)). "
                 f"Synced {coll.get('updated', '')}.", ""]
         return "\n".join(out)
+    if src["type"] == "gtfs":
+        from sources import GTFS_DEV_PAGE, GTFS_FEED_URL, GTFS_SPEC
+        from write_metadata import gtfs_feed_info
+        feed = gtfs_feed_info()
+        snapshot = ""
+        if feed:
+            snapshot = (
+                f" Feed snapshot: ETag `{feed.get('etag', '')}`, sha2-256 "
+                f"`{feed.get('sha256', '')}`, tables last written "
+                f"{feed.get('built', '')}, `calendar.txt` service window "
+                f"{feed.get('service_start', '')} to "
+                f"{feed.get('service_end', '')}, reference weekday "
+                f"{feed.get('reference_weekday', '')}.")
+        out += ["## Links", "",
+                f"- [View on the data browser]({BROWSER}/#/{rel}/collection.json) "
+                "— map, styles, legends, downloads",
+                f"- [Browse on Source Cooperative]({BROWSE}/{rel}/) — rendered "
+                "README and file listing",
+                f"- [Metro Transit developer resources]({GTFS_DEV_PAGE}) — "
+                "where the feed is published, and its Terms of Use",
+                f"- [GTFS Schedule reference]({GTFS_SPEC}) — the "
+                "specification every source field here comes from",
+                "", "## Provenance", "",
+                f"Derived by this mirror from the static GTFS feed published "
+                f"by {src['attribution']} — **not** City of St. Louis data. "
+                f"Source: {GTFS_FEED_URL}. License: {src['license']} — Metro "
+                f"grants \"non-exclusive, limited and revocable rights to "
+                f"use, reproduce, and redistribute\" the data under the "
+                f"Terms of Use at {src['license_url']}, and provides it \"on "
+                f"an 'as is' and 'as available' basis\".{snapshot} "
+                f"Synced {coll.get('updated', '')}.", ""]
+        return "\n".join(out)
     if src["type"] == "census":
         from write_metadata import census_source_url
         out += ["## Links", "",
@@ -695,6 +1433,81 @@ def collection_agents(coll_id: str) -> str:
                 f"St. Louis data; St. Louis extract by this mirror. Source: "
                 f"{census_source_url(src['dataset'])}. License: "
                 f"{src['license']} ({src['license_url']}). "
+                f"Synced {coll.get('updated', '')}.", ""]
+        return "\n".join(out)
+    if coll_id == "area-schools":
+        from sources import (AREA_SCHOOLS_CODEBOOK, AREA_SCHOOLS_PSS_PAGE,
+                             AREA_SCHOOLS_PSS_URL, AREA_SCHOOLS_PUBLIC_PAGE,
+                             AREA_SCHOOLS_PUBLIC_URL)
+        out += ["## Links", "",
+                f"- [View on the data browser]({BROWSER}/#/{rel}/collection.json) "
+                "— map, styles, legends, downloads",
+                f"- [Browse on Source Cooperative]({BROWSE}/{rel}/) — rendered "
+                "README and file listing",
+                f"- [NCES Public School Characteristics]({AREA_SCHOOLS_PUBLIC_PAGE}) "
+                "— public schools, ArcGIS Hub dataset page",
+                f"- [NCES Private School Universe Survey (PSS)]({AREA_SCHOOLS_PSS_PAGE}) "
+                "— private schools, IES Resource Library",
+                f"- [PSS codebook]({AREA_SCHOOLS_CODEBOOK}) — decodes the "
+                "private side's coded grade-level columns",
+                "", "## Provenance", "",
+                f"Merged by this mirror from two NCES products — **not** "
+                "City of St. Louis data. Public: "
+                f"[Public School Characteristics 2024-25]({AREA_SCHOOLS_PUBLIC_URL}) "
+                "(NCES EDGE/Common Core of Data), St. Louis city + county, "
+                "open schools only. Private: "
+                f"[PSS 2023-24]({AREA_SCHOOLS_PSS_URL}) public-use data "
+                "(IES), Missouri, St. Louis city + county. Both are federal "
+                f"works, public domain under 17 U.S.C. § 105 ({src['license_url']}). "
+                f"Synced {coll.get('updated', '')}.", ""]
+        return "\n".join(out)
+    if coll_id == "tornado-assistance":
+        from sources import OPENFEMA_IHP_DATASET_PAGE
+        out += ["## Links", "",
+                f"- [View on the data browser]({BROWSER}/#/{rel}/collection.json) "
+                "— map, styles, legends, downloads",
+                f"- [Browse on Source Cooperative]({BROWSE}/{rel}/) — rendered "
+                "README and file listing",
+                f"- [OpenFEMA dataset page & field dictionary]"
+                f"({OPENFEMA_IHP_DATASET_PAGE})",
+                "", "## Provenance", "",
+                "FEMA's OpenFEMA v2 API — **not** City of St. Louis data. "
+                f"Source: {OPENFEMA_IHP_DATASET_PAGE}. Federal work, public "
+                f"domain under 17 U.S.C. § 105 ({src['license_url']}). "
+                f"Synced {coll.get('updated', '')}.", ""]
+        return "\n".join(out)
+    if coll_id == "mortgage-lending":
+        from sources import HMDA_FIELDS_PAGE, HMDA_YEARS
+        out += ["## Links", "",
+                f"- [View on the data browser]({BROWSER}/#/{rel}/collection.json) "
+                "— map, styles, legends, downloads",
+                f"- [Browse on Source Cooperative]({BROWSE}/{rel}/) — rendered "
+                "README and file listing",
+                f"- [FFIEC HMDA LAR data fields]({HMDA_FIELDS_PAGE})",
+                "- [FFIEC HMDA Data Browser](https://ffiec.cfpb.gov/data-browser/)",
+                "", "## Provenance", "",
+                "FFIEC/CFPB HMDA Loan Application Register — **not** City "
+                f"of St. Louis data. Filing years {HMDA_YEARS[0]}-"
+                f"{HMDA_YEARS[-1]}. No explicit per-dataset license found; "
+                f"a federal work, treated as public domain ({src['license_url']}). "
+                f"Synced {coll.get('updated', '')}.", ""]
+        return "\n".join(out)
+    if src.get("external"):
+        # msd-cso-areas: not a City of St. Louis dataset or portal page —
+        # same reasoning as the overture/gtfs/census branches above.
+        out += ["## Links", "",
+                f"- [View on the data browser]({BROWSER}/#/{rel}/collection.json) "
+                "— map, styles, legends, downloads",
+                f"- [Browse on Source Cooperative]({BROWSE}/{rel}/) — rendered "
+                "README and file listing",
+                f"- [Source ArcGIS service]({src['service']}) — Missouri "
+                "DNR's statewide CSO_Areas layer; this layer has no portal "
+                "dataset page",
+                "", "## Provenance", "",
+                f"Mirror of one feature from [{src['title']}]({src['service']}), "
+                f"published by {src['producer']} — **not** City of "
+                f"St. Louis data. Source: {src['service']}. No explicit "
+                "license is published — see the source service. "
                 f"Synced {coll.get('updated', '')}.", ""]
         return "\n".join(out)
     out += ["## Links", "",
@@ -712,12 +1525,6 @@ def collection_agents(coll_id: str) -> str:
     return "\n".join(out)
 
 
-# Counted rather than stated: the catalog has grown from the original 20.
-N_COLLECTIONS = len(list(CATALOG.glob("*/*/collection.json")))
-N_TILED = len(list(CATALOG.glob("*/*/*.pmtiles")))
-FORMATS = ("GeoParquet and PMTiles" if N_TILED == N_COLLECTIONS
-           else f"GeoParquet, {N_TILED} of them also as PMTiles")
-
 # Counts the root AGENTS quotes, computed from the built catalog at
 # generation time so they cannot drift from the data.
 def _row_count(coll_id: str) -> int:
@@ -732,15 +1539,57 @@ def _count(sql: str) -> int:
     return int(out.stdout.strip())
 
 
-_PARCELS_N = _row_count("parcels")
-_311_NULL_GEOM = _count(
-    f"SELECT count(*) FROM '{CATALOG}/government/csb-311-requests/"
-    "csb-311-requests.parquet' WHERE geometry IS NULL")
+def root_agents() -> str:
+    """The catalog-root AGENTS.md.
 
-ROOT_AGENTS = f"""# AGENTS.md — City of St. Louis Open Data (Cloud-Native Mirror)
+    Built here rather than at import time: every number in it is counted
+    from the built catalog, including one DuckDB query against a parquet
+    file, and `catalog/**/*.parquet` is a gitignored artifact. Computing
+    them at import made the whole module unimportable on a clone that had
+    not run the pipeline — which is every CI run and every scoped rebuild
+    of a single collection.
+    """
+    # Counted rather than stated: the catalog has grown from the original 20.
+    collection_files = list(CATALOG.glob("*/*/collection.json"))
+    n_collections = len(collection_files)
+    # Count from the committed collection.json's own `rel: pmtiles` link
+    # rather than globbing `*.pmtiles` on disk: the tiles themselves are a
+    # gitignored build artifact, so a clone with no local build (same
+    # quirk `_count` above works around) would otherwise undercount to 0.
+    n_tiled = sum(
+        1 for f in collection_files
+        if any(link.get("rel") == "pmtiles"
+               for link in json.loads(f.read_text()).get("links", []))
+    )
+    # environment/canopy-height-2020 is a raster, not GeoParquet. Counted
+    # from its COG media type so the sentence below never claims a
+    # cloud-optimized GeoTIFF is a parquet file.
+    n_raster = sum(
+        1 for f in collection_files
+        if any(a.get("type") == COG_TYPE for a in
+               json.loads(f.read_text()).get("assets", {}).values())
+    )
+    n_vector = n_collections - n_raster
+    formats = ("GeoParquet and PMTiles" if n_tiled == n_vector
+               else f"GeoParquet, {n_tiled} of them also as PMTiles")
+    raster_clause = ""
+    if n_raster:
+        raster_clause = (
+            f", and {n_raster} as "
+            f"{'a cloud-optimized GeoTIFF' if n_raster == 1 else 'cloud-optimized GeoTIFFs'}")
+    parcels_n = _row_count("parcels")
+    # Prefer the local build artifact; fall back to the published URL so a
+    # root-AGENTS.md-only regen works on a clone with no local parquet
+    # (`catalog/**/*.parquet` is gitignored).
+    local_311 = CATALOG / "government" / "csb-311-requests" / "csb-311-requests.parquet"
+    src_311 = str(local_311) if local_311.exists() else f"{BASE}/government/csb-311-requests/csb-311-requests.parquet"
+    null_geom_311 = _count(
+        f"INSTALL httpfs; LOAD httpfs; SELECT count(*) FROM '{src_311}' "
+        "WHERE geometry IS NULL")
+    return f"""# AGENTS.md — City of St. Louis Open Data (Cloud-Native Mirror)
 
-{N_COLLECTIONS} collections mirrored from the [City of St. Louis open data
-portal](https://www.stlouis-mo.gov/data/) as {FORMATS}. Everything is
+{n_collections} collections mirrored from the [City of St. Louis open data
+portal](https://www.stlouis-mo.gov/data/): {n_vector} as {formats}{raster_clause}. Everything is
 range-readable over HTTPS — no download needed.
 
 ## Access pattern
@@ -753,9 +1602,30 @@ SELECT * FROM '{BASE}/urban-development-and-planning/parcels/parcels.parquet' LI
 Catalog root: `{BASE}/catalog.json`. Every collection has its own
 AGENTS.md with fields, quirks, and joins.
 
+## Querying this data with an agent
+
+1. **Read this catalog's AGENTS.md tree** — this file, then the group and
+   collection AGENTS.md linked by `rel: agents` on each `catalog.json`/
+   `collection.json` — every one carries tested DuckDB queries, join keys,
+   and data quirks for that layer.
+2. **Load the reading-portolan skill** — the definitive guide for querying
+   any Portolan catalog (STAC metadata, DuckDB over GeoParquet/Parquet, COGs,
+   PMTiles maps, cross-collection joins). Claude Code:
+   `/plugin marketplace add portolan-sdi/portolan-skills` then
+   `/plugin install portolan@portolan-skills`. No plugin support? Read it
+   raw: https://raw.githubusercontent.com/portolan-sdi/portolan-skills/main/skills/reading-portolan/SKILL.md
+   Ground truth for the format is the
+   [Portolan specification](https://github.com/portolan-sdi/portolan-spec).
+3. Geometry here is WGS84 lon/lat (EPSG:4326); transform to EPSG:26915
+   (UTM 15N, meters) before any distance math — see "Read this first" below.
+4. Browsing or an LLM-ready summary: the [314maps data browser](https://research.taylorgeospatial.org/314maps/)
+   and its [llms.txt](https://research.taylorgeospatial.org/314maps/llms.txt) mirror
+   this catalog's data for humans and agents; [registry.portolan-sdi.org](https://registry.portolan-sdi.org)
+   lists every other registered Portolan catalog.
+
 ## The join graph
 
-`parcels` is the hub ({_PARCELS_N:,} rows):
+`parcels` is the hub ({parcels_n:,} rows):
 
 - `property-sales.AsrParcelId` = `parcels.ParcelId`
 - `lra-property.Handle` / `tax-abated-parcels.HANDLE` = `parcels.HANDLE`
@@ -765,7 +1635,7 @@ AGENTS.md with fields, quirks, and joins.
 ## Read this first
 
 - All geometry is WGS84 lon/lat (EPSG:4326).
-- `csb-311-requests` has {_311_NULL_GEOM:,} rows with NULL geometry — table counts ≠ map counts.
+- `csb-311-requests` has {null_geom_311:,} rows with NULL geometry — table counts ≠ map counts.
 - Access-style booleans appear as 0/-1 (e.g. `parcels.VacantLot`: -1 = vacant).
 - No explicit data license is published by the city; each collection's
   `rel: license` link points at its portal page.
@@ -781,6 +1651,13 @@ AGENTS.md with fields, quirks, and joins.
   non-commercial license here), and CDC PLACES modeled health estimates.
   GEOIDs join them to each other; spatial joins tie them to everything
   else. The demographics group AGENTS.md has worked cross-dataset queries.
+- `transit-stops` and `transit-routes` are NOT city data either, and they
+  are the only collections here that are **bi-state**: both are derived
+  from the static GTFS feed of Bi-State Development Agency dba Metro, whose
+  network runs from Chesterfield Valley, Missouri to Shiloh-Scott,
+  Illinois. Nothing in them is clipped to the city line, so a join against
+  a city layer needs a spatial filter rather than an assumption. Every
+  count in them describes the published schedule, not service operated.
 - The catalog is a mirror, not an official city service. `updated` on each
   object is the sync time.
 
@@ -1078,13 +1955,22 @@ def group_agents(group: str) -> str:
 
 def main() -> None:
     from sources import GROUPS
-    (CATALOG / "AGENTS.md").write_text(ROOT_AGENTS)
-    print("✓ catalog AGENTS.md")
+    # Collection ids on the command line restrict the collection pass to
+    # them and skip the catalog root, whose numbers are counted from parquet
+    # that a scoped rebuild (or CI) does not have. Group AGENTS.md files are
+    # always rewritten: they are templated from sources.py, so a newly added
+    # collection has nowhere else to appear.
+    only = set(sys.argv[1:])
+    if not only:
+        (CATALOG / "AGENTS.md").write_text(root_agents())
+        print("✓ catalog AGENTS.md")
     for group in GROUPS:
         if (CATALOG / group / "catalog.json").exists():
             (CATALOG / group / "AGENTS.md").write_text(group_agents(group))
-    print("✓ group AGENTS.md x13")
+    print(f"✓ group AGENTS.md x{len(GROUPS)}")
     for coll_id in SOURCES:
+        if only and coll_id not in only:
+            continue
         d = CATALOG / coll_rel(coll_id)
         if not (d / "collection.json").exists():
             continue

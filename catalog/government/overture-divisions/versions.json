@@ -1,6 +1,6 @@
 {
   "spec_version": "1.0.0",
-  "current_version": "1.0.0",
+  "current_version": "1.0.1",
   "versions": [
     {
       "version": "1.0.0",
@@ -19,6 +19,33 @@
       },
       "changes": [
         "overture-divisions.parquet"
+      ]
+    },
+    {
+      "version": "1.0.1",
+      "created": "2026-12-12T14:51:30.334954Z",
+      "breaking": false,
+      "assets": {
+        "overture-divisions.parquet": {
+          "sha256": "3443310fe437a3450be9b29f533747d9826ac3fed025e8f6f75a8a390789459b",
+          "size_bytes": 170233,
+          "href": "government/overture-divisions/overture-divisions.parquet",
+          "source_path": "overture-divisions.parquet",
+          "source_mtime": 1797086953.5134547,
+          "mtime": 1797086953.5134547,
+          "feature_count": 283,
+          "schema_fingerprint": "8b6f236ef9d3e5d7"
+        },
+        "thumbnail.png": {
+          "sha256": "a78a968a2713b4548f87f1347386a8bc98a7269be8bf027b0212b14ad27b996a",
+          "size_bytes": 373920,
+          "href": "government/overture-divisions/thumbnail.png",
+          "mtime": 1797084222.6266017
+        }
+      },
+      "changes": [
+        "overture-divisions.parquet",
+        "thumbnail.png"
       ]
     }
   ]

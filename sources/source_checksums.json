@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-09T13:48:56+00:00",
-  "note": "Size and sha2-256 multihash of the City of St. Louis source files each collection mirrors, as served at the time above. Written by tools/fetch_source_meta.py; consumed by tools/finalize_stac.py to emit `source`-role assets.",
+  "generated": "2026-12-13T21:39:09+00:00",
+  "note": "Size and sha2-256 multihash of the source files each collection mirrors \u2014 the City of St. Louis' own downloads, plus Metro Transit's GTFS archive \u2014 as served at the time above. Written by tools/fetch_source_meta.py; consumed by tools/finalize_stac.py to emit `source`-role assets.",
   "collections": {
     "wards": [
       {
@@ -729,6 +729,132 @@
         "primary": true,
         "size": 1663809,
         "checksum": "1220928070fb436a7a9a10d954aea3ef228f12c819d813434d44a3adb639cd23f74e"
+      }
+    ],
+    "transit-stops": [
+      {
+        "key": "source",
+        "primary": true,
+        "url": "https://www.metrostlouis.org/Transit/google_transit.zip",
+        "title": "Metro Transit static GTFS feed (zip of CSVs)",
+        "description": "The whole feed, not just this collection's slice \u2014 stops.txt is one of its eight files, and the stop geometry here is derived from it.",
+        "type": "application/zip",
+        "size": 3703527,
+        "checksum": "122059d9bb14916a3e95f0a20ce8c2a3ae513ad5dc830f36ddd48da1aaaf421e0ad9"
+      }
+    ],
+    "transit-routes": [
+      {
+        "key": "source",
+        "primary": true,
+        "url": "https://www.metrostlouis.org/Transit/google_transit.zip",
+        "title": "Metro Transit static GTFS feed (zip of CSVs)",
+        "description": "The whole feed, not just this collection's slice \u2014 the route lines here are derived from shapes.txt joined through trips.txt.",
+        "type": "application/zip",
+        "size": 3703527,
+        "checksum": "122059d9bb14916a3e95f0a20ce8c2a3ae513ad5dc830f36ddd48da1aaaf421e0ad9"
+      }
+    ],
+    "demolition-permits": [
+      {
+        "key": "source",
+        "primary": true,
+        "url": "https://www.stlcitypermits.com/API/Demolition/GetDemolitionPermits",
+        "title": "Demolition permits \u2014 current/pending applications (JSON, live feed; the portal lists no historical bulk download for this dataset)",
+        "type": "application/json",
+        "size": 20969,
+        "checksum": "1220eec4125fb341eab0cac7c444014e0558c013561851993dacea4c8a9612c2bd86"
+      }
+    ],
+    "building-inspections": [
+      {
+        "key": "source",
+        "primary": true,
+        "url": "https://www.stlcitypermits.com/API/HCES/GetExistingStructureInspections",
+        "title": "Building inspections \u2014 existing structures, rolling ~30-day window (JSON, live feed; the portal lists no historical bulk download for this dataset)",
+        "type": "application/json",
+        "size": 3835612,
+        "checksum": "12203514812e272e6705ff2d01551c0156ca3e1b936fcfcd2ce5a6f19bee2412a40d"
+      }
+    ],
+    "housing-conservation-inspections": [
+      {
+        "key": "source",
+        "primary": true,
+        "url": "https://www.stlcitypermits.com/API/HCES/GetHousingConservationInspections",
+        "title": "Housing conservation inspections, rolling ~30-day window (JSON, live feed; the portal lists no historical bulk download for this dataset)",
+        "type": "application/json",
+        "size": 1868966,
+        "checksum": "12207466b51369d831ee1a081bff728447ab000a23c953fa9996e5b3504de9583638"
+      }
+    ],
+    "vacant-buildings": [
+      {
+        "key": "source",
+        "primary": true,
+        "url": "https://www.stlcitypermits.com/API/VacantBuilding/GetVacantBuildingOverview",
+        "title": "Vacant buildings \u2014 per-parcel overview counts (JSON, live feed; GetAllVacantBuildings, the portal's other listed distribution, timed out on every attempt)",
+        "type": "application/json",
+        "size": 561195,
+        "checksum": "1220b25c971aa68768aa566e00e2ea9f9fdaa494b5cd4353475ed94c7dffff90b043"
+      }
+    ],
+    "area-schools": [
+      {
+        "key": "source-public",
+        "primary": true,
+        "url": "https://hub.arcgis.com/api/download/v1/items/5cd68dad64f641f6b847367493e92657/csv?redirect=true&layers=1",
+        "title": "NCES Public School Characteristics 2024-25 \u2014 ArcGIS Hub CSV export (public schools, all states)",
+        "type": "text/csv",
+        "size": 44817072,
+        "checksum": "1220d9538c86cbcdd27d98af08a0443cfdeb94286c73cf9e3d2f0cf3b3a6fe8a311c"
+      },
+      {
+        "key": "source-private",
+        "primary": true,
+        "url": "https://nces.ed.gov/surveys/pss/zip/pss2324_pu_csv.zip",
+        "title": "NCES Private School Universe Survey (PSS) 2023-24 public-use data \u2014 zipped CSV (private schools, all states)",
+        "type": "application/zip",
+        "size": 3970317,
+        "checksum": "1220b9c85d08071b9e85bca5678e56fc9d78da0af97774703e4f332775f58283f01f"
+      }
+    ],
+    "mortgage-lending": [
+      {
+        "key": "source-2022",
+        "primary": true,
+        "url": "https://ffiec.cfpb.gov/v2/data-browser-api/view/csv?years=2022&counties=29510",
+        "title": "FFIEC HMDA LAR 2022 \u2014 St. Louis city (CSV)",
+        "type": "text/csv",
+        "size": 4705481,
+        "checksum": "122082411a82b53a34861c820dc9cbd7bbb1777bc97ad15a29e135ac4eb1a0fd5009"
+      },
+      {
+        "key": "source-2023",
+        "primary": true,
+        "url": "https://ffiec.cfpb.gov/v2/data-browser-api/view/csv?years=2023&counties=29510",
+        "title": "FFIEC HMDA LAR 2023 \u2014 St. Louis city (CSV)",
+        "type": "text/csv",
+        "size": 3416330,
+        "checksum": "1220303641bbebb85f315a6a3686cf42fea4e8b46fb05cdebd10b172747c5d4b496c"
+      },
+      {
+        "key": "source-2024",
+        "primary": true,
+        "url": "https://ffiec.cfpb.gov/v2/data-browser-api/view/csv?years=2024&counties=29510",
+        "title": "FFIEC HMDA LAR 2024 \u2014 St. Louis city (CSV)",
+        "type": "text/csv",
+        "size": 3688276,
+        "checksum": "12201ccda768589501a9f102e1ba02fd996205f5498f733b01abf5aec0d3bcc82185"
+      },
+      {
+        "key": "source-2025",
+        "primary": true,
+        "url": "https://ffiec.cfpb.gov/v2/data-browser-api/view/csv?years=2025&counties=29510",
+        "title": "FFIEC HMDA LAR 2025 \u2014 St. Louis city (CSV)",
+        "type": "text/csv",
+        "size": 4020480,
+        "checksum": "1220ac6e78c4729fb92b6df1e01d09dc79317fff2995b509f74f01b39ddb1d82174d"
       }
     ]
   }

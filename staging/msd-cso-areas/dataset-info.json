@@ -1,0 +1,50 @@
+{
+ "collection": "msd-cso-areas",
+ "title": "MSD Combined Sewer Overflow Areas",
+ "portal_page": "https://gis.dnr.mo.gov/host/rest/services/waste/CSO_Areas/MapServer",
+ "department": "Metropolitan St. Louis Sewer District",
+ "source": "https://gis.dnr.mo.gov/host/rest/services/waste/CSO_Areas/MapServer",
+ "source_type": "arcgis",
+ "synced": "2026-12-12T13:47:30+00:00",
+ "fetch": {
+  "status": "ok",
+  "parquets": [
+   "staging/extracts/msd-cso-areas/waste_cso_areas/waste_cso_areas.parquet"
+  ],
+  "layer_url": "https://gis.dnr.mo.gov/host/rest/services/waste/CSO_Areas/MapServer/0",
+  "layer_description": "There are five areas in Missouri that have an operational combined sewer system. The data represents the approximate extent of the infrastructure, as provided and updated by the designated authority.",
+  "fields": [
+   {
+    "name": "OBJECTID",
+    "alias": "OBJECTID",
+    "type": "esriFieldTypeOID"
+   },
+   {
+    "name": "SHAPE_LENG",
+    "alias": "SHAPE_LENG",
+    "type": "esriFieldTypeDouble"
+   },
+   {
+    "name": "CA_NAME",
+    "alias": "CA_NAME",
+    "type": "esriFieldTypeString"
+   },
+   {
+    "name": "SHAPE",
+    "alias": "SHAPE",
+    "type": "esriFieldTypeGeometry"
+   },
+   {
+    "name": "SHAPE_Area",
+    "alias": "SHAPE.STArea()",
+    "type": "esriFieldTypeDouble"
+   },
+   {
+    "name": "SHAPE_Length",
+    "alias": "SHAPE.STLength()",
+    "type": "esriFieldTypeDouble"
+   }
+  ],
+  "metadata_warning": "No module named 'portolan_cli'"
+ }
+}

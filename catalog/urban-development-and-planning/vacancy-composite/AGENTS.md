@@ -32,7 +32,7 @@ PID1/PID2 relate to parcels.ParcelId.
 
 ## Links
 
-- [View on the data browser](https://cholmes.github.io/stlouis-data-browser/#/urban-development-and-planning/vacancy-composite/collection.json) — map, styles, legends, downloads
+- [View on the data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/urban-development-and-planning/vacancy-composite/collection.json) — map, styles, legends, downloads
 - [Browse on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror/urban-development-and-planning/vacancy-composite/) — rendered README and file listing
 - [Source dataset](https://stlcity.maps.arcgis.com/home/item.html?id=98a6f429617546be9d9b467c5ad1dafc) on the City of St. Louis open data portal
 

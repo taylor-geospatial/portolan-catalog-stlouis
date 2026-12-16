@@ -1,5 +1,5 @@
 title: "Parcel Vacancy Composite"
-description: "Parcel-level vacancy indicators for St. Louis: vacant buildings, condemnations, tax delinquency, LRA ownership, and private vacancy, compiled by SLDC. Mirrored from [the city's open data portal](https://stlcity.maps.arcgis.com/home/item.html?id=98a6f429617546be9d9b467c5ad1dafc); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/urban-development-and-planning/vacancy-composite/collection.json)."
+description: "Parcel-level vacancy indicators for St. Louis: vacant buildings, condemnations, tax delinquency, LRA ownership, and private vacancy, compiled by SLDC. Mirrored from [the city's open data portal](https://stlcity.maps.arcgis.com/home/item.html?id=98a6f429617546be9d9b467c5ad1dafc); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/urban-development-and-planning/vacancy-composite/collection.json)."
 contact:
   name: "Chris Holmes"
   email: "cholmes@9eo.org"

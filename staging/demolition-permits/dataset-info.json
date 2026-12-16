@@ -1,0 +1,15 @@
+{
+ "collection": "demolition-permits",
+ "title": "Demolition Permits",
+ "portal_page": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=24",
+ "department": "Building Commissioner",
+ "source": "https://www.stlcitypermits.com/API/Demolition/GetDemolitionPermits",
+ "source_type": "static",
+ "synced": "2026-12-12T12:41:33+00:00",
+ "fetch": {
+  "status": "ok",
+  "file": "GetDemolitionPermits",
+  "sha256": "eec4125fb341eab0cac7c444014e0558c013561851993dacea4c8a9612c2bd86",
+  "bytes": 20969
+ }
+}

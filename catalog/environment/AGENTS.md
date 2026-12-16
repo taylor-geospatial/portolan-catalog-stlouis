@@ -1,6 +1,6 @@
 # AGENTS.md — Environment
 
-Department sub-catalog with 7 collections. Access pattern for each:
+Department sub-catalog with 8 collections. Access pattern for each:
 
 ```sql
 INSTALL httpfs; LOAD httpfs;  -- DuckDB
@@ -12,6 +12,8 @@ SELECT * FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/envir
 SELECT * FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/environment/city-trees/city-trees.parquet' LIMIT 5;
 -- Forest Park Trees
 SELECT * FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/environment/forest-park-trees/forest-park-trees.parquet' LIMIT 5;
+-- MSD Combined Sewer Overflow Areas
+SELECT * FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/environment/msd-cso-areas/msd-cso-areas.parquet' LIMIT 5;
 -- Overture Land
 SELECT * FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/environment/overture-land/overture-land.parquet' LIMIT 5;
 -- Overture Land Cover

@@ -1,246 +1,282 @@
 {
- "parcels": {
-  "portal_id": "82",
-  "description": "Current and historic parcel data",
-  "about": "Information describing this dataset (metadata): Provided by: Assessor's Office Related topics: Planning Land Acquisition, Reutilization, and Development Tags: parcels Data last updated : See individual distributions above Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "neighborhoods": {
-  "portal_id": "85",
-  "description": "ESRI shapefiles for city neighborhoods",
-  "about": "Information describing this dataset (metadata): Provided by: Planning and Urban Design Spacial coverage: City of St. Louis Related topics: Wards and Neighborhoods Planning Tags: neighborhoods Data last updated : See individual distributions above Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "wards": {
-  "portal_id": "131",
-  "description": "Boundaries of City of St. Louis wards",
-  "about": "Information describing this dataset (metadata): Provided by: Planning and Urban Design Spacial coverage: City of St. Louis Related topics: Wards and Neighborhoods Planning Elections and Voting Data last updated : See individual distributions above Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "city-boundary": {
-  "portal_id": "67",
-  "description": "St. Louis City limits",
-  "about": "Information describing this dataset (metadata): Provided by: Planning and Urban Design Spacial coverage: City of St. Louis Related topics: Planning Tags: boundary limit Data last updated : See individual distributions above Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "city-blocks": {
-  "portal_id": "12",
-  "description": "Information about city blocks. A city block, residential block, urban block, or simply \"block\" is a central element of urban planning and urban design.",
-  "about": "Information describing this dataset (metadata): Provided by: Planning and Urban Design Related topics: Planning Tags: city blocks Data last updated : See individual distributions above Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "streets": {
-  "portal_id": "68",
-  "description": "City street GIS data",
-  "about": "Information describing this dataset (metadata): Provided by: Streets - Street Division Related topics: Streets, Sidewalks, and Streetlighting Planning Tags: streets Data last updated : See individual distributions above Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "parks": {
-  "portal_id": "46",
-  "description": "A database containing information on city parks, park amenities, and amenity attributes",
-  "about": "Information describing this dataset (metadata): Provided by: Parks Related topics: Parks and Gardens Tags: asset-prcl neighborhood park details parks property address Data last updated : See individual distributions above Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "police-districts": {
-  "portal_id": "83",
-  "description": "GIS data for police district boundaries",
-  "about": "Information describing this dataset (metadata): Provided by: Police Department Related topics: Police Data last updated : See individual distributions above Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "election-precincts": {
-  "portal_id": "124",
-  "description": "Wards & current election precincts for the City of St. Louis.",
-  "about": "Information describing this dataset (metadata): Provided by: Board of Election Commissioner Related topics: Elections and Voting Tags: board of elections precincts wards Data last updated : See individual distributions above Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "zoning": {
-  "portal_id": "78",
-  "description": "Strategic land use (SLUP),parcel, and zoning data",
-  "about": "Information describing this dataset (metadata): Provided by: Planning and Urban Design Related topics: Zoning Planning Data last updated : See individual distributions above Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "historic-districts": {
-  "portal_id": "73",
-  "description": "Data on St. Louis certified local historic districts",
-  "about": "Information describing this dataset (metadata): Provided by: Planning and Urban Design Related topics: History and Heritage Preservation Data last updated : See individual distributions above Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "city-trees": {
-  "portal_id": "121",
-  "description": "All mapped planting sites within the city for tree plantings managed by the Forestry Division. Street tree planting sites are re-used, while park tree sites tend not to be. This data contains vacant sites, as well.",
-  "about": "Information describing this dataset (metadata): Provided by: Forestry Related topics: Beautification and Nuisance Reduction Streets, Sidewalks, and Streetlighting Parks and Gardens Data last updated : See individual distributions above Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "tif-districts": {
-  "portal_id": "56",
-  "description": "Tax Increment Financing is a development tool designed to help finance certain eligible improvements to property in designated redevelopment areas (TIF Districts) by utilizing the new, or incremental, tax revenues generated by the project after completion. For more info, contact Andrew Knop: knopa@stlouis-mo.gov",
-  "about": "Information describing this dataset (metadata): Provided by: St. Louis Development Corporation Related topics: Business Taxation Planning Business Assistance, Incentives, and Promotion Tags: planning sldc st. louis development corporation tax increment financing tif Data last updated : See individual distributions above Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "community-improvement-districts": {
-  "portal_id": "58",
-  "description": "Community improvement districts (CIDs) within the City of Saint Louis. CIDs are established by the section of Missouri statute known as the \"Community Improvement District Act\". More info: http://revisor.mo.gov/main/OneSection.aspx?section=67.1401&bid=3019&hl=",
-  "about": "Information describing this dataset (metadata): Provided by: St. Louis Development Corporation Related topics: Land Acquisition, Reutilization, and Development Tags: cid taxing districts Data last updated : See individual distributions above Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "special-business-districts": {
-  "portal_id": "62",
-  "description": "Special business districts (SBDs) within the City of Saint Louis. SBDs are established by Missouri statute. More Info: http://revisor.mo.gov/main/OneChapter.aspx?chapter=67",
-  "about": "Information describing this dataset (metadata): Provided by: St. Louis Development Corporation Related topics: Business Assistance, Incentives, and Promotion Planning Tags: sbd taxing districts Data last updated : See individual distributions above Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "opportunity-zones": {
-  "portal_id": "59",
-  "description": "Qualified Opportunity Zones (QOZs) within the City of Saint Louis. Qualified Opportunity Zones are nominated for that designation by the state and that nomination has been certified by the Secretary of the U.S. Treasury via his delegation authority to the Internal Revenue Service. More Info: https://www.irs.gov/newsroom/opportunity-zones-frequently-asked-questions https://www.cdfifund.gov/Pages/Opportunity-Zones.aspx",
-  "about": "Information describing this dataset (metadata): Provided by: St. Louis Development Corporation Related topics: Business Taxation Business Assistance, Incentives, and Promotion Planning Tags: federal irs opportunity zones planning sldc st. louis development corporation treasury Data last updated : See individual distributions above Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "tax-abated-parcels": {
-  "portal_id": "61",
-  "description": "Parcels within the City of Saint Louis that have obtained and activated an abatement on real estate taxes.",
-  "about": "Information describing this dataset (metadata): Provided by: St. Louis Development Corporation Related topics: Business Taxation Planning Business Assistance, Incentives, and Promotion Data last updated : See individual distributions above Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "lra-property": {
-  "portal_id": "30",
-  "description": "Land Reutilization Authority data and search.",
-  "about": "Information describing this dataset (metadata): Provided by: St. Louis Development Corporation Related topics: Land Acquisition, Reutilization, and Development Permits, Inspections, and Certifications Home Ownership Tags: asset-parcel inspections property address property owner service provided details Data last updated : See individual distributions above Documentation: View documentation Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "csb-311-requests": {
-  "portal_id": "5",
-  "description": "The Citizens' Service Bureau (CSB) is the customer service department for the City of St. Louis. This dataset provides access to some of the data collected when services are requested. The X/Y coordinates are in WGS 84 Web Mercator (EPSG:3857). File new service request here: https://www.stlouis-mo.gov/government/departments/public-safety/neighborhood-stabilization-office/citizens-service-bureau/csb-request-submit.cfm",
-  "about": "Information describing this dataset (metadata): Provided by: Neighborhood Stabilization / CSB Related topics: Complaints and Service Requests Tags: asset-parcel asset-street maintenance department intersection neighborhood property address ward Data last updated : See individual distributions above Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "property-sales": {
-  "portal_id": "31",
-  "description": "Dataset describes real estate sale prices for recent property sales in the city. A separate table describes codes for different type of sales.",
-  "about": "Information describing this dataset (metadata): Provided by: Assessor's Office Related topics: Home Ownership Land Acquisition, Reutilization, and Development Tags: asset-parcel property address Data last updated : See individual distributions above Data.json metadata: View metadata",
-  "updated_mentions": []
- },
- "bike-infrastructure": {
-  "portal_id": null,
-  "description": "Bicycle infrastructure from the city's Biking Infrastructure Map service: existing bike facilities by type, the Brickline Greenway and Hodiamont Trail, park paths, multi-use paths, and planned and funded major bike facility projects."
- },
- "forest-park-trees": {
-  "portal_id": "123",
-  "description": "Forest Park Trees data"
- },
- "siren-locations": {
-  "portal_id": "132",
-  "description": "Public emergency siren locations. While these sirens are generally thought of as \"tornado sirens\" they can be used in other circumstances/emergencies."
- },
- "schools": {
-  "portal_id": "125",
-  "description": "City of St. Louis public school information including school name, school address, grades, and ages."
- },
- "port-authority-district": {
-  "portal_id": "55",
-  "description": "This feature represents the District boundary for the St. Louis Port Authority. It was created from Section One text in Ordinance 71179 from May 15, 2020."
- },
- "wards-2010": {
-  "portal_id": "131",
-  "description": "Boundaries of City of St. Louis wards"
- },
- "land-use": {
-  "portal_id": "78",
-  "description": "Strategic land use (SLUP),parcel, and zoning data"
- },
- "floodplain": {
-  "portal_id": null,
-  "description": "Floodplain areas for the City of St. Louis, from the city's Floodplain map service."
- },
- "lead-service-lines": {
-  "portal_id": null,
-  "description": "Lead Service Line Inventory Feature Layer Service"
- },
- "market-value-analysis": {
-  "portal_id": null,
-  "description": "The Market Value Analysis (MVA) is an in-depth study and mapping of a community's housing market. It reveals the mosaic of market conditions in St. Louis."
- },
- "vacancy-composite": {
-  "portal_id": null,
-  "description": "Parcel-level vacancy indicators for St. Louis: vacant buildings, condemnations, tax delinquency, LRA ownership, and private vacancy, compiled by SLDC."
- },
- "polling-places": {
-  "portal_id": null,
-  "description": "Polling Centers"
- },
- "election-results-nov-2024": {
-  "portal_id": null,
-  "description": "This is the detailed vote extract (dve) from the November 5, 2024, General Municipal Election for the City of St. Louis."
- },
- "tornado-damage-2025": {
-  "portal_id": null,
-  "description": "NWS/NOAA damage assessment data for the May 2025 St. Louis tornado, with Prop NS property stabilization and sales status."
- },
- "flood-controls": {
-  "portal_id": null,
-  "description": "Floods Controls"
- },
- "neighborhood-organizations": {
-  "portal_id": null,
-  "description": "Neighborhood Organizations as exported 6-20-20"
- },
- "property-taxes": {
-  "portal_id": "3",
-  "description": "Property tax records by parcel"
- },
- "electrical-permits": {
-  "portal_id": "51",
-  "description": "Data on commercial, industrial, and residential electrical permits in the City of St. Louis"
- },
- "mechanical-permits": {
-  "portal_id": "52",
-  "description": "Mechanical permit information by property type, year, neighborhood, ward, and project type."
- },
- "plumbing-permits": {
-  "portal_id": "53",
-  "description": "Plumbing permit information by property type, year, neighborhood, ward, and project type."
- },
- "street-permits": {
-  "portal_id": "17",
-  "description": "Permits issued by the Street Department to allow for blocking of the right of way, excavation in the right of way, overdimensional vehicles, and food trucks"
- },
- "occupancy-permits": {
-  "portal_id": "6",
-  "description": "Commercial, industrial, and occupancy building permits in the City of St. Louis"
- },
- "animal-bites": {
-  "portal_id": "130",
-  "description": "Animal bite reports made to the City of Saint Louis Department of Health and its Animal Care and Control section."
- },
- "parcels-history": {
-  "portal_id": "82",
-  "description": "Current and historic parcel data"
- },
- "crime": {
-  "portal_id": "69",
-  "description": "Downloadable NIBRS crime data published by the St. Louis Metropolitan Police Department."
- },
- "historic-landmarks": {
-  "portal_id": null,
-  "description": "Historic sites and landmarks from the city's Historic Landmarks map service."
- },
- "zip-codes": {
-  "portal_id": null,
-  "description": "ZIP code areas from the city's boundaries map service."
- },
- "parking-meters": {
-  "portal_id": null,
-  "description": "Parking meters from the Streets Division parking services map."
- },
- "street-sweeping": {
-  "portal_id": null,
-  "description": "Street sweeping area schedules from the Streets Division."
- },
- "business-licenses": {
-  "portal_id": null,
-  "description": "Business licenses as of October 2025, from SLDC."
- },
- "tax-sales": {
-  "portal_id": null,
-  "description": "Tax sale parcels from SLDC."
- }
+  "parcels": {
+    "portal_id": "82",
+    "description": "Current and historic parcel data",
+    "about": "Information describing this dataset (metadata): Provided by: Assessor's Office Related topics: Planning Land Acquisition, Reutilization, and Development Tags: parcels Data last updated : See individual distributions above Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "neighborhoods": {
+    "portal_id": "85",
+    "description": "ESRI shapefiles for city neighborhoods",
+    "about": "Information describing this dataset (metadata): Provided by: Planning and Urban Design Spacial coverage: City of St. Louis Related topics: Wards and Neighborhoods Planning Tags: neighborhoods Data last updated : See individual distributions above Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "wards": {
+    "portal_id": "131",
+    "description": "Boundaries of City of St. Louis wards",
+    "about": "Information describing this dataset (metadata): Provided by: Planning and Urban Design Spacial coverage: City of St. Louis Related topics: Wards and Neighborhoods Planning Elections and Voting Data last updated : See individual distributions above Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "city-boundary": {
+    "portal_id": "67",
+    "description": "St. Louis City limits",
+    "about": "Information describing this dataset (metadata): Provided by: Planning and Urban Design Spacial coverage: City of St. Louis Related topics: Planning Tags: boundary limit Data last updated : See individual distributions above Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "city-blocks": {
+    "portal_id": "12",
+    "description": "Information about city blocks. A city block, residential block, urban block, or simply \"block\" is a central element of urban planning and urban design.",
+    "about": "Information describing this dataset (metadata): Provided by: Planning and Urban Design Related topics: Planning Tags: city blocks Data last updated : See individual distributions above Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "streets": {
+    "portal_id": "68",
+    "description": "City street GIS data",
+    "about": "Information describing this dataset (metadata): Provided by: Streets - Street Division Related topics: Streets, Sidewalks, and Streetlighting Planning Tags: streets Data last updated : See individual distributions above Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "parks": {
+    "portal_id": "46",
+    "description": "A database containing information on city parks, park amenities, and amenity attributes",
+    "about": "Information describing this dataset (metadata): Provided by: Parks Related topics: Parks and Gardens Tags: asset-prcl neighborhood park details parks property address Data last updated : See individual distributions above Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "police-districts": {
+    "portal_id": "83",
+    "description": "GIS data for police district boundaries",
+    "about": "Information describing this dataset (metadata): Provided by: Police Department Related topics: Police Data last updated : See individual distributions above Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "election-precincts": {
+    "portal_id": "124",
+    "description": "Wards & current election precincts for the City of St. Louis.",
+    "about": "Information describing this dataset (metadata): Provided by: Board of Election Commissioner Related topics: Elections and Voting Tags: board of elections precincts wards Data last updated : See individual distributions above Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "zoning": {
+    "portal_id": "78",
+    "description": "Strategic land use (SLUP),parcel, and zoning data",
+    "about": "Information describing this dataset (metadata): Provided by: Planning and Urban Design Related topics: Zoning Planning Data last updated : See individual distributions above Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "historic-districts": {
+    "portal_id": "73",
+    "description": "Data on St. Louis certified local historic districts",
+    "about": "Information describing this dataset (metadata): Provided by: Planning and Urban Design Related topics: History and Heritage Preservation Data last updated : See individual distributions above Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "city-trees": {
+    "portal_id": "121",
+    "description": "All mapped planting sites within the city for tree plantings managed by the Forestry Division. Street tree planting sites are re-used, while park tree sites tend not to be. This data contains vacant sites, as well.",
+    "about": "Information describing this dataset (metadata): Provided by: Forestry Related topics: Beautification and Nuisance Reduction Streets, Sidewalks, and Streetlighting Parks and Gardens Data last updated : See individual distributions above Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "tif-districts": {
+    "portal_id": "56",
+    "description": "Tax Increment Financing is a development tool designed to help finance certain eligible improvements to property in designated redevelopment areas (TIF Districts) by utilizing the new, or incremental, tax revenues generated by the project after completion. For more info, contact Andrew Knop: knopa@stlouis-mo.gov",
+    "about": "Information describing this dataset (metadata): Provided by: St. Louis Development Corporation Related topics: Business Taxation Planning Business Assistance, Incentives, and Promotion Tags: planning sldc st. louis development corporation tax increment financing tif Data last updated : See individual distributions above Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "community-improvement-districts": {
+    "portal_id": "58",
+    "description": "Community improvement districts (CIDs) within the City of Saint Louis. CIDs are established by the section of Missouri statute known as the \"Community Improvement District Act\". More info: http://revisor.mo.gov/main/OneSection.aspx?section=67.1401&bid=3019&hl=",
+    "about": "Information describing this dataset (metadata): Provided by: St. Louis Development Corporation Related topics: Land Acquisition, Reutilization, and Development Tags: cid taxing districts Data last updated : See individual distributions above Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "special-business-districts": {
+    "portal_id": "62",
+    "description": "Special business districts (SBDs) within the City of Saint Louis. SBDs are established by Missouri statute. More Info: http://revisor.mo.gov/main/OneChapter.aspx?chapter=67",
+    "about": "Information describing this dataset (metadata): Provided by: St. Louis Development Corporation Related topics: Business Assistance, Incentives, and Promotion Planning Tags: sbd taxing districts Data last updated : See individual distributions above Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "opportunity-zones": {
+    "portal_id": "59",
+    "description": "Qualified Opportunity Zones (QOZs) within the City of Saint Louis. Qualified Opportunity Zones are nominated for that designation by the state and that nomination has been certified by the Secretary of the U.S. Treasury via his delegation authority to the Internal Revenue Service. More Info: https://www.irs.gov/newsroom/opportunity-zones-frequently-asked-questions https://www.cdfifund.gov/Pages/Opportunity-Zones.aspx",
+    "about": "Information describing this dataset (metadata): Provided by: St. Louis Development Corporation Related topics: Business Taxation Business Assistance, Incentives, and Promotion Planning Tags: federal irs opportunity zones planning sldc st. louis development corporation treasury Data last updated : See individual distributions above Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "tax-abated-parcels": {
+    "portal_id": "61",
+    "description": "Parcels within the City of Saint Louis that have obtained and activated an abatement on real estate taxes.",
+    "about": "Information describing this dataset (metadata): Provided by: St. Louis Development Corporation Related topics: Business Taxation Planning Business Assistance, Incentives, and Promotion Data last updated : See individual distributions above Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "lra-property": {
+    "portal_id": "30",
+    "description": "Land Reutilization Authority data and search.",
+    "about": "Information describing this dataset (metadata): Provided by: St. Louis Development Corporation Related topics: Land Acquisition, Reutilization, and Development Permits, Inspections, and Certifications Home Ownership Tags: asset-parcel inspections property address property owner service provided details Data last updated : See individual distributions above Documentation: View documentation Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "csb-311-requests": {
+    "portal_id": "5",
+    "description": "The Citizens' Service Bureau (CSB) is the customer service department for the City of St. Louis. This dataset provides access to some of the data collected when services are requested. The X/Y coordinates are in WGS 84 Web Mercator (EPSG:3857). File new service request here: https://www.stlouis-mo.gov/government/departments/public-safety/neighborhood-stabilization-office/citizens-service-bureau/csb-request-submit.cfm",
+    "about": "Information describing this dataset (metadata): Provided by: Neighborhood Stabilization / CSB Related topics: Complaints and Service Requests Tags: asset-parcel asset-street maintenance department intersection neighborhood property address ward Data last updated : See individual distributions above Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "property-sales": {
+    "portal_id": "31",
+    "description": "Dataset describes real estate sale prices for recent property sales in the city. A separate table describes codes for different type of sales.",
+    "about": "Information describing this dataset (metadata): Provided by: Assessor's Office Related topics: Home Ownership Land Acquisition, Reutilization, and Development Tags: asset-parcel property address Data last updated : See individual distributions above Data.json metadata: View metadata",
+    "updated_mentions": []
+  },
+  "bike-infrastructure": {
+    "portal_id": null,
+    "description": "Bicycle infrastructure from the city's Biking Infrastructure Map service: existing bike facilities by type, the Brickline Greenway and Hodiamont Trail, park paths, multi-use paths, and planned and funded major bike facility projects."
+  },
+  "forest-park-trees": {
+    "portal_id": "123",
+    "description": "Forest Park Trees data"
+  },
+  "siren-locations": {
+    "portal_id": "132",
+    "description": "Public emergency siren locations. While these sirens are generally thought of as \"tornado sirens\" they can be used in other circumstances/emergencies."
+  },
+  "schools": {
+    "portal_id": "125",
+    "description": "City of St. Louis public school information including school name, school address, grades, and ages."
+  },
+  "port-authority-district": {
+    "portal_id": "55",
+    "description": "This feature represents the District boundary for the St. Louis Port Authority. It was created from Section One text in Ordinance 71179 from May 15, 2020."
+  },
+  "wards-2010": {
+    "portal_id": "131",
+    "description": "Boundaries of City of St. Louis wards"
+  },
+  "land-use": {
+    "portal_id": "78",
+    "description": "Strategic land use (SLUP),parcel, and zoning data"
+  },
+  "floodplain": {
+    "portal_id": null,
+    "description": "Floodplain areas for the City of St. Louis, from the city's Floodplain map service."
+  },
+  "lead-service-lines": {
+    "portal_id": null,
+    "description": "Lead Service Line Inventory Feature Layer Service"
+  },
+  "market-value-analysis": {
+    "portal_id": null,
+    "description": "The Market Value Analysis (MVA) is an in-depth study and mapping of a community's housing market. It reveals the mosaic of market conditions in St. Louis."
+  },
+  "vacancy-composite": {
+    "portal_id": null,
+    "description": "Parcel-level vacancy indicators for St. Louis: vacant buildings, condemnations, tax delinquency, LRA ownership, and private vacancy, compiled by SLDC."
+  },
+  "polling-places": {
+    "portal_id": null,
+    "description": "Polling Centers"
+  },
+  "election-results-nov-2024": {
+    "portal_id": null,
+    "description": "This is the detailed vote extract (dve) from the November 5, 2024, General Municipal Election for the City of St. Louis."
+  },
+  "tornado-damage-2025": {
+    "portal_id": null,
+    "description": "NWS/NOAA damage assessment data for the May 2025 St. Louis tornado, with Prop NS property stabilization and sales status."
+  },
+  "flood-controls": {
+    "portal_id": null,
+    "description": "Floods Controls"
+  },
+  "neighborhood-organizations": {
+    "portal_id": null,
+    "description": "Neighborhood Organizations as exported 6-20-20"
+  },
+  "property-taxes": {
+    "portal_id": "3",
+    "description": "Property tax records by parcel"
+  },
+  "demolition-permits": {
+    "portal_id": "24",
+    "description": "Demolition permits"
+  },
+  "building-permits": {
+    "portal_id": "1",
+    "description": "Data on commercial, industrial, and residential building permits in the City of St. Louis"
+  },
+  "electrical-permits": {
+    "portal_id": "51",
+    "description": "Data on commercial, industrial, and residential electrical permits in the City of St. Louis"
+  },
+  "mechanical-permits": {
+    "portal_id": "52",
+    "description": "Mechanical permit information by property type, year, neighborhood, ward, and project type."
+  },
+  "plumbing-permits": {
+    "portal_id": "53",
+    "description": "Plumbing permit information by property type, year, neighborhood, ward, and project type."
+  },
+  "street-permits": {
+    "portal_id": "17",
+    "description": "Permits issued by the Street Department to allow for blocking of the right of way, excavation in the right of way, overdimensional vehicles, and food trucks"
+  },
+  "occupancy-permits": {
+    "portal_id": "6",
+    "description": "Commercial, industrial, and occupancy building permits in the City of St. Louis"
+  },
+  "animal-bites": {
+    "portal_id": "130",
+    "description": "Animal bite reports made to the City of Saint Louis Department of Health and its Animal Care and Control section."
+  },
+  "parcels-history": {
+    "portal_id": "82",
+    "description": "Current and historic parcel data"
+  },
+  "crime": {
+    "portal_id": "69",
+    "description": "Downloadable NIBRS crime data published by the St. Louis Metropolitan Police Department."
+  },
+  "historic-landmarks": {
+    "portal_id": null,
+    "description": "Historic sites and landmarks from the city's Historic Landmarks map service."
+  },
+  "zip-codes": {
+    "portal_id": null,
+    "description": "ZIP code areas from the city's boundaries map service."
+  },
+  "parking-meters": {
+    "portal_id": null,
+    "description": "Parking meters from the Streets Division parking services map."
+  },
+  "street-sweeping": {
+    "portal_id": null,
+    "description": "Street sweeping area schedules from the Streets Division."
+  },
+  "business-licenses": {
+    "portal_id": null,
+    "description": "Business licenses as of October 2025, from SLDC."
+  },
+  "tax-sales": {
+    "portal_id": null,
+    "description": "Tax sale parcels from SLDC."
+  },
+  "building-inspections": {
+    "portal_id": "11",
+    "description": "Includes building inspections that have had complaints lodged against them. Includes results from violation letters to structural condemnations"
+  },
+  "housing-conservation-inspections": {
+    "portal_id": "113",
+    "description": "List of housing conservation inspections performed by Building Division inspectors"
+  },
+  "vacant-buildings": {
+    "portal_id": "108",
+    "description": "Contains a list of all vacant buildings as maintained by the Building Division inspectors, includes list of violations and invoices"
+  },
+  "msd-cso-areas": {
+    "portal_id": null,
+    "description": "There are five areas in Missouri that have an operational combined sewer system. The data represents the approximate extent of the infrastructure, as provided and updated by the designated authority."
+  },
+  "area-schools": {
+    "portal_id": null,
+    "description": "Every NCES-recognized public and private K-12 school in the City of St. Louis and St. Louis County, with its grade span. Public schools are the 2024-25 Public School Characteristics file (NCES EDGE program, built on the Common Core of Data); private schools are the 2023-24 Private School Universe Survey (PSS, Institute of Education Sciences), collected every two years. Each record carries the school's lowest and highest grade (PK through 12), a level derived from that span — elementary, middle, high, prekindergarten, or combined, the last common among parochial K-8 schools — enrollment, and point location. Unlike the city's own schools layer (facility locations only, with no grade data), this collection covers every NCES-recognized school regardless of operator or county, derived rather than mirrored verbatim: see AGENTS.md for the exact classification rule."
+  },
+  "tornado-assistance": {
+    "portal_id": null,
+    "description": "FEMA Individual and Households Program (IHP) registrations for Major Disaster Declaration DR-4877 (\"Severe Storms, Straight-line Winds, Tornadoes, and Flooding\"), declared for the May 16, 2025 incident that included the St. Louis tornado. One row per valid registration for St. Louis city and St. Louis County, with the FEMA-determined damage assessment (destroyed, habitability repairs required, real/personal property loss value), assistance amounts (Housing Assistance, Other Needs Assistance, total IHP), insurance status, and a Census block-group-level geocode. Not a city dataset — see AGENTS.md for the block-group join and its quirks."
+  },
+  "mortgage-lending": {
+    "portal_id": null,
+    "description": "Home Mortgage Disclosure Act (HMDA) Loan Application Register (LAR) records for St. Louis city, 2022-2025: every reportable mortgage application at a covered lender, with the action taken (originated, denied, withdrawn...), denial reasons, loan terms, and the applicant's and tract's demographic and economic context. Published by the Federal Financial Institutions Examination Council (FFIEC) and the Consumer Financial Protection Bureau (CFPB) from lenders' required disclosures. Not a city dataset — see AGENTS.md for the tract join and the redlining-overlay method."
+  }
 }

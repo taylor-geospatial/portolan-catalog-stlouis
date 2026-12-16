@@ -1,0 +1,129 @@
+{
+  "version": 8,
+  "name": "Stops by weekday service",
+  "metadata": {
+    "description": "Every Metro Transit stop, sized and colored by the number of trips scheduled to call there on a reference weekday. The transit centers (North Hanley, Central West End, 5th & Missouri, Fairview Heights) carry 300+ trips a day; the pale single-route flag stops are 4,672 of the 5,215."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../transit-stops.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "transit-stops-legend",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "transit-stops",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "get",
+            "weekday_trips"
+          ],
+          "#cfd8dc",
+          20,
+          "#90caf9",
+          30,
+          "#42a5f5",
+          50,
+          "#1565c0",
+          100,
+          "#0d2f6b"
+        ],
+        "fill-opacity": 0
+      }
+    },
+    {
+      "id": "circle",
+      "type": "circle",
+      "source": "data",
+      "source-layer": "transit-stops",
+      "paint": {
+        "circle-color": [
+          "step",
+          [
+            "get",
+            "weekday_trips"
+          ],
+          "#cfd8dc",
+          20,
+          "#90caf9",
+          30,
+          "#42a5f5",
+          50,
+          "#1565c0",
+          100,
+          "#0d2f6b"
+        ],
+        "circle-radius": [
+          "*",
+          [
+            "interpolate",
+            [
+              "linear"
+            ],
+            [
+              "zoom"
+            ],
+            9,
+            0.45,
+            13,
+            1.0,
+            16,
+            2.2
+          ],
+          [
+            "interpolate",
+            [
+              "linear"
+            ],
+            [
+              "get",
+              "weekday_trips"
+            ],
+            0,
+            2.0,
+            30,
+            3.5,
+            60,
+            5.0,
+            150,
+            7.0,
+            361,
+            10.0
+          ]
+        ],
+        "circle-opacity": 0.9,
+        "circle-stroke-color": "#FFFFFF",
+        "circle-stroke-width": 0.5
+      }
+    },
+    {
+      "id": "labels",
+      "type": "symbol",
+      "source": "data",
+      "source-layer": "transit-stops",
+      "minzoom": 15,
+      "layout": {
+        "text-field": [
+          "get",
+          "stop_name"
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": 10,
+        "text-max-width": 9
+      },
+      "paint": {
+        "text-color": "#1A1A1A",
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 1.2
+      }
+    }
+  ],
+  "glyphs": "https://tiles.basemaps.cartocdn.com/fonts/{fontstack}/{range}.pbf"
+}

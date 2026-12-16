@@ -21,7 +21,7 @@ A 2020 snapshot (source: 'as exported 6-20-20'); contacts and activity status ag
 
 ## Links
 
-- [View on the data browser](https://cholmes.github.io/stlouis-data-browser/#/community/neighborhood-organizations/collection.json) — map, styles, legends, downloads
+- [View on the data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/community/neighborhood-organizations/collection.json) — map, styles, legends, downloads
 - [Browse on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror/community/neighborhood-organizations/) — rendered README and file listing
 - [Source dataset](https://stlcity.maps.arcgis.com/home/item.html?id=ac198aeb9592458b8591c7258e719ad1) on the City of St. Louis open data portal
 

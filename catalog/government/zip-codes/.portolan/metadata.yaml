@@ -1,5 +1,5 @@
 title: "ZIP Codes"
-description: "ZIP code areas from the city's boundaries map service. Mirrored from [the city's open data portal](https://maps8.stlouis-mo.gov/arcgis/rest/services/STLOUIS/BOUNDARIES/MapServer); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/government/zip-codes/collection.json)."
+description: "ZIP code areas from the city's boundaries map service. Mirrored from [the city's open data portal](https://maps8.stlouis-mo.gov/arcgis/rest/services/STLOUIS/BOUNDARIES/MapServer); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/government/zip-codes/collection.json)."
 contact:
   name: "Chris Holmes"
   email: "cholmes@9eo.org"

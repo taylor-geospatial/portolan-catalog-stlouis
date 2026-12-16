@@ -21,7 +21,7 @@ Spatial against parcels or block groups for exposure counts. For the disaster hi
 
 ## Links
 
-- [View on the data browser](https://cholmes.github.io/stlouis-data-browser/#/environment/floodplain/collection.json) — map, styles, legends, downloads
+- [View on the data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/environment/floodplain/collection.json) — map, styles, legends, downloads
 - [Browse on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror/environment/floodplain/) — rendered README and file listing
 - [Source dataset](https://maps8.stlouis-mo.gov/arcgis/rest/services/STLOUIS/Floodplain/MapServer) on the City of St. Louis open data portal
 

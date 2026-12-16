@@ -1,0 +1,30 @@
+title: "Building Inspections - Existing Structures"
+description: "Includes building inspections that have had complaints lodged against them. Includes results from violation letters to structural condemnations Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=11); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/housing/building-inspections/collection.json)."
+contact:
+  name: "Chris Holmes"
+  email: "cholmes@9eo.org"
+license: "other"
+license_url: "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=11"
+attribution: "City of St. Louis — Building Commissioner"
+source_url: "https://www.stlcitypermits.com/API/HCES/GetExistingStructureInspections"
+keywords: [st-louis, missouri, open-data, building, inspections]
+processing_notes: |
+  Mirrored from the City of St. Louis open data portal (https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=11). Nothing was added to the data and no features were dropped except where noted below.
+
+  Downloaded from the city's portal: https://www.stlcitypermits.com/API/HCES/GetExistingStructureInspections (JSON, live feed; the portal lists no historical bulk download for this dataset).
+
+  Unlike demolition-permits/building-permits, this dataset does have a working row-level API: GetExistingStructureInspections, fetched directly as a single JSON array. A sibling endpoint on the same dataset page documents itself as good for only a 90-day search, and every query parameter tried against this endpoint was ignored — it is a rolling recent-activity window (observed: the last ~30 days), not a historical archive of every complaint-based inspection.
+
+  Converted to Parquet with gpio (zstd), keeping the source's own columns. The city publishes this without geometry, so it stays that way here.
+
+  The map layer is a derived product: the PMTiles were built by actually running the documented join against the `parcels` collection on parcel handle, so the data can be mapped without anyone having to run the join first. The Parquet is unjoined. The exact query is in AGENTS.md.
+
+  The city's own file(s) are published as `source` assets on this collection, linked directly to stlouis-mo.gov — this mirror never becomes the only way to reach the original.
+examples:
+  - engine: duckdb
+    description: "Count rows by CurrentResult, straight off the published file"
+    code: |
+      INSTALL httpfs; LOAD httpfs;
+      SELECT CurrentResult, count(*) AS n
+      FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/housing/building-inspections/building-inspections.parquet'
+      GROUP BY 1 ORDER BY 2 DESC LIMIT 10;

@@ -1,5 +1,5 @@
 title: "Tax-abated Parcels"
-description: "Parcels within the City of Saint Louis that have obtained and activated an abatement on real estate taxes. Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=61); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/business-and-industry/tax-abated-parcels/collection.json)."
+description: "Parcels within the City of Saint Louis that have obtained and activated an abatement on real estate taxes. Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=61); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/business-and-industry/tax-abated-parcels/collection.json)."
 contact:
   name: "Chris Holmes"
   email: "cholmes@9eo.org"

@@ -1,6 +1,6 @@
 # Election Wards & Precincts
 
-Wards & current election precincts for the City of St. Louis. Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=124); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/government/election-precincts/collection.json).
+Wards & current election precincts for the City of St. Louis. Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=124); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/government/election-precincts/collection.json).
 
 ![st-louis](https://img.shields.io/badge/st--louis-blue) ![missouri](https://img.shields.io/badge/missouri-blue) ![open-data](https://img.shields.io/badge/open--data-blue) ![election](https://img.shields.io/badge/election-blue) ![precincts](https://img.shields.io/badge/precincts-blue)
 

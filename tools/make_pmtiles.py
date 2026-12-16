@@ -87,6 +87,12 @@ TILING = {
                     "country"]},
     # Census family: a few hundred polygons each, so every attribute fits in
     # every tile; z12 keeps block-group boundaries crisp at neighborhood zoom.
+    # Metro Transit: 5,215 stop points and 122 route lines, so every
+    # attribute fits in every tile. z14 keeps individual stops separable at
+    # street level, and the region spans two states — these are the only
+    # collections here whose tiles reach past the Illinois shore.
+    "transit-stops": {"maxzoom": 14, "cap": 800_000, "columns": None},
+    "transit-routes": {"maxzoom": 14, "cap": 800_000, "columns": None},
     "acs-block-groups": {"maxzoom": 12, "cap": 800_000, "columns": None},
     "acs-tracts": {"maxzoom": 12, "cap": 800_000, "columns": None},
     "lodes-jobs": {"maxzoom": 12, "cap": 800_000, "columns": None},

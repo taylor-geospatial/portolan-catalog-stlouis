@@ -1,6 +1,6 @@
 # LRA Property
 
-Land Reutilization Authority data and search. Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=30); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/housing/lra-property/collection.json).
+Land Reutilization Authority data and search. Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=30); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/housing/lra-property/collection.json).
 
 ![st-louis](https://img.shields.io/badge/st--louis-blue) ![missouri](https://img.shields.io/badge/missouri-blue) ![open-data](https://img.shields.io/badge/open--data-blue) ![lra](https://img.shields.io/badge/lra-blue) ![property](https://img.shields.io/badge/property-blue)
 

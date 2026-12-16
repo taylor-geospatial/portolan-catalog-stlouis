@@ -1,0 +1,22 @@
+{
+  "version": 8,
+  "name": "Simple Style",
+  "sources": {
+    "data": {
+      "type": "vector"
+    }
+  },
+  "layers": [
+    {
+      "id": "layer-0",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "waste_cso_areas",
+      "paint": {
+        "fill-color": "#fff0d6",
+        "fill-opacity": 1.0,
+        "fill-outline-color": "#737540"
+      }
+    }
+  ]
+}

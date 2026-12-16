@@ -1,6 +1,6 @@
 title: "City of St. Louis Open Data (Cloud-Native Mirror)"
 description: |
-  Cloud-native mirror of 51 datasets from the
+  Cloud-native mirror of 53 datasets from the
   [City of St. Louis open data portal](https://www.stlouis-mo.gov/data/),
   the city's public ArcGIS servers, and its
   [ArcGIS Online organization](https://stlcity.maps.arcgis.com/): about 6.6
@@ -12,9 +12,13 @@ description: |
   `demographics` catalog carries six federal and third-party collections
   (American Community Survey 2020–2024 with margins of error, LODES jobs
   and commute flows, 1930s HOLC redlining grades, CDC PLACES health
-  estimates), demonstrating how a city catalog can blend in other locally
-  relevant open data. Explore it in the
-  [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/),
+  estimates). Two more, `transit-stops` and `transit-routes`, are derived
+  from the static GTFS feed that Bi-State Development Agency dba Metro
+  publishes for Metro Transit — bus and MetroLink service across the
+  bi-state region, so they reach well past the city line. Together they
+  demonstrate how a city catalog can blend in other locally relevant open
+  data. Explore it in the
+  [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/),
   [browse the files on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror),
   or query any file directly with DuckDB — no download needed. Not an
   official city service.

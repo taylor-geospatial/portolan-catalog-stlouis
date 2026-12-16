@@ -1,5 +1,5 @@
 title: "May 2025 Tornado Damage"
-description: "NWS/NOAA damage assessment data for the May 2025 St. Louis tornado, with Prop NS property stabilization and sales status. Mirrored from [the city's open data portal](https://stlcity.maps.arcgis.com/home/item.html?id=d2f73ad3cd2b434b91c6eacaef94df32); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/law-safety-and-justice/tornado-damage-2025/collection.json)."
+description: "NWS/NOAA damage assessment data for the May 2025 St. Louis tornado, with Prop NS property stabilization and sales status. Mirrored from [the city's open data portal](https://stlcity.maps.arcgis.com/home/item.html?id=d2f73ad3cd2b434b91c6eacaef94df32); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/law-safety-and-justice/tornado-damage-2025/collection.json)."
 contact:
   name: "Chris Holmes"
   email: "cholmes@9eo.org"

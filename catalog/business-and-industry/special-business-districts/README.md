@@ -1,6 +1,6 @@
 # Special Business Districts (SBDs)
 
-Special business districts (SBDs) within the City of Saint Louis. SBDs are established by Missouri statute. More Info: [http://revisor.mo.gov/main/OneChapter.aspx?chapter=67](http://revisor.mo.gov/main/OneChapter.aspx?chapter=67) Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=62); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/business-and-industry/special-business-districts/collection.json).
+Special business districts (SBDs) within the City of Saint Louis. SBDs are established by Missouri statute. More Info: [http://revisor.mo.gov/main/OneChapter.aspx?chapter=67](http://revisor.mo.gov/main/OneChapter.aspx?chapter=67) Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=62); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/business-and-industry/special-business-districts/collection.json).
 
 ![st-louis](https://img.shields.io/badge/st--louis-blue) ![missouri](https://img.shields.io/badge/missouri-blue) ![open-data](https://img.shields.io/badge/open--data-blue) ![special](https://img.shields.io/badge/special-blue) ![business](https://img.shields.io/badge/business-blue) ![districts](https://img.shields.io/badge/districts-blue)
 

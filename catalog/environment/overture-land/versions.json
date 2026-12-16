@@ -1,6 +1,6 @@
 {
   "spec_version": "1.0.0",
-  "current_version": "1.0.0",
+  "current_version": "1.0.1",
   "versions": [
     {
       "version": "1.0.0",
@@ -19,6 +19,33 @@
       },
       "changes": [
         "overture-land.parquet"
+      ]
+    },
+    {
+      "version": "1.0.1",
+      "created": "2026-12-12T14:51:30.204643Z",
+      "breaking": false,
+      "assets": {
+        "overture-land.parquet": {
+          "sha256": "9411d3404c3ea8018c6869baa3d789a5fad21e466bdb3655b5ab57a2758777bd",
+          "size_bytes": 6262401,
+          "href": "environment/overture-land/overture-land.parquet",
+          "source_path": "overture-land.parquet",
+          "source_mtime": 1797086968.0611773,
+          "mtime": 1797086968.0611773,
+          "feature_count": 69028,
+          "schema_fingerprint": "6fb86727f2eb8ed6"
+        },
+        "thumbnail.png": {
+          "sha256": "80a3f79365bbdad3ecb328f2698c7330e64e0161f0b8732dbc5eb8aafabf7c4c",
+          "size_bytes": 431926,
+          "href": "environment/overture-land/thumbnail.png",
+          "mtime": 1797084222.7536082
+        }
+      },
+      "changes": [
+        "overture-land.parquet",
+        "thumbnail.png"
       ]
     }
   ]

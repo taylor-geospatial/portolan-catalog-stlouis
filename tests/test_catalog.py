@@ -17,6 +17,15 @@ CATALOG = ROOT / "catalog"
 # CI has no parquet/pmtiles (gitignored artifacts): skip file-backed checks
 LIGHT = os.environ.get("CI_LIGHT") == "1"
 PORTOLAN_SCHEMA = "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+COG_TYPE = "image/tiff; application=geotiff; profile=cloud-optimized"
+
+# Collections that own their own metadata (deliberately absent from
+# sources.py, so overture_source/census_source return None for them) and
+# carry a producer's licence rather than the city's unlicensed default.
+# Pinned here rather than derived, so a silent licence change fails the gate.
+SELF_OWNED_LICENSE = {
+    "environment/canopy-height-2020": "CC-BY-4.0",
+}
 
 errors = []
 
@@ -66,6 +75,16 @@ def census_source(cid: str) -> dict | None:
     return src if src and src["type"] == "census" else None
 
 
+def is_raster(coll: dict) -> bool:
+    """True when the collection's data is a COG rather than GeoParquet.
+
+    Sniffed from the asset media type, not a hardcoded id list, so the
+    raster-shaped exemptions below apply to the next raster collection too.
+    """
+    return any(a.get("type") == COG_TYPE
+               for a in coll.get("assets", {}).values())
+
+
 def check_collection(coll_dir: Path):
     cid = coll_dir.name  # leaf id: tile layers and style refs use this
     path_id = f"{coll_dir.parent.name}/{cid}"
@@ -83,8 +102,10 @@ def check_collection(coll_dir: Path):
         err(f"{cid}: placeholder title/description")
     # City data carries no explicit license ("other"); Overture themes and
     # census-family collections carry their own ("other" for US-government
-    # public-domain works, CC-BY-NC-SA-4.0 for Mapping Inequality).
-    expected_license = (ov or cen)["license"] if (ov or cen) else "other"
+    # public-domain works, CC-BY-NC-SA-4.0 for Mapping Inequality), and the
+    # hand-authored collections in SELF_OWNED_LICENSE carry theirs.
+    expected_license = SELF_OWNED_LICENSE.get(path_id) or (
+        (ov or cen)["license"] if (ov or cen) else "other")
     if coll.get("license") != expected_license:
         err(f"{cid}: license is {coll.get('license')!r}, "
             f"expected {expected_license!r}")
@@ -99,7 +120,9 @@ def check_collection(coll_dir: Path):
         err(f"{cid}: missing via link")
     if not any(l["rel"] == "license" for l in coll["links"]):
         err(f"{cid}: missing license link")
-    if "table:columns" not in coll:
+    # A raster collection has no columns: its band metadata lives in the
+    # data asset's `bands`, which the raster extension covers.
+    if "table:columns" not in coll and not is_raster(coll):
         err(f"{cid}: missing collection-level table:columns")
     # A row count that outlives its file is worse than none: it is the number
     # every README, AGENTS.md and catalog total is computed from.
@@ -121,7 +144,8 @@ def check_collection(coll_dir: Path):
             err(f"{cid}: link {l['rel']} missing type")
         if l["href"].startswith("./") or l["href"].startswith("../"):
             if not (coll_dir / l["href"]).resolve().exists():
-                if not (LIGHT and l["href"].endswith((".pmtiles", ".parquet"))):
+                if not (LIGHT and l["href"].endswith(
+                        (".pmtiles", ".parquet", ".tif"))):
                     err(f"{cid}: link {l['rel']} -> {l['href']} does not resolve")
 
     # Assets
@@ -246,6 +270,13 @@ def check_source_manifest() -> None:
     The primary entries duplicate SOURCES' `url`/`urls` so each file can carry
     its own title, and a duplicate that stops matching would advertise the
     wrong origin — the one thing a source asset exists to get right.
+
+    `paginated_query` exempts a source the same way `crime_scrape`/
+    `dashboard_scrape` already do: tornado-assistance's OpenFEMA endpoint has
+    no single URL that returns the whole dataset in one GET (the server caps
+    each response at 1000-10000 rows, confirmed 2026-12-13), unlike
+    demolition-permits/vacant-buildings' single-GET live feeds, which do get
+    a `source` asset. A `rel: via` link covers it instead.
     """
     import sys
     sys.path.insert(0, str(ROOT / "tools"))
@@ -257,7 +288,9 @@ def check_source_manifest() -> None:
         expected = set()
         if src.get("urls"):
             expected = set(src["urls"])
-        elif src.get("url") and not src.get("crime_scrape"):
+        elif (src.get("url") and not src.get("crime_scrape")
+              and not src.get("dashboard_scrape")
+              and not src.get("paginated_query")):
             expected = {src["url"]}
         listed = {e["url"] for e in source_files(cid) if e["primary"]}
         if expected != listed:
@@ -305,8 +338,8 @@ def main() -> int:
             if coll_dir.is_dir() and (coll_dir / "collection.json").exists():
                 n_colls += 1
                 check_collection(coll_dir)
-    if n_colls != 67:
-        err(f"expected 67 collections across groups, got {n_colls}")
+    if n_colls != 80:
+        err(f"expected 80 collections across groups, got {n_colls}")
 
     if errors:
         print(f"FAIL ({len(errors)}):")

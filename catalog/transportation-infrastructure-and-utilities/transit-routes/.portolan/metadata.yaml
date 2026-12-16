@@ -1,0 +1,32 @@
+title: "Metro Transit Routes"
+description: "Metro Transit's bus and MetroLink routes as LineStrings — one per route and direction of travel, drawn from the longest alignment in the feed's `shapes.txt` that the direction's trips actually use. Each line carries the route's own `routes.txt` attributes (short and long name, GTFS `route_type` with the specification's name for it, and the agency's `route_color`/`route_text_color`), the direction's most common headsign, how many distinct shape variants the direction has in the feed, the stop count, the line's length in kilometres, and trip counts for one reference weekday and for the whole feed. 122 route-directions covering 63 route records: 59 MetroBus routes across Missouri and Illinois, plus the MetroLink Blue and Red light-rail lines, which Metro publishes as two route records each — one per schedule period in the feed.
+
+Unlike the city's own datasets in this catalog, this is **not** City of St. Louis data. The producer is the Bi-State Development Agency dba Metro, a bi-state compact agency rather than a city department, and its network reaches from Chesterfield Valley to Shiloh-Scott, Illinois — so this collection deliberately extends far past the city line and nothing in it is clipped to the city boundary. Metro Transit – Saint Louis publishes the feed because it \"seeks to promote the development of transit related applications as way to further serve the riders of our public transportation system\"; the data is offered under the Terms of Use on its developer-resources page, which grant \"non-exclusive, limited and revocable rights to use, reproduce, and redistribute\" it and provide it \"on an 'as is' and 'as available' basis\". These lines are the shape of the published schedule, not a survey of the right-of-way: a GTFS shape is an approximation of the path a vehicle follows, and Metro publishes white (`FFFFFF`) as the route color for every bus route, so its own colors distinguish only the two MetroLink lines. Explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/transportation-infrastructure-and-utilities/transit-routes/collection.json)."
+contact:
+  name: "Chris Holmes"
+  email: "cholmes@9eo.org"
+license: "other"
+license_url: "https://www.metrostlouis.org/developer-resources/"
+attribution: "Bi-State Development Agency dba Metro (Metro Transit)"
+source_url: "https://www.metrostlouis.org/Transit/google_transit.zip"
+keywords: [transit, gtfs, metro-transit, bi-state, bus-routes, metrolink, public-transportation, st-louis, open-data]
+processing_notes: |
+  Derived from Metro Transit's static [General Transit Feed Specification](https://gtfs.org/documentation/schedule/reference/) archive, downloaded from the agency's [developer-resources page](https://www.metrostlouis.org/developer-resources/) at https://www.metrostlouis.org/Transit/google_transit.zip (that URL redirects to gtfs.metrostlouis.org, which serves the same bytes). GTFS is the one source format in this catalog that is not already geospatial — a zip of CSVs with latitude and longitude in two of its eight files — so the geometry here is built rather than converted.
+
+  The feed carries no `feed_info.txt`, so it publishes no `feed_version`. This snapshot is identified instead by the archive's ETag `f1ba882a11881dfa06c886d2ce19e1c5` and sha2-256 `59d9bb14916a3e95f0a20ce8c2a3ae513ad5dc830f36ddd48da1aaaf421e0ad9` (3,703,527 bytes), whose tables were last written 2026-12-10. Its `calendar.txt` service window runs 2026-12-10 to 2027-03-14. `Last-Modified` on this host is not usable as a version: it reports the time of the request, so it changes on every fetch while the bytes do not.
+
+  One LineString per (`route_id`, `direction_id`) pair. A GTFS feed has no route geometry: `shapes.txt` holds ordered points per `shape_id`, and `trips.txt` is what ties a shape to a route and direction. A direction commonly has several shapes (short-turns, deviations, construction reroutes), so one is picked as representative: the **longest** of the shapes the direction's trips use, measured after transforming to UTM zone 15N (EPSG:26915), with ties broken by trip count and then by `shape_id` so the choice is reproducible. The longest rather than the most-used shape, so the published line covers the whole route instead of a short-turn variant; `n_shapes` records how many variants were set aside. Nothing is dissolved or merged, and the route's `routes.txt` attributes are carried through as published.
+
+  `weekday_trips` counts trips scheduled on one reference service date, 2026-12-23 — the first Wednesday at least seven days after the feed's earliest `calendar.txt` start date that no `calendar_dates.txt` exception touches. The seven-day offset is deliberate: this feed habitually carries the outgoing schedule's last week beside the incoming one, and a reference day inside the first week would count the schedule that is about to end. Service on that date is resolved the way the specification says — the `calendar.txt` weekly pattern and date range, then `calendar_dates.txt` exceptions applied (type 2 removes a service, type 1 adds one), which is what keeps Christmas and New Year's Day out of the count. `trips_total` counts trips on every service day in the feed instead, so a route record belonging to the other schedule period is still visible there.
+
+  Converted to GeoParquet with gpio — zstd compression, Hilbert row order, and a covering bbox column with row-group statistics — and tiled to PMTiles with tippecanoe. Coordinates are checked against a St. Louis *metro* bounding box after derivation rather than the city's: Metro is a bi-state agency and its network crosses into Illinois, so nothing here is clipped to the city line.
+
+  The agency's own feed archive is published as a `source` asset on this collection, linked directly to metrostlouis.org — this mirror never becomes the only way to reach the original.
+examples:
+  - engine: duckdb
+    description: "Count rows by route_type_name, straight off the published file"
+    code: |
+      INSTALL httpfs; LOAD httpfs;
+      SELECT route_type_name, count(*) AS n
+      FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/transportation-infrastructure-and-utilities/transit-routes/transit-routes.parquet'
+      GROUP BY 1 ORDER BY 2 DESC LIMIT 10;

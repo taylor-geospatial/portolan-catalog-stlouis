@@ -27,13 +27,13 @@ Full schema: `table:columns` in collection.json.
 
 ## Quirks
 
-One row per offense, not per incident — count DISTINCT IncidentNum for incident-level figures, or filter on IncidentTopSRS_UCR for the hierarchy-rule top offense. 6,413 rows have NULL geometry (keep = false): table counts exceed map counts. SLMPD posts one CSV per month; a month's file can carry late-reported incidents from years earlier.
+One row per offense, not per incident — count DISTINCT IncidentNum for incident-level figures, or filter on IncidentTopSRS_UCR for the hierarchy-rule top offense. 6,977 rows have NULL geometry (keep = false): table counts exceed map counts. SLMPD posts one CSV per month; a month's file can carry late-reported incidents from years earlier.
 
 <!-- claim-check
-SELECT 'crime NULL-geometry count no longer 6,413' AS drifted
+SELECT 'crime NULL-geometry count no longer 6,977' AS drifted
 FROM (SELECT count(*) FILTER (geometry IS NULL) AS g
       FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/law-safety-and-justice/crime/crime.parquet')
-WHERE g <> 6413;
+WHERE g <> 6977;
 -->
 
 ## Joins
@@ -42,7 +42,7 @@ NbhdNum = neighborhoods.NHD_NUM; District = police-districts.DISTNO; spatial joi
 
 ## Links
 
-- [View on the data browser](https://cholmes.github.io/stlouis-data-browser/#/law-safety-and-justice/crime/collection.json) — map, styles, legends, downloads
+- [View on the data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/law-safety-and-justice/crime/collection.json) — map, styles, legends, downloads
 - [Browse on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror/law-safety-and-justice/crime/) — rendered README and file listing
 - [Source dataset](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=69) on the City of St. Louis open data portal
 

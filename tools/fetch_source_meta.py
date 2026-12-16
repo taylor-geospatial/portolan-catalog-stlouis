@@ -60,7 +60,15 @@ def hash_url(url: str) -> tuple:
     """
     h = hashlib.sha256()
     size = 0
-    req = urllib.request.Request(url, headers=UA)
+    # ffiec.cfpb.gov is the mirror image of slmpd.org: it 403s a UA that
+    # *claims* to be a desktop browser (measured 2026-12-13 — reproducible,
+    # not flaky) while the plain default urllib UA this function would
+    # otherwise never send gets a clean 200. Likely a TLS-fingerprint/UA
+    # mismatch check, the opposite trap from huduser.gov's generic-UA
+    # bot-challenge (NOTES-data-findings.md) — so this one skips the
+    # spoofed header rather than adding one.
+    headers = {} if "ffiec.cfpb.gov" in url else UA
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=300) as r:
         declared = r.headers.get("Content-Length")
         encoded = r.headers.get("Content-Encoding")
@@ -139,9 +147,10 @@ def save(collections: dict) -> None:
     SIDECAR.parent.mkdir(exist_ok=True)
     SIDECAR.write_text(json.dumps({
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "note": "Size and sha2-256 multihash of the City of St. Louis source "
-                "files each collection mirrors, as served at the time above. "
-                "Written by tools/fetch_source_meta.py; consumed by "
+        "note": "Size and sha2-256 multihash of the source files each "
+                "collection mirrors — the City of St. Louis' own downloads, "
+                "plus Metro Transit's GTFS archive — as served at the time "
+                "above. Written by tools/fetch_source_meta.py; consumed by "
                 "tools/finalize_stac.py to emit `source`-role assets.",
         "collections": collections,
     }, indent=2) + "\n")

@@ -31,7 +31,7 @@ Spatial: ST_Within(ST_Centroid(bg.geometry), holc.geometry) assigns each modern 
 
 ## Links
 
-- [View on the data browser](https://cholmes.github.io/stlouis-data-browser/#/demographics/holc-redlining/collection.json) — map, styles, legends, downloads
+- [View on the data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/demographics/holc-redlining/collection.json) — map, styles, legends, downloads
 - [Browse on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror/demographics/holc-redlining/) — rendered README and file listing
 - [Mapping Inequality, Digital Scholarship Lab, University of Richmond documentation](https://dsl.richmond.edu/panorama/redlining/)
 

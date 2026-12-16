@@ -1,0 +1,117 @@
+{
+  "version": 8,
+  "name": "Routes by mode and frequency",
+  "metadata": {
+    "description": "The whole scheduled network: MetroLink light rail in purple, MetroBus in blue, with line width carrying the number of trips scheduled on a reference weekday. One line per route and direction, so the two directions of a route sit on top of each other where the alignment is shared."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../transit-routes.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "transit-routes-legend",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "transit-routes",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "mode"
+          ],
+          "rail",
+          "#7c5295",
+          "bus",
+          "#1e526b",
+          "#9aa3a8"
+        ],
+        "fill-opacity": 0
+      }
+    },
+    {
+      "id": "line",
+      "type": "line",
+      "source": "data",
+      "source-layer": "transit-routes",
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "mode"
+          ],
+          "rail",
+          "#7c5295",
+          "bus",
+          "#1e526b",
+          "#9aa3a8"
+        ],
+        "line-width": [
+          "*",
+          [
+            "interpolate",
+            [
+              "linear"
+            ],
+            [
+              "zoom"
+            ],
+            8,
+            0.5,
+            12,
+            1.0,
+            16,
+            2.0
+          ],
+          [
+            "interpolate",
+            [
+              "linear"
+            ],
+            [
+              "get",
+              "weekday_trips"
+            ],
+            0,
+            0.8,
+            20,
+            1.6,
+            40,
+            2.6,
+            77,
+            3.8
+          ]
+        ],
+        "line-opacity": 0.85
+      }
+    },
+    {
+      "id": "labels",
+      "type": "symbol",
+      "source": "data",
+      "source-layer": "transit-routes",
+      "minzoom": 11,
+      "layout": {
+        "text-field": [
+          "get",
+          "route_short_name"
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": 10,
+        "text-max-width": 9
+      },
+      "paint": {
+        "text-color": "#1A1A1A",
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 1.2
+      }
+    }
+  ],
+  "glyphs": "https://tiles.basemaps.cartocdn.com/fonts/{fontstack}/{range}.pbf"
+}

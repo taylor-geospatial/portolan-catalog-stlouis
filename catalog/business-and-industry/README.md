@@ -46,7 +46,7 @@ Tax Increment Financing is a development tool designed to help finance certain e
 
 **Temporal Extent**
 
-- 2026-07-22 to 2026-07-22
+- 2026-11-18 to 2026-11-18
 
 ---
 

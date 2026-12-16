@@ -37,7 +37,7 @@ gpio convert shapefile property-taxes-geo.parquet property-taxes.shp
 
 ## Links
 
-- [View on the data browser](https://cholmes.github.io/stlouis-data-browser/#/government/property-taxes/collection.json) — map, styles, legends, downloads
+- [View on the data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/government/property-taxes/collection.json) — map, styles, legends, downloads
 - [Browse on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror/government/property-taxes/) — rendered README and file listing
 - [Source dataset](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=3) on the City of St. Louis open data portal
 

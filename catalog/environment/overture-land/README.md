@@ -1,7 +1,7 @@
 # Overture Land
 
 Land features from the Overture base theme: representations of physical land surfaces, sourced from OpenStreetMap — global land derived from the inverse of OSM coastlines, plus translations of OSM `natural` tags (forests, grass, sand, wetlands, peaks, and more), classified by `subtype` and `class`. Overture documents this data well: the [base theme guide](https://docs.overturemaps.org/guides/base/) covers what the theme models, how Overture builds it, and how to query it, and the schema reference gives every field of its feature type — [`land`](https://docs.overturemaps.org/schema/reference/base/land/).
-Unlike everything else in this catalog, this is **not** City of St. Louis data: it comes from the [Overture Maps Foundation](https://overturemaps.org/), a collaborative project building open, interoperable map data for the world. This collection is a St. Louis extract of that global dataset — everything inside the city's bounding box, which also takes in the Illinois shore of the Mississippi (East St. Louis, Cahokia Heights) — included here to demonstrate how a city's open-data catalog can blend in other St. Louis-relevant open data alongside the city's own. The GeoParquet was extracted from Overture release 2026-07-22.0. The map tiles reference Overture's own global PMTiles for release 2026-11-18.0 — the tiles behind [explore.overturemaps.org](https://explore.overturemaps.org/) — because Overture removes older tile builds from its bucket. The map can therefore show slightly newer features than the extract. Explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/environment/overture-land/collection.json).
+Unlike everything else in this catalog, this is **not** City of St. Louis data: it comes from the [Overture Maps Foundation](https://overturemaps.org/), a collaborative project building open, interoperable map data for the world. This collection is a St. Louis extract of that global dataset — everything inside the city's bounding box, which also takes in the Illinois shore of the Mississippi (East St. Louis, Cahokia Heights) — included here to demonstrate how a city's open-data catalog can blend in other St. Louis-relevant open data alongside the city's own. The GeoParquet was extracted from Overture release 2026-11-18.0, and the map tiles reference Overture's own global PMTiles for that same release — the tiles behind [explore.overturemaps.org](https://explore.overturemaps.org/). Explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/environment/overture-land/collection.json).
 
 ![overture](https://img.shields.io/badge/overture-blue) ![overture-maps](https://img.shields.io/badge/overture--maps-blue) ![base](https://img.shields.io/badge/base-blue) ![st-louis](https://img.shields.io/badge/st--louis-blue) ![open-data](https://img.shields.io/badge/open--data-blue) ![land](https://img.shields.io/badge/land-blue)
 
@@ -13,8 +13,8 @@ Unlike everything else in this catalog, this is **not** City of St. Louis data: 
 
 ## Temporal Coverage
 
-- **Start**: 2026-07-22T00:00:00Z
-- **End**: 2026-07-22T00:00:00Z
+- **Start**: 2026-11-18T00:00:00Z
+- **End**: 2026-11-18T00:00:00Z
 
 ## Schema
 
@@ -24,7 +24,7 @@ Unlike everything else in this catalog, this is **not** City of St. Louis data: 
 | names | struct<primary: string, common: map<string, string ('common')>, rules: list<element: struct<variant: string, language: string, perspectives: struct<mode: string, countries: list<element: string>>, value: string, between: list<element: double>, side: string>>> | Names of the feature. `primary` is the most commonly used name; `common` holds translations keyed by IETF BCP-47 language tag; `rules` carries the variants that cannot be expressed as a simple common name (official, alternate, short), each optionally scoped to a `between` range along the geometry or to one `side` of a road. Schema reference: [names](https://docs.overturemaps.org/schema/reference/common/names/). |
 | subtype | string | Further description of the type of land cover, such as forest, glacier or grass, or of a physical feature, such as a mountain peak. One of crater, desert, forest, glacier, grass, land, physical, reef, rock, sand, shrub, tree, wetland. Schema reference: [land_subtype](https://docs.overturemaps.org/schema/reference/base/types/land_subtype/). |
 | class | string | Further classification of the type of land cover, a long list of values including wood, forest, grassland, meadow, heath, scrub, beach, sand, bare_rock, cliff, dune, island, peak, ridge, valley, tree, tree_row and wetland — a translation of the OpenStreetMap `natural` tag. Schema reference: [land_class](https://docs.overturemaps.org/schema/reference/base/types/land_class/). |
-| sources | list<element: struct<property: string, dataset: string, license: string, record_id: string, update_time: string, confidence: double, between: list<element: double>>> | Per-property provenance. An array of source records, each naming the `property` it covers in JSON Pointer notation plus the source `dataset`, its `license` (an SPDX identifier where one is available; null means contact the data provider for terms), the `record_id` used, an `update_time`, and for ML-derived data a `confidence`. Every feature carries a root-level entry that is the default source for any property without a more specific one. Schema reference: [sources](https://docs.overturemaps.org/schema/reference/common/sources/). |
+| sources | list<element: struct<property: string, dataset: string, license: string, record_id: string, update_time: string, confidence: double, between: list<element: double>, provider: string, resource: string, version: string>> | Per-property provenance. An array of source records, each naming the `property` it covers in JSON Pointer notation plus the source `dataset`, its `license` (an SPDX identifier where one is available; null means contact the data provider for terms), the `record_id` used, an `update_time`, and for ML-derived data a `confidence`. Every feature carries a root-level entry that is the default source for any property without a more specific one. Schema reference: [sources](https://docs.overturemaps.org/schema/reference/common/sources/). |
 | source_tags | map<string, string ('source_tags')> | Attributes from the original OpenStreetMap feature passed straight through as a string-to-string map. The base theme lifts the tags it models into typed columns (`height`, `surface`, `wikidata` and the rest); whatever is left but still relevant stays here. Schema reference: [source_tags](https://docs.overturemaps.org/schema/reference/base/types/source_tags/). |
 | level | int32 | Z-order of the feature, where 0 is visual level — a stacking hint for rendering overlapping features. Not an above-or-below-ground flag: negative values may still be above ground. Schema reference: [level](https://docs.overturemaps.org/schema/reference/common/level/). |
 | wikidata | string | Wikidata item ID for the feature if available, as found on [wikidata.org](https://www.wikidata.org/) — the OpenStreetMap `wikidata` tag lifted to a top-level Overture property. |
@@ -38,7 +38,7 @@ Unlike everything else in this catalog, this is **not** City of St. Louis data: 
 
 | File | Size | Checksum |
 |------|------|----------|
-| ./overture-land.parquet | 5.6 MB | 12206b1dcfca... |
+| ./overture-land.parquet | 6.0 MB | 12209411d340... |
 | https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/2026-11-18.0/base.pmtiles | - | - |
 | ./styles/default.json | 3.2 KB | 12207438c79f... |
 | ./styles/style-trees.json | 1.1 KB | 122041655ba3... |
@@ -63,13 +63,13 @@ print(gdf.head())
 
 ## Source
 
-[s3://overturemaps-us-west-2/release/2026-07-22.0/theme=base](s3://overturemaps-us-west-2/release/2026-07-22.0/theme=base)
+[s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base](s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base)
 
 ## Processing Notes
 
-Extracted from Overture Maps release 2026-07-22.0 with DuckDB, reading the release's GeoParquet straight from Overture's public S3 bucket:
+Extracted from Overture Maps release 2026-11-18.0 with DuckDB, reading the release's GeoParquet straight from Overture's public S3 bucket:
 
-      s3://overturemaps-us-west-2/release/2026-07-22.0/theme=base/type=land/*.parquet
+      s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/*.parquet
 
 The extract keeps every feature that intersects the city-boundary collection's bbox (-90.3205, 38.5320, -90.1663, 38.7743) — a rectangle, so the Illinois shore of the Mississippi is included. Geometries that cross the edge of the box are clipped to it (otherwise a feature whose bounding box merely touches St. Louis arrives whole — the full United States polygon, in the divisions theme's case). No other filtering, and no columns were altered; Overture's own `bbox` covering column was dropped and rebuilt during conversion.
 

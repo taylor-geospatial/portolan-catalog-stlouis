@@ -1,6 +1,6 @@
 {
   "spec_version": "1.0.0",
-  "current_version": "1.0.0",
+  "current_version": "1.0.1",
   "versions": [
     {
       "version": "1.0.0",
@@ -19,6 +19,33 @@
       },
       "changes": [
         "overture-buildings.parquet"
+      ]
+    },
+    {
+      "version": "1.0.1",
+      "created": "2026-12-12T14:51:30.609762Z",
+      "breaking": false,
+      "assets": {
+        "overture-buildings.parquet": {
+          "sha256": "813b517dbdd3f4f5f0dc0a0b13defcfb339222a7a07169556a9b2be620da934d",
+          "size_bytes": 27435745,
+          "href": "urban-development-and-planning/overture-buildings/overture-buildings.parquet",
+          "source_path": "overture-buildings.parquet",
+          "source_mtime": 1797086921.030465,
+          "mtime": 1797086921.030465,
+          "feature_count": 194388,
+          "schema_fingerprint": "e6ad50598896b13c"
+        },
+        "thumbnail.png": {
+          "sha256": "248a700118b581d301bc8a5890701fc447116892ba8c0ea690c4a8e522852037",
+          "size_bytes": 411023,
+          "href": "urban-development-and-planning/overture-buildings/thumbnail.png",
+          "mtime": 1797084222.502741
+        }
+      },
+      "changes": [
+        "overture-buildings.parquet",
+        "thumbnail.png"
       ]
     }
   ]

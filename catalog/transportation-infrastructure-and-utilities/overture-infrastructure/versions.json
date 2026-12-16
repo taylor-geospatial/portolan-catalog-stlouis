@@ -1,6 +1,6 @@
 {
   "spec_version": "1.0.0",
-  "current_version": "1.0.0",
+  "current_version": "1.0.1",
   "versions": [
     {
       "version": "1.0.0",
@@ -19,6 +19,33 @@
       },
       "changes": [
         "overture-infrastructure.parquet"
+      ]
+    },
+    {
+      "version": "1.0.1",
+      "created": "2026-12-12T14:51:30.419392Z",
+      "breaking": false,
+      "assets": {
+        "overture-infrastructure.parquet": {
+          "sha256": "30ded7dfdf87b97fed274584964f836be5a92519ea3dffef7577a01afa503abc",
+          "size_bytes": 8730931,
+          "href": "transportation-infrastructure-and-utilities/overture-infrastructure/overture-infrastructure.parquet",
+          "source_path": "overture-infrastructure.parquet",
+          "source_mtime": 1797086961.472309,
+          "mtime": 1797086961.472309,
+          "feature_count": 83227,
+          "schema_fingerprint": "07a06f33bd357ce1"
+        },
+        "thumbnail.png": {
+          "sha256": "e072857a2f1ebeafc973a977c990cdf926204b914019f68900d20a873b5f0df4",
+          "size_bytes": 611117,
+          "href": "transportation-infrastructure-and-utilities/overture-infrastructure/thumbnail.png",
+          "mtime": 1797084222.8016167
+        }
+      },
+      "changes": [
+        "overture-infrastructure.parquet",
+        "thumbnail.png"
       ]
     }
   ]

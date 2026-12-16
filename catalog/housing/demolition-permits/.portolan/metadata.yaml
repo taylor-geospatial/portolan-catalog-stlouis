@@ -1,0 +1,30 @@
+title: "Demolition Permits"
+description: "Demolition permits Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=24); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/housing/demolition-permits/collection.json)."
+contact:
+  name: "Chris Holmes"
+  email: "cholmes@9eo.org"
+license: "other"
+license_url: "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=24"
+attribution: "City of St. Louis — Building Commissioner"
+source_url: "https://www.stlcitypermits.com/API/Demolition/GetDemolitionPermits"
+keywords: [st-louis, missouri, open-data, demolition, permits]
+processing_notes: |
+  Mirrored from the City of St. Louis open data portal (https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=24). Nothing was added to the data and no features were dropped except where noted below.
+
+  Downloaded from the city's portal: https://www.stlcitypermits.com/API/Demolition/GetDemolitionPermits (JSON, live feed; the portal lists no historical bulk download for this dataset).
+
+  Unlike the other permit families, this dataset has no zip/CSV download on the portal — its dataset page lists only an API/Web Service distribution and three dashboard pages. The API (stlcitypermits.com) was fetched directly: a single JSON array, converted straight to Parquet. It is a live snapshot of currently pending and recently resolved applications (confirmed: every query parameter tried was ignored and the response stayed the same size), not a historical archive — there is no endpoint for the city's full demolition-permit history.
+
+  Converted to Parquet with gpio (zstd), keeping the source's own columns. The city publishes this without geometry, so it stays that way here.
+
+  The map layer is a derived product: the PMTiles were built by actually running the documented join against the `parcels` collection on parcel handle, so the data can be mapped without anyone having to run the join first. The Parquet is unjoined. The exact query is in AGENTS.md.
+
+  The city's own file(s) are published as `source` assets on this collection, linked directly to stlouis-mo.gov — this mirror never becomes the only way to reach the original.
+examples:
+  - engine: duckdb
+    description: "Count rows by CurrentResult, straight off the published file"
+    code: |
+      INSTALL httpfs; LOAD httpfs;
+      SELECT CurrentResult, count(*) AS n
+      FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/housing/demolition-permits/demolition-permits.parquet'
+      GROUP BY 1 ORDER BY 2 DESC LIMIT 10;

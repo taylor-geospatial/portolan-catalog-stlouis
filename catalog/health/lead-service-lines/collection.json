@@ -23,12 +23,6 @@
       "title": "Human-readable documentation"
     },
     {
-      "rel": "license",
-      "href": "https://stlcity.maps.arcgis.com/home/item.html?id=80c69343cc2d418fb1796a342a863aac",
-      "type": "text/html",
-      "title": "Dataset page in the city's ArcGIS Online organization"
-    },
-    {
       "rel": "pmtiles",
       "href": "./lead-service-lines.pmtiles",
       "type": "application/vnd.pmtiles",
@@ -41,6 +35,12 @@
       "href": "../catalog.json",
       "type": "application/json",
       "title": "Health"
+    },
+    {
+      "rel": "license",
+      "href": "https://stlcity.maps.arcgis.com/home/item.html?id=80c69343cc2d418fb1796a342a863aac",
+      "type": "text/html",
+      "title": "Dataset page in the city's ArcGIS Online organization"
     },
     {
       "rel": "via",
@@ -191,7 +191,7 @@
       "roles": [
         "host"
       ],
-      "url": "https://github.com/cholmes/portolan-catalog-stlouis"
+      "url": "https://github.com/taylor-geospatial/portolan-catalog-stlouis"
     }
   ],
   "assets": {

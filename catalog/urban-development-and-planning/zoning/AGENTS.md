@@ -21,7 +21,7 @@ Full schema: `table:columns` in collection.json.
 
 ## Quirks
 
-Parcel-level zoning (126,945 features). Overlay districts (CUP/FBD/SUD) live on a separate service layer not mirrored here yet.
+Parcel-level zoning (126,945 features). Overlay districts (CUP/FBD/SUD) live on a separate service layer not mirrored here yet. The LAYER codes here (A-L) are this collection's own districts, enumerated in the default style legend. A related but different field, parcels.Zoning, carries a value 'EH' on 45 parcels that has no entry in that legend and no known decode — it is not one of this collection's LAYER codes, so it cannot be looked up here; left undocumented rather than guessed.
 
 ## Joins
 
@@ -29,7 +29,7 @@ Spatial join to parcels, or parcels.Zoning carries a code per parcel record.
 
 ## Links
 
-- [View on the data browser](https://cholmes.github.io/stlouis-data-browser/#/urban-development-and-planning/zoning/collection.json) — map, styles, legends, downloads
+- [View on the data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/urban-development-and-planning/zoning/collection.json) — map, styles, legends, downloads
 - [Browse on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror/urban-development-and-planning/zoning/) — rendered README and file listing
 - [Source dataset](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=78) on the City of St. Louis open data portal
 

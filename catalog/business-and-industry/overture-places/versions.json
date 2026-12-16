@@ -1,6 +1,6 @@
 {
   "spec_version": "1.0.0",
-  "current_version": "1.0.0",
+  "current_version": "1.0.1",
   "versions": [
     {
       "version": "1.0.0",
@@ -19,6 +19,33 @@
       },
       "changes": [
         "overture-places.parquet"
+      ]
+    },
+    {
+      "version": "1.0.1",
+      "created": "2026-12-12T14:51:30.112225Z",
+      "breaking": false,
+      "assets": {
+        "overture-places.parquet": {
+          "sha256": "781a661fa060ffe4c2254114e4f80774eb411d8d9a8a6b44c35da563823eb9f7",
+          "size_bytes": 4360153,
+          "href": "business-and-industry/overture-places/overture-places.parquet",
+          "source_path": "overture-places.parquet",
+          "source_mtime": 1797086950.4203827,
+          "mtime": 1797086950.4203827,
+          "feature_count": 26147,
+          "schema_fingerprint": "689b44cee053208a"
+        },
+        "thumbnail.png": {
+          "sha256": "40a9751059c226b1988abea8765437d282df32b4dfd9bae388bd71a0380cbeeb",
+          "size_bytes": 486879,
+          "href": "business-and-industry/overture-places/thumbnail.png",
+          "mtime": 1797084222.844806
+        }
+      },
+      "changes": [
+        "overture-places.parquet",
+        "thumbnail.png"
       ]
     }
   ]

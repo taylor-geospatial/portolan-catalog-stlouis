@@ -1,0 +1,27 @@
+title: "MSD Combined Sewer Overflow Areas"
+description: "There are five areas in Missouri that have an operational combined sewer system. The data represents the approximate extent of the infrastructure, as provided and updated by the designated authority. Explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/environment/msd-cso-areas/collection.json)."
+contact:
+  name: "Chris Holmes"
+  email: "cholmes@9eo.org"
+license: "other"
+license_url: "https://gis.dnr.mo.gov/host/rest/services/waste/CSO_Areas/MapServer"
+attribution: "Missouri Department of Natural Resources, Missouri Office of Geospatial Information; feature selected: Metropolitan St. Louis Sewer District"
+source_url: "https://gis.dnr.mo.gov/host/rest/services/waste/CSO_Areas/MapServer"
+keywords: [st-louis, missouri, open-data, msd, cso, areas]
+processing_notes: |
+  Mirrored from Missouri Department of Natural Resources' own statewide ArcGIS service (https://gis.dnr.mo.gov/host/rest/services/waste/CSO_Areas/MapServer), not from the City of St. Louis open data portal — this layer has no portal dataset page. The service carries one polygon per Missouri authority that operates a combined sewer system (five as of this sync: Metropolitan St. Louis Sewer District, Macon, Kansas City, St. Joseph); this collection keeps only the MSD feature (`CA_NAME = 'Metropolitan St. Louis Sewer District'`), filtered after extraction the same way lra-property keeps only its `LRA = 'YES'` subset.
+
+  Extracted with the Portolan CLI like any city ArcGIS service:
+
+      portolan extract arcgis \
+        https://gis.dnr.mo.gov/host/rest/services/waste/CSO_Areas/MapServer --raw
+
+  The service answers in NAD83 UTM Zone 15N (EPSG:26915); reprojected to WGS84 the same way as every other ArcGIS extract here (`to_4326` in tools/assemble.py). Nothing is clipped to the city line: MSD's combined-sewer area is larger than St. Louis city (it reaches into inner St. Louis County), the same reasoning the transit-stops/transit-routes collections use for not clipping Metro's bi-state network.
+
+  Converted to GeoParquet with gpio — zstd compression, Hilbert row order, and a covering bbox column with row-group statistics — and tiled to PMTiles with tippecanoe. The source publishes no field descriptions beyond its own alias/domain metadata.
+examples:
+  - engine: duckdb
+    description: "Preview the first rows, straight off the published file"
+    code: |
+      INSTALL httpfs; LOAD httpfs;
+      SELECT * FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/environment/msd-cso-areas/msd-cso-areas.parquet' LIMIT 5;

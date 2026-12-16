@@ -1,7 +1,7 @@
 # Overture Divisions
 
 Point, line, and polygon representations of human settlements from the Overture divisions theme: recognized areas for governance, culture, or organization, from countries and regions down to counties, cities, and neighborhoods. Three feature types are merged here with an `overture_type` column: `division` (label points with population and hierarchy), `division_area` (the land or maritime polygon belonging to a division), and `division_boundary` (shared borders between divisions). For the St. Louis box that means the city itself, surrounding counties and municipalities on both sides of the river, and Overture's neighborhood set. Overture documents this data well: the [divisions theme guide](https://docs.overturemaps.org/guides/divisions/) covers what the theme models, how Overture builds it, and how to query it, and the schema reference gives every field of the feature types merged here — [`division`](https://docs.overturemaps.org/schema/reference/divisions/division/), [`division_area`](https://docs.overturemaps.org/schema/reference/divisions/division_area/), [`division_boundary`](https://docs.overturemaps.org/schema/reference/divisions/division_boundary/).
-Unlike everything else in this catalog, this is **not** City of St. Louis data: it comes from the [Overture Maps Foundation](https://overturemaps.org/), a collaborative project building open, interoperable map data for the world. This collection is a St. Louis extract of that global dataset — everything inside the city's bounding box, which also takes in the Illinois shore of the Mississippi (East St. Louis, Cahokia Heights) — included here to demonstrate how a city's open-data catalog can blend in other St. Louis-relevant open data alongside the city's own. The GeoParquet was extracted from Overture release 2026-07-22.0. The map tiles reference Overture's own global PMTiles for release 2026-11-18.0 — the tiles behind [explore.overturemaps.org](https://explore.overturemaps.org/) — because Overture removes older tile builds from its bucket. The map can therefore show slightly newer features than the extract. Explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/government/overture-divisions/collection.json).
+Unlike everything else in this catalog, this is **not** City of St. Louis data: it comes from the [Overture Maps Foundation](https://overturemaps.org/), a collaborative project building open, interoperable map data for the world. This collection is a St. Louis extract of that global dataset — everything inside the city's bounding box, which also takes in the Illinois shore of the Mississippi (East St. Louis, Cahokia Heights) — included here to demonstrate how a city's open-data catalog can blend in other St. Louis-relevant open data alongside the city's own. The GeoParquet was extracted from Overture release 2026-11-18.0, and the map tiles reference Overture's own global PMTiles for that same release — the tiles behind [explore.overturemaps.org](https://explore.overturemaps.org/). Explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/government/overture-divisions/collection.json).
 
 ![overture](https://img.shields.io/badge/overture-blue) ![overture-maps](https://img.shields.io/badge/overture--maps-blue) ![divisions](https://img.shields.io/badge/divisions-blue) ![st-louis](https://img.shields.io/badge/st--louis-blue) ![open-data](https://img.shields.io/badge/open--data-blue) ![division](https://img.shields.io/badge/division-blue) ![division-area](https://img.shields.io/badge/division--area-blue) ![division-boundary](https://img.shields.io/badge/division--boundary-blue)
 
@@ -13,8 +13,8 @@ Unlike everything else in this catalog, this is **not** City of St. Louis data: 
 
 ## Temporal Coverage
 
-- **Start**: 2026-07-22T00:00:00Z
-- **End**: 2026-07-22T00:00:00Z
+- **Start**: 2026-11-18T00:00:00Z
+- **End**: 2026-11-18T00:00:00Z
 
 ## Schema
 
@@ -22,7 +22,7 @@ Unlike everything else in this catalog, this is **not** City of St. Louis data: 
 |--------|------|-------------|
 | id | string | Overture feature ID — per the schema, 'a feature ID. This may be an ID associated with the Global Entity Reference System (GERS) if—and-only-if the feature represents an entity that is part of GERS.' GERS IDs are intended to be stable across Overture's monthly releases, which makes this the key for attaching your own data to an Overture feature and for joining to any other GERS-enabled dataset. See the [GERS overview](https://docs.overturemaps.org/gers/). |
 | country | string | ISO 3166-1 alpha-2 country code of the country or country-like entity this division represents or belongs to. Where the entity has no code of its own, it carries the code of the first division found by walking the `parent_division_id` chain toward the root — so New York City is 'US'. Schema reference: [country_code_alpha2](https://docs.overturemaps.org/schema/reference/system/country_code_alpha2/). |
-| sources | list<element: struct<property: string, dataset: string, license: string, record_id: string, update_time: string, confidence: double, between: list<element: double>>> | Per-property provenance. An array of source records, each naming the `property` it covers in JSON Pointer notation plus the source `dataset`, its `license` (an SPDX identifier where one is available; null means contact the data provider for terms), the `record_id` used, an `update_time`, and for ML-derived data a `confidence`. Every feature carries a root-level entry that is the default source for any property without a more specific one. Schema reference: [sources](https://docs.overturemaps.org/schema/reference/common/sources/). |
+| sources | list<element: struct<property: string, dataset: string, license: string, record_id: string, update_time: string, confidence: double, between: list<element: double>, provider: string, resource: string, version: string>> | Per-property provenance. An array of source records, each naming the `property` it covers in JSON Pointer notation plus the source `dataset`, its `license` (an SPDX identifier where one is available; null means contact the data provider for terms), the `record_id` used, an `update_time`, and for ML-derived data a `confidence`. Every feature carries a root-level entry that is the default source for any property without a more specific one. Schema reference: [sources](https://docs.overturemaps.org/schema/reference/common/sources/). |
 | subtype | string | Category of the division, from a finite, hierarchical, ordered list similar to a Who's on First placetype: country, dependency, macroregion, region (a state or province — the largest sub-country unit in most countries), macrocounty, county, localadmin, locality (a populated place, which may or may not have its own administrative authority), borough, macrohood, neighborhood, microhood. Schema reference: [division_subtype](https://docs.overturemaps.org/schema/reference/divisions/types/division_subtype/). |
 | admin_level | int32 | This division's position in its country's administrative hierarchy, lower numbers being higher-level units. Typically the number of ancestors in the division's primary hierarchy, so a country is 0 and a region is 1. Schema reference: [admin_level](https://docs.overturemaps.org/schema/reference/divisions/types/admin_level/). |
 | class | string | For a division, the settlement size: megacity, city, town, village or hamlet. For a division_area or division_boundary, whether the geometry is `land` (it does not extend beyond the coastline) or `maritime` (it does, in most cases out to the territorial sea). Schema reference: [division_class](https://docs.overturemaps.org/schema/reference/divisions/types/division_class/), [area_class](https://docs.overturemaps.org/schema/reference/divisions/types/area_class/), [boundary_class](https://docs.overturemaps.org/schema/reference/divisions/types/boundary_class/). |
@@ -52,7 +52,7 @@ Unlike everything else in this catalog, this is **not** City of St. Louis data: 
 
 | File | Size | Checksum |
 |------|------|----------|
-| ./overture-divisions.parquet | 162.0 KB | 1220451a1345... |
+| ./overture-divisions.parquet | 166.2 KB | 12203443310f... |
 | https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/2026-11-18.0/divisions.pmtiles | - | - |
 | ./styles/default.json | 2.9 KB | 12202fcb921d... |
 | ./styles/style-neighborhoods.json | 2.5 KB | 1220dae7f2c3... |
@@ -77,15 +77,15 @@ print(gdf.head())
 
 ## Source
 
-[s3://overturemaps-us-west-2/release/2026-07-22.0/theme=divisions](s3://overturemaps-us-west-2/release/2026-07-22.0/theme=divisions)
+[s3://overturemaps-us-west-2/release/2026-11-18.0/theme=divisions](s3://overturemaps-us-west-2/release/2026-11-18.0/theme=divisions)
 
 ## Processing Notes
 
-Extracted from Overture Maps release 2026-07-22.0 with DuckDB, reading the release's GeoParquet straight from Overture's public S3 bucket:
+Extracted from Overture Maps release 2026-11-18.0 with DuckDB, reading the release's GeoParquet straight from Overture's public S3 bucket:
 
-      s3://overturemaps-us-west-2/release/2026-07-22.0/theme=divisions/type=division/*.parquet
-      s3://overturemaps-us-west-2/release/2026-07-22.0/theme=divisions/type=division_area/*.parquet
-      s3://overturemaps-us-west-2/release/2026-07-22.0/theme=divisions/type=division_boundary/*.parquet
+      s3://overturemaps-us-west-2/release/2026-11-18.0/theme=divisions/type=division/*.parquet
+      s3://overturemaps-us-west-2/release/2026-11-18.0/theme=divisions/type=division_area/*.parquet
+      s3://overturemaps-us-west-2/release/2026-11-18.0/theme=divisions/type=division_boundary/*.parquet
 
 The extract keeps every feature that intersects the city-boundary collection's bbox (-90.3205, 38.5320, -90.1663, 38.7743) — a rectangle, so the Illinois shore of the Mississippi is included. Geometries that cross the edge of the box are clipped to it (otherwise a feature whose bounding box merely touches St. Louis arrives whole — the full United States polygon, in the divisions theme's case). No other filtering, and no columns were altered; Overture's own `bbox` covering column was dropped and rebuilt during conversion.
 

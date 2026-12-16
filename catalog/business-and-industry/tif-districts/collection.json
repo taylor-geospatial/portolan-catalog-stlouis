@@ -19,12 +19,6 @@
       ]
     },
     {
-      "rel": "license",
-      "href": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=56",
-      "type": "text/html",
-      "title": "Dataset page on the City of St. Louis open data portal"
-    },
-    {
       "rel": "describedby",
       "href": "./README.md",
       "type": "text/markdown"
@@ -39,6 +33,12 @@
       "href": "../catalog.json",
       "type": "application/json",
       "title": "Business and Industry"
+    },
+    {
+      "rel": "license",
+      "href": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=56",
+      "type": "text/html",
+      "title": "Dataset page on the City of St. Louis open data portal"
     },
     {
       "rel": "via",
@@ -126,7 +126,7 @@
     "styles/default",
     "styles/city-renderer"
   ],
-  "updated": "2026-12-16T12:11:40+00:00",
+  "updated": "2026-12-16T12:22:52+00:00",
   "themes": [
     {
       "scheme": "https://www.stlouis-mo.gov/data/topics/",
@@ -195,7 +195,7 @@
       "roles": [
         "host"
       ],
-      "url": "https://github.com/cholmes/portolan-catalog-stlouis"
+      "url": "https://github.com/taylor-geospatial/portolan-catalog-stlouis"
     }
   ],
   "assets": {

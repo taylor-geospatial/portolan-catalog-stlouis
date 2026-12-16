@@ -1,0 +1,15 @@
+{
+ "collection": "building-inspections",
+ "title": "Building Inspections - Existing Structures",
+ "portal_page": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=11",
+ "department": "Building Commissioner",
+ "source": "https://www.stlcitypermits.com/API/HCES/GetExistingStructureInspections",
+ "source_type": "static",
+ "synced": "2026-12-12T13:47:30+00:00",
+ "fetch": {
+  "status": "ok",
+  "file": "GetExistingStructureInspections",
+  "sha256": "3514812e272e6705ff2d01551c0156ca3e1b936fcfcd2ce5a6f19bee2412a40d",
+  "bytes": 3835612
+ }
+}

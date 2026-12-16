@@ -29,18 +29,18 @@
       "title": "Human-readable documentation"
     },
     {
-      "rel": "license",
-      "href": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=69",
-      "type": "text/html",
-      "title": "Dataset page on the City of St. Louis open data portal"
-    },
-    {
       "rel": "pmtiles",
       "href": "./crime.pmtiles",
       "type": "application/vnd.pmtiles",
       "pmtiles:layers": [
         "crime"
       ]
+    },
+    {
+      "rel": "license",
+      "href": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=69",
+      "type": "text/html",
+      "title": "Dataset page on the City of St. Louis open data portal"
     },
     {
       "rel": "via",
@@ -679,7 +679,7 @@
       "roles": [
         "host"
       ],
-      "url": "https://github.com/cholmes/portolan-catalog-stlouis"
+      "url": "https://github.com/taylor-geospatial/portolan-catalog-stlouis"
     }
   ]
 }

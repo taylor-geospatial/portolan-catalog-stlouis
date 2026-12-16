@@ -1,7 +1,7 @@
 # Overture Transportation
 
 The Overture transportation theme is a model of how the world's roads, rails, and waterways connect: traversable segments (roads, railways, ferries) and connectors (intersections) representing how people and objects travel, built from OpenStreetMap and enhanced with data from TomTom and other local and regional authoritative sources. It is simple at its core but expressive enough to capture speed limits that change by time of day, one-way streets that allow buses the wrong way, and weight-restricted bridges. Both feature types are merged here, with an `overture_type` column telling segments from connectors. Overture documents this data well: the [transportation theme guide](https://docs.overturemaps.org/guides/transportation/) covers what the theme models, how Overture builds it, and how to query it, and the schema reference gives every field of the feature types merged here — [`segment`](https://docs.overturemaps.org/schema/reference/transportation/segment/), [`connector`](https://docs.overturemaps.org/schema/reference/transportation/connector/).
-Unlike everything else in this catalog, this is **not** City of St. Louis data: it comes from the [Overture Maps Foundation](https://overturemaps.org/), a collaborative project building open, interoperable map data for the world. This collection is a St. Louis extract of that global dataset — everything inside the city's bounding box, which also takes in the Illinois shore of the Mississippi (East St. Louis, Cahokia Heights) — included here to demonstrate how a city's open-data catalog can blend in other St. Louis-relevant open data alongside the city's own. The GeoParquet was extracted from Overture release 2026-07-22.0. The map tiles reference Overture's own global PMTiles for release 2026-11-18.0 — the tiles behind [explore.overturemaps.org](https://explore.overturemaps.org/) — because Overture removes older tile builds from its bucket. The map can therefore show slightly newer features than the extract. Explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/transportation-infrastructure-and-utilities/overture-transportation/collection.json).
+Unlike everything else in this catalog, this is **not** City of St. Louis data: it comes from the [Overture Maps Foundation](https://overturemaps.org/), a collaborative project building open, interoperable map data for the world. This collection is a St. Louis extract of that global dataset — everything inside the city's bounding box, which also takes in the Illinois shore of the Mississippi (East St. Louis, Cahokia Heights) — included here to demonstrate how a city's open-data catalog can blend in other St. Louis-relevant open data alongside the city's own. The GeoParquet was extracted from Overture release 2026-11-18.0, and the map tiles reference Overture's own global PMTiles for that same release — the tiles behind [explore.overturemaps.org](https://explore.overturemaps.org/). Explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/transportation-infrastructure-and-utilities/overture-transportation/collection.json).
 
 ![overture](https://img.shields.io/badge/overture-blue) ![overture-maps](https://img.shields.io/badge/overture--maps-blue) ![transportation](https://img.shields.io/badge/transportation-blue) ![st-louis](https://img.shields.io/badge/st--louis-blue) ![open-data](https://img.shields.io/badge/open--data-blue) ![segment](https://img.shields.io/badge/segment-blue) ![connector](https://img.shields.io/badge/connector-blue)
 
@@ -13,8 +13,8 @@ Unlike everything else in this catalog, this is **not** City of St. Louis data: 
 
 ## Temporal Coverage
 
-- **Start**: 2026-07-22T00:00:00Z
-- **End**: 2026-07-22T00:00:00Z
+- **Start**: 2026-11-18T00:00:00Z
+- **End**: 2026-11-18T00:00:00Z
 
 ## Schema
 
@@ -37,7 +37,7 @@ Unlike everything else in this catalog, this is **not** City of St. Louis data: 
 | prohibited_transitions | list<element: struct<sequence: list<element: struct<connector_id: string, segment_id: string>>, final_heading: string, when: struct<heading: string, during: string, using: list<element: string>, recognized: list<element: string>, mode: list<element: string>, vehicle: list<element: struct<dimension: string, comparison: string, value: double, unit: string>>>, between: list<element: double>>> | Turn restrictions: rules preventing a transition from this segment to another. Each rule gives the ordered `sequence` of connector and segment ids that may not be followed, the `final_heading` prohibited on the destination segment, and the `when` scopes (mode, time, heading, vehicle) under which the prohibition applies. Schema reference: [prohibited_transitions](https://docs.overturemaps.org/schema/reference/transportation/types/prohibited_transitions/). |
 | routes | list<element: struct<name: string, network: string, ref: string, symbol: string, wikidata: string, between: list<element: double>>> | The named or numbered routes this segment belongs to — for each, the route's full `name`, the `network` (highway system) it belongs to, the `ref` code or number used to reference it, a `symbol` describing its signage, and a `wikidata` id. Schema reference: [routes](https://docs.overturemaps.org/schema/reference/transportation/types/routes/). |
 | destinations | list<element: struct<labels: list<element: struct<value: string, type: string>>, symbols: list<element: string>, from_connector_id: string, to_segment_id: string, to_connector_id: string, when: struct<heading: string>, final_heading: string>> | Where following this segment gets you, described the way the objects are described on signposts or ground writing that a traveller on the segment would actually observe — so a navigation system can name the signs the driver sees. Each entry has `labels` (a value plus its type: street, country, route_ref or toward_route_ref), sign `symbols`, the connector it applies from, the segment and connector it leads to, and the heading it applies in. Schema reference: [destinations](https://docs.overturemaps.org/schema/reference/transportation/types/destinations/). |
-| sources | list<element: struct<property: string, dataset: string, license: string, record_id: string, update_time: string, confidence: double, between: list<element: double>>> | Per-property provenance. An array of source records, each naming the `property` it covers in JSON Pointer notation plus the source `dataset`, its `license` (an SPDX identifier where one is available; null means contact the data provider for terms), the `record_id` used, an `update_time`, and for ML-derived data a `confidence`. Every feature carries a root-level entry that is the default source for any property without a more specific one. Schema reference: [sources](https://docs.overturemaps.org/schema/reference/common/sources/). |
+| sources | list<element: struct<property: string, dataset: string, license: string, record_id: string, update_time: string, confidence: double, between: list<element: double>, provider: string, resource: string, version: string>> | Per-property provenance. An array of source records, each naming the `property` it covers in JSON Pointer notation plus the source `dataset`, its `license` (an SPDX identifier where one is available; null means contact the data provider for terms), the `record_id` used, an `update_time`, and for ML-derived data a `confidence`. Every feature carries a root-level entry that is the default source for any property without a more specific one. Schema reference: [sources](https://docs.overturemaps.org/schema/reference/common/sources/). |
 | version | int32 | Version number of the feature, incremented in each Overture release where the geometry or attributes of this feature changed. Schema reference: [feature_version](https://docs.overturemaps.org/schema/reference/common/feature_version/). |
 | overture_type | string | Which of the transportation theme's two feature types this row is — `segment` (a path that can be travelled) or `connector` (a point where segments physically connect, i.e. a routing decision point). Connector rows carry only id, geometry, version and sources; every segment attribute is null on them. Not an Overture schema column: this mirror merges the theme's feature types into one collection and records the type here. Schema reference: [segment](https://docs.overturemaps.org/schema/reference/transportation/segment/), [connector](https://docs.overturemaps.org/schema/reference/transportation/connector/). |
 | geometry | binary | Segment geometry is a LineString and connector geometry is a Point, both as WKB in EPSG:4326. Lines crossing the edge of the St. Louis bounding box were clipped to it, which can shorten a segment relative to Overture's. |
@@ -47,7 +47,7 @@ Unlike everything else in this catalog, this is **not** City of St. Louis data: 
 
 | File | Size | Checksum |
 |------|------|----------|
-| ./overture-transportation.parquet | 20.8 MB | 122021d42923... |
+| ./overture-transportation.parquet | 21.4 MB | 122023940428... |
 | https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/2026-11-18.0/transportation.pmtiles | - | - |
 | ./styles/default.json | 3.1 KB | 12200a88f28c... |
 | ./styles/style-network.json | 1.2 KB | 12205fa10570... |
@@ -73,14 +73,14 @@ print(gdf.head())
 
 ## Source
 
-[s3://overturemaps-us-west-2/release/2026-07-22.0/theme=transportation](s3://overturemaps-us-west-2/release/2026-07-22.0/theme=transportation)
+[s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation](s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation)
 
 ## Processing Notes
 
-Extracted from Overture Maps release 2026-07-22.0 with DuckDB, reading the release's GeoParquet straight from Overture's public S3 bucket:
+Extracted from Overture Maps release 2026-11-18.0 with DuckDB, reading the release's GeoParquet straight from Overture's public S3 bucket:
 
-      s3://overturemaps-us-west-2/release/2026-07-22.0/theme=transportation/type=segment/*.parquet
-      s3://overturemaps-us-west-2/release/2026-07-22.0/theme=transportation/type=connector/*.parquet
+      s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/*.parquet
+      s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/*.parquet
 
 The extract keeps every feature that intersects the city-boundary collection's bbox (-90.3205, 38.5320, -90.1663, 38.7743) — a rectangle, so the Illinois shore of the Mississippi is included. Geometries that cross the edge of the box are clipped to it (otherwise a feature whose bounding box merely touches St. Louis arrives whole — the full United States polygon, in the divisions theme's case). No other filtering, and no columns were altered; Overture's own `bbox` covering column was dropped and rebuilt during conversion.
 

@@ -6,6 +6,10 @@ Adult, Schools, Special and Higher Education, Homeschooling
 
 ## Collections
 
+### [Area Schools — Public and Private, with Grade Levels (NCES)](area-schools/README.md)
+
+Every NCES-recognized public and private K-12 school in the City of St.
+
 ### [City Public Schools](schools/README.md)
 
 City of St.
@@ -14,7 +18,7 @@ City of St.
 
 **Spatial Extent**
 
-- West: -90.3050, South: 38.5546, East: -90.1914, North: 38.7213
+- West: -90.7010, South: 38.4198, East: -90.1913, North: 38.8393
 
 ---
 

@@ -1,0 +1,70 @@
+{
+  "version": 8,
+  "name": "Current status",
+  "metadata": {
+    "description": "Parcels with a pending or recently resolved demolition application, colored by status in the city's permit-tracking system \u2014 this feed is a live snapshot, not a historical log."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../demolition-permits.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "demolition-permits-legend",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "demolition-permits",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "CurrentResult"
+          ],
+          "Draft",
+          "#9aa3a8",
+          "Pending Application",
+          "#e2a76f",
+          "Pending Approval",
+          "#e89d07",
+          "Issued",
+          "#c03221",
+          "Canceled",
+          "#9aa3a8",
+          "#9aa3a8"
+        ],
+        "fill-opacity": 0
+      }
+    },
+    {
+      "id": "fill",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "demolition-permits",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "CurrentResult"
+          ],
+          "Draft",
+          "#9aa3a8",
+          "Pending Application",
+          "#e2a76f",
+          "Pending Approval",
+          "#e89d07",
+          "Issued",
+          "#c03221",
+          "Canceled",
+          "#9aa3a8",
+          "#9aa3a8"
+        ],
+        "fill-opacity": 0.75,
+        "fill-outline-color": "#ffffff00"
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "spec_version": "1.0.0",
-  "current_version": "1.0.0",
+  "current_version": "1.0.1",
   "versions": [
     {
       "version": "1.0.0",
@@ -19,6 +19,33 @@
       },
       "changes": [
         "overture-water.parquet"
+      ]
+    },
+    {
+      "version": "1.0.1",
+      "created": "2026-12-12T14:51:30.275595Z",
+      "breaking": false,
+      "assets": {
+        "overture-water.parquet": {
+          "sha256": "29a44bb220a3443cd33d523ef4ddc7b68b0d828f6abf13e0eff4d6eab569eecb",
+          "size_bytes": 498033,
+          "href": "environment/overture-water/overture-water.parquet",
+          "source_path": "overture-water.parquet",
+          "source_mtime": 1797086978.3896012,
+          "mtime": 1797086978.3896012,
+          "feature_count": 1194,
+          "schema_fingerprint": "41a685a4762f52d6"
+        },
+        "thumbnail.png": {
+          "sha256": "c39bbeaf303811ad49364762a60a06e18e23517f171ac5a7d51ef90ce0c173e5",
+          "size_bytes": 399249,
+          "href": "environment/overture-water/thumbnail.png",
+          "mtime": 1797084222.8023431
+        }
+      },
+      "changes": [
+        "overture-water.parquet",
+        "thumbnail.png"
       ]
     }
   ]

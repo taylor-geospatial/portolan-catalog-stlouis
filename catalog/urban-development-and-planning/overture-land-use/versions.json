@@ -1,6 +1,6 @@
 {
   "spec_version": "1.0.0",
-  "current_version": "1.0.0",
+  "current_version": "1.0.1",
   "versions": [
     {
       "version": "1.0.0",
@@ -19,6 +19,33 @@
       },
       "changes": [
         "overture-land-use.parquet"
+      ]
+    },
+    {
+      "version": "1.0.1",
+      "created": "2026-12-12T14:51:30.663319Z",
+      "breaking": false,
+      "assets": {
+        "overture-land-use.parquet": {
+          "sha256": "89f1e1efd37c7c43d3a6ff73b1fa198376127486dec1d6bde949b10a55ee57ce",
+          "size_bytes": 6498537,
+          "href": "urban-development-and-planning/overture-land-use/overture-land-use.parquet",
+          "source_path": "overture-land-use.parquet",
+          "source_mtime": 1797086974.0605345,
+          "mtime": 1797086974.0605345,
+          "feature_count": 23168,
+          "schema_fingerprint": "dc1e1ed444579de9"
+        },
+        "thumbnail.png": {
+          "sha256": "c8ae4d80e56c97e3cba80173b8d2cdb5694a44566b369bdbd1cc67c1f9c0b0fc",
+          "size_bytes": 462216,
+          "href": "urban-development-and-planning/overture-land-use/thumbnail.png",
+          "mtime": 1797084222.5494943
+        }
+      },
+      "changes": [
+        "overture-land-use.parquet",
+        "thumbnail.png"
       ]
     }
   ]

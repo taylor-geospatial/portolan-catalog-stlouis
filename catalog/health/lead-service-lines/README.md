@@ -1,6 +1,6 @@
 # Lead Service Line Inventory
 
-Lead Service Line Inventory Feature Layer Service Mirrored from [the city's open data portal](https://stlcity.maps.arcgis.com/home/item.html?id=80c69343cc2d418fb1796a342a863aac); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/health/lead-service-lines/collection.json).
+Lead Service Line Inventory Feature Layer Service Mirrored from [the city's open data portal](https://stlcity.maps.arcgis.com/home/item.html?id=80c69343cc2d418fb1796a342a863aac); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/health/lead-service-lines/collection.json).
 
 ![st-louis](https://img.shields.io/badge/st--louis-blue) ![missouri](https://img.shields.io/badge/missouri-blue) ![open-data](https://img.shields.io/badge/open--data-blue) ![lead](https://img.shields.io/badge/lead-blue) ![service](https://img.shields.io/badge/service-blue) ![lines](https://img.shields.io/badge/lines-blue)
 

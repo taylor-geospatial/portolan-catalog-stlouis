@@ -301,7 +301,7 @@ emit("zoning", "style-boundaries", style(
     [line("zoning", DARK, 0.6)]))
 
 # --------------------------------------------------------------------------
-# city-trees — 134,588 points; condition, size, species, planting sites
+# city-trees — 135,241 points; condition, size, species, planting sites
 # --------------------------------------------------------------------------
 COND = match("CONDITION", {
     "Excellent": "#1a6b1a", "Very Good": "#2e8b2e", "Good": GREEN,
@@ -316,7 +316,7 @@ SPECIES = match("COMMON", {
 
 emit("city-trees", "default", style(
     "city-trees", "Street trees",
-    "All 134,588 tree and planting sites managed by Forestry, sized by zoom.",
+    "All 135,241 tree and planting sites managed by Forestry, sized by zoom.",
     [circle("city-trees", GREEN, zoom_radius(2.5), stroke="#FFFFFF")]),
     default=True)
 emit("city-trees", "style-condition", style(
@@ -333,7 +333,7 @@ emit("city-trees", "style-size", style(
     legend=SIZE_COLOR))
 emit("city-trees", "style-planting-sites", style(
     "city-trees", "Vacant planting sites",
-    "30,935 sites recorded as Vacant (orange) against existing trees "
+    "31,994 sites recorded as Vacant (orange) against existing trees "
     "(green) — where the next street tree could go.",
     [circle("city-trees", PLANT, zoom_radius(2.5))], legend=PLANT))
 emit("city-trees", "style-species", style(
@@ -987,7 +987,7 @@ def renderer_colors(style: dict) -> set:
     return out
 
 
-def normalize_city_renderers() -> None:
+def normalize_city_renderers(only: set | None = None) -> None:
     """Finish the styles extracted from the city's ArcGIS renderers.
 
     The extractor writes the renderer's layers but no tile source URL, and
@@ -1003,6 +1003,8 @@ def normalize_city_renderers() -> None:
     """
     for f in sorted(CATALOG.glob("*/*/styles/city-renderer.json")):
         coll_id = f.parent.parent.name
+        if only and coll_id not in only:
+            continue
         s = json.loads(f.read_text())
         s.setdefault("sources", {}).setdefault("data", {})
         s["sources"]["data"] = {"type": "vector",
@@ -1059,8 +1061,16 @@ def normalize_city_renderers() -> None:
 
 
 def main() -> None:
+    # Collection ids on the command line restrict the run to them, the way
+    # fetch.py / assemble.py / make_pmtiles.py already do. Without that,
+    # adding one collection also re-walks every city renderer in the
+    # catalog, and the renderer pass is the one step here that deletes
+    # files.
+    only = set(sys.argv[1:])
     total = 0
     for coll_id, styles in STYLES.items():
+        if only and coll_id not in only:
+            continue
         d = CATALOG / coll_rel(coll_id) / "styles"
         if not (CATALOG / coll_rel(coll_id)).exists():
             print(f"✗ no collection dir: {coll_id}")
@@ -1073,7 +1083,7 @@ def main() -> None:
             total += 1
         print(f"✓ {coll_id}: {len(styles)} styles (default: {defaults[0]})")
     print(f"{total} styles written")
-    normalize_city_renderers()
+    normalize_city_renderers(only)
 
 
 # --------------------------------------------------------------------------
@@ -1320,6 +1330,22 @@ emit("port-authority-district", "default", style(
 emit("port-authority-district", "style-outline", style(
     "port-authority-district", "Outline",
     "Boundary line only.", [line("port-authority-district", "#2d6a68", 2.5)]))
+emit("msd-cso-areas", "default", style(
+    "msd-cso-areas", "MSD Combined Sewer Overflow Area",
+    "The combined-sewer extent of the Metropolitan St. Louis Sewer "
+    "District, one polygon selected from Missouri DNR's statewide "
+    "CSO_Areas service (the other four features are other Missouri "
+    "jurisdictions, not mirrored here).",
+    [fill("msd-cso-areas", "#6a4c93", 0.3, "#432a63"),
+     line("msd-cso-areas", "#432a63", 2.0)]), default=True)
+emit("msd-cso-areas", "style-outline", style(
+    "msd-cso-areas", "Outline",
+    "Boundary line only.", [line("msd-cso-areas", "#432a63", 2.5)]))
+emit("msd-cso-areas", "style-dashed", style(
+    "msd-cso-areas", "Dashed context line",
+    "For overlay on other layers without obscuring them.",
+    [line("msd-cso-areas", "#432a63", 2.0, dash=[3, 2])]))
+
 emit("port-authority-district", "style-dashed", style(
     "port-authority-district", "Dashed context line",
     "Dashed outline for overlays.",
@@ -1485,6 +1511,135 @@ permit_styles("electrical-permits", "Electrical permits")
 permit_styles("mechanical-permits", "Mechanical permits")
 permit_styles("plumbing-permits", "Plumbing permits")
 permit_styles("occupancy-permits", "Occupancy permits")
+permit_styles("demolition-permits", "Demolition permits")
+
+# --------------------------------------------------------------------------
+# demolition-permits — live stlcitypermits.com snapshot, joined to parcels.
+# The permit_styles() call above reuses the year-stepped legend with
+# CurrentResultDate standing in for ISSUEDATE; this status-colored view adds
+# the thing the other permit families don't carry: where a demolition
+# currently sits in the pipeline.
+# --------------------------------------------------------------------------
+DEMO_STATUS = match("CurrentResult", {
+    "Draft": GRAY, "Pending Application": "#e2a76f",
+    "Pending Approval": ORANGE, "Issued": RED, "Canceled": "#9aa3a8"})
+emit("demolition-permits", "style-status", style(
+    "demolition-permits", "Current status",
+    "Parcels with a pending or recently resolved demolition application, "
+    "colored by status in the city's permit-tracking system — this feed is "
+    "a live snapshot, not a historical log.",
+    [fill("demolition-permits", DEMO_STATUS, 0.75, "#ffffff00")],
+    legend=DEMO_STATUS))
+
+# --------------------------------------------------------------------------
+# building-permits — the portal's own by-neighborhood dashboard totals,
+# scraped verbatim (no row-level data exists for this dataset) and joined
+# to the neighborhoods collection. Same shape as street-permits' choropleth.
+# --------------------------------------------------------------------------
+BUILDING_N = step("TotalNumber", "#eef3f6",
+                  [50, "#c6dbe8", 150, "#8fbdd6", 400, "#5591b5", 1000, DARK])
+BUILDING_VALUE = step("TotalValue", "#eef3f6",
+                      [5000000, "#c6dbe8", 20000000, "#8fbdd6",
+                       50000000, "#2d6a8e", 150000000, DARK], to_number=True)
+BUILDING_DAYS = step("AvgDaysToIssue", "#eef3f6",
+                     [14, "#fee8c8", 21, "#fdbb84", 37, "#e34a33", 60, "#990000"],
+                     to_number=True)
+emit("building-permits", "default", style(
+    "building-permits", "Building permits by neighborhood",
+    "Building permits aggregated to neighborhoods — the portal's only "
+    "distribution for this dataset is this pre-aggregated dashboard table, "
+    "scraped verbatim: total permit count per neighborhood, 2021-2026.",
+    [fill("building-permits", BUILDING_N, 0.75, "#FFFFFF"),
+     line("building-permits", "#FFFFFF", 0.8)], legend=BUILDING_N),
+    default=True)
+emit("building-permits", "style-value", style(
+    "building-permits", "Total permit value",
+    "Total dollar value of building permits per neighborhood, 2021-2026 — "
+    "the tornado corridor's share of the city's rebuilding spend reads "
+    "clearly here even in this aggregate view.",
+    [fill("building-permits", BUILDING_VALUE, 0.75, "#FFFFFF"),
+     line("building-permits", "#FFFFFF", 0.8)], legend=BUILDING_VALUE))
+emit("building-permits", "style-days-to-issue", style(
+    "building-permits", "Average days to issue",
+    "Average days from application to issuance per neighborhood — yellow "
+    "(fast) to dark red (slow), light to heavy review/inspection load.",
+    [fill("building-permits", BUILDING_DAYS, 0.75, "#FFFFFF"),
+     line("building-permits", "#FFFFFF", 0.8)], legend=BUILDING_DAYS))
+emit("building-permits", "style-solid", style(
+    "building-permits", "Covered neighborhoods",
+    "Every neighborhood with a building-permit total in the dashboard.",
+    [fill("building-permits", LIGHTBLUE, 0.4, BLUE)]))
+
+# --------------------------------------------------------------------------
+# building-inspections / housing-conservation-inspections — live
+# stlcitypermits.com snapshots (rolling ~30-day window, see AGENTS.md),
+# joined to parcels on ProjectHandle -> HANDLE. Same shape as
+# demolition-permits above: current-status choropleth.
+# --------------------------------------------------------------------------
+INSPECTION_STATUS = match("CurrentResult", {
+    "": GRAY,
+    "Violation Letter": ORANGE,
+    "Notice to Secure": "#e2a76f",
+    "Structural Condemnation": RED,
+    "Condemned for Occupancy": RED,
+    "Abated": GREEN,
+    "Complied": GREEN,
+    "Closed : User Error": GREEN,
+    "Certificate Issued": GREEN,
+    "Certificate Issued w/Minor Violations": "#8fbdd6",
+    "Certificate Denial Letter - Major Violations": RED,
+    "Abandoned": "#9aa3a8",
+})
+
+def inspection_styles(cid, what):
+    emit(cid, "default", style(
+        cid, f"{what} by current status",
+        f"Parcels with a {what.lower()} in this rolling ~30-day feed, "
+        "colored by the city's current status for it (joined to the "
+        "parcels layer on HANDLE; a parcel appears once per inspection "
+        "record) — not a historical log.",
+        [fill(cid, INSPECTION_STATUS, 0.75, "#ffffff00")],
+        legend=INSPECTION_STATUS), default=True)
+    emit(cid, "style-solid", style(
+        cid, "All inspected parcels",
+        "Every joined parcel in one color, for overlays.",
+        [fill(cid, BLUE, 0.55, "#ffffff00")]))
+
+inspection_styles("building-inspections", "complaint-based inspection")
+inspection_styles("housing-conservation-inspections",
+                  "housing conservation inspection")
+
+# --------------------------------------------------------------------------
+# vacant-buildings — the Building Division's own per-parcel registry
+# (GetVacantBuildingOverview, see sources.py), joined to parcels on
+# ParcelHandle -> HANDLE. Unlike the inspections above this is NOT a
+# rolling window: every parcel ever on the list, so these choropleths
+# reflect cumulative violations/fees, not recent activity.
+# --------------------------------------------------------------------------
+VACANT_UNPD = step("unpd", "#eef3f6",
+                   [1, "#fee8c8", 500, "#fdbb84", 2000, "#e34a33",
+                    5000, "#990000"], to_number=True)
+VACANT_VMAJ = step("vmaj", "#eef3f6",
+                   [1, "#c6dbe8", 3, "#8fbdd6", 8, "#5591b5", 20, DARK],
+                   to_number=True)
+emit("vacant-buildings", "default", style(
+    "vacant-buildings", "Unpaid fees and fines",
+    "Vacant buildings joined to their parcel, stepped by the unpaid "
+    "balance the source API records against the property (undocumented "
+    "field, inferred meaning — see AGENTS.md).",
+    [fill("vacant-buildings", VACANT_UNPD, 0.75, "#ffffff00")],
+    legend=VACANT_UNPD), default=True)
+emit("vacant-buildings", "style-violations", style(
+    "vacant-buildings", "Major violations",
+    "Stepped by the count of major violations recorded against the "
+    "property (undocumented field, inferred meaning — see AGENTS.md).",
+    [fill("vacant-buildings", VACANT_VMAJ, 0.75, "#ffffff00")],
+    legend=VACANT_VMAJ))
+emit("vacant-buildings", "style-solid", style(
+    "vacant-buildings", "All listed parcels",
+    "Every parcel on the Building Division's vacant-buildings list, one "
+    "color, for overlays.",
+    [fill("vacant-buildings", BLUE, 0.55, "#ffffff00")]))
 
 TAX_ASD = step("AsdTotal", "#eef3f6",
                [1600, "#c6dbe8", 7700, "#8fbdd6", 25600, "#5591b5",
@@ -1694,6 +1849,46 @@ emit("crime", "style-firearm", style(
     [circle("crime", CRIME_GUN,
             ["interpolate", ["linear"], ["zoom"], 9, 1.4, 12, 2.2, 16, 4.5],
             opacity=0.6)], legend=CRIME_GUN))
+
+LEVEL_COLORS = {
+    "elementary": BLUE, "middle": ORANGE, "high": RED,
+    "combined": "#7c5295", "prekindergarten": LIGHTBLUE, "other": GRAY}
+AREA_SCHOOLS_LEVEL = match("level", LEVEL_COLORS, GRAY)
+AREA_SCHOOLS_TYPE = match("type", {"public": BLUE, "private": RED}, GRAY)
+emit("area-schools", "default", style(
+    "area-schools", "Schools by level",
+    "533 public + private K-12 schools in St. Louis city and county, "
+    "colored by grade level: elementary blue, middle orange, high red, "
+    "combined (K-8, PK-12, etc.) purple, prekindergarten-only light blue. "
+    "Combined is common among private schools — many parochial K-8s.",
+    [circle("area-schools", AREA_SCHOOLS_LEVEL,
+            ["interpolate", ["linear"], ["zoom"], 9, 2.5, 12, 4, 16, 7],
+            opacity=0.8, stroke="#FFFFFF")], legend=AREA_SCHOOLS_LEVEL),
+    default=True)
+emit("area-schools", "style-type", style(
+    "area-schools", "Public vs. private",
+    "Every school colored by operator type: public blue, private red.",
+    [circle("area-schools", AREA_SCHOOLS_TYPE,
+            ["interpolate", ["linear"], ["zoom"], 9, 2.5, 12, 4, 16, 7],
+            opacity=0.8, stroke="#FFFFFF")], legend=AREA_SCHOOLS_TYPE))
+emit("area-schools", "style-public", style(
+    "area-schools", "Public schools by level",
+    "Public schools only (379 of 533), colored by grade level — the NCES "
+    "Common Core of Data universe the city's own `schools` layer does not "
+    "carry a level for.",
+    [circle("area-schools", AREA_SCHOOLS_LEVEL,
+            ["interpolate", ["linear"], ["zoom"], 9, 2.5, 12, 4, 16, 7],
+            opacity=0.8, stroke="#FFFFFF", filt=["==", ["get", "type"], "public"])],
+    legend=AREA_SCHOOLS_LEVEL))
+emit("area-schools", "style-private", style(
+    "area-schools", "Private schools by level",
+    "Private schools only (154 of 533), colored by grade level — most are "
+    "'combined' (106 of 154): parochial schools spanning kindergarten "
+    "through 8th grade or beyond are the norm here, not the exception.",
+    [circle("area-schools", AREA_SCHOOLS_LEVEL,
+            ["interpolate", ["linear"], ["zoom"], 9, 2.5, 12, 4, 16, 7],
+            opacity=0.8, stroke="#FFFFFF", filt=["==", ["get", "type"], "private"])],
+    legend=AREA_SCHOOLS_LEVEL))
 
 LANDMARK = match("SITE_TYPE", {
     "NR_SITE": BLUE, "CLM_SITE": RED, "NLM_SITE": "#7c5295"}, GRAY)
@@ -2434,6 +2629,179 @@ emit("cdc-places", "asthma", cstyle(
     "The citywide band is narrow, so the breaks are tight — pair with "
     "vacancy and demolition layers for the housing-condition story.",
     "casthma", ASTHMA))
+
+
+# --------------------------------------------------------------------------
+# Metro Transit (GTFS) — 5,215 stop points, 122 route-direction lines
+#
+# These are the only collections here that are bi-state, so every style is
+# built to read at regional zoom as well as at street level. Metro publishes
+# `FFFFFF` as the route color for all 59 bus routes, which is why the
+# agency's own colors are offered as a secondary style rather than the
+# default: a style that honours route_color paints the whole bus network
+# white and says nothing. The default colors by mode instead and carries
+# frequency in the line width, where the data actually varies.
+# --------------------------------------------------------------------------
+
+# Breaks from the published files: stop weekday_trips p25 21, median 29,
+# p75 48, p99 142, max 361 (North Hanley Transit Center).
+STOP_SERVICE = step("weekday_trips", "#cfd8dc",
+                    [20, "#90caf9", 30, "#42a5f5", 50, "#1565c0",
+                     100, "#0d2f6b"])
+# Radius carries the same number as the color: zoom factor × value factor,
+# so a busy transit center stays distinguishable from a one-route flag stop
+# at every zoom.
+STOP_RADIUS = ["*",
+               ["interpolate", ["linear"], ["zoom"], 9, 0.45, 13, 1.0, 16, 2.2],
+               ["interpolate", ["linear"], ["get", "weekday_trips"],
+                0, 2.0, 30, 3.5, 60, 5.0, 150, 7.0, 361, 10.0]]
+STOP_MODE = match("modes", {"bus": BLUE, "rail": RED, "bus+rail": "#7c5295"},
+                  GRAY)
+# 4,672 of 5,215 stops are served by a single route; the interchanges are
+# the tail worth seeing.
+STOP_ROUTES = step("n_routes", "#e3eef5",
+                   [2, "#9ecae1", 3, "#4a98c9", 5, "#1e526b"])
+
+emit("transit-stops", "default", style(
+    "transit-stops", "Stops by weekday service",
+    "Every Metro Transit stop, sized and colored by the number of trips "
+    "scheduled to call there on a reference weekday. The transit centers "
+    "(North Hanley, Central West End, 5th & Missouri, Fairview Heights) "
+    "carry 300+ trips a day; the pale single-route flag stops are 4,672 of "
+    "the 5,215.",
+    [circle("transit-stops", STOP_SERVICE, STOP_RADIUS, opacity=0.9,
+            stroke="#FFFFFF"),
+     label("transit-stops", "stop_name", size=10, minzoom=15)],
+    legend=STOP_SERVICE), default=True)
+
+emit("transit-stops", "style-modes", style(
+    "transit-stops", "Bus and rail stops",
+    "Bus stops (blue) against the 39 MetroLink platforms (red). Metro gives "
+    "rail platforms their own stop ids and publishes no `parent_station`, so "
+    "a station and the bus stops outside it are separate points here — no "
+    "stop is both.",
+    [circle("transit-stops", STOP_MODE, zoom_radius(3.0), opacity=0.85,
+            stroke="#FFFFFF")],
+    legend=STOP_MODE))
+
+emit("transit-stops", "style-interchanges", style(
+    "transit-stops", "Routes per stop",
+    "How many routes call at each stop — the transfer points, which is "
+    "where a rider's trip either works or does not. Pale is one route, dark "
+    "is five or more.",
+    [circle("transit-stops", STOP_ROUTES, zoom_radius(3.0), opacity=0.9,
+            stroke="#FFFFFF")],
+    legend=STOP_ROUTES))
+
+# Routes: weekday_trips p25 19, median 27, p75 39, max 77. Four
+# route-directions sit at 0 — the MetroLink route records for the schedule
+# period the reference weekday falls outside.
+ROUTE_MODE = match("mode", {"rail": "#7c5295", "bus": BLUE}, GRAY)
+ROUTE_WIDTH = ["*",
+               ["interpolate", ["linear"], ["zoom"], 8, 0.5, 12, 1.0, 16, 2.0],
+               ["interpolate", ["linear"], ["get", "weekday_trips"],
+                0, 0.8, 20, 1.6, 40, 2.6, 77, 3.8]]
+ROUTE_FREQ = step("weekday_trips", "#d7d2e6",
+                  [1, "#cfe3b8", 20, "#7fb356", 30, GREEN, 40, "#1f5c12"])
+
+emit("transit-routes", "default", style(
+    "transit-routes", "Routes by mode and frequency",
+    "The whole scheduled network: MetroLink light rail in purple, MetroBus "
+    "in blue, with line width carrying the number of trips scheduled on a "
+    "reference weekday. One line per route and direction, so the two "
+    "directions of a route sit on top of each other where the alignment is "
+    "shared.",
+    [line("transit-routes", ROUTE_MODE, ROUTE_WIDTH, opacity=0.85),
+     label("transit-routes", "route_short_name", size=10, minzoom=11)],
+    legend=ROUTE_MODE), default=True)
+
+emit("transit-routes", "style-frequency", style(
+    "transit-routes", "Weekday trips per route",
+    "Trips scheduled on the reference weekday, pale green to dark. The "
+    "lavender lines are the four route-directions at zero: Metro publishes "
+    "the MetroLink Blue and Red lines as two route records each, one per "
+    "schedule period, and only one period covers the reference date.",
+    [line("transit-routes", ROUTE_FREQ, 2.4)], legend=ROUTE_FREQ))
+
+emit("transit-routes", "style-agency-colors", style(
+    "transit-routes", "Metro's own route colors",
+    "Each route painted with the `route_color` Metro publishes in its GTFS "
+    "feed, over a dark casing. Metro sets that color to white (FFFFFF) for "
+    "every one of its 59 bus routes, so the agency's own symbology "
+    "distinguishes only the MetroLink Blue (333399) and Red (CC0033) lines "
+    "— the reason this is not the default style.",
+    [line("transit-routes", "#4a5258", 4.0, lid="casing", opacity=0.9),
+     line("transit-routes", ["get", "route_color_hex"], 2.0, opacity=1.0)],
+    no_legend=True))
+
+
+# --------------------------------------------------------------------------
+# tornado-assistance — block-group aggregate of FEMA DR-4877 IHP
+# registrations (joined on censusGeoid -> acs-block-groups.geoid). 292 of
+# the city's 314 block groups have at least one registration; total_ihp
+# ranges $0-$3.45M, n_registrations 1-479 (measured from the published
+# -joined file).
+# --------------------------------------------------------------------------
+TORNADO_IHP = step("total_ihp_amount", "#eef3f6",
+                   [1000, "#c6dbe8", 10000, "#8fbdd6", 100000, "#5591b5",
+                    500000, "#2d6a8e", 1500000, DARK])
+TORNADO_N = step("n_registrations", "#eef3f6",
+                 [5, "#c6dbe8", 20, "#8fbdd6", 75, "#5591b5", 200, DARK])
+TORNADO_DESTROYED = step("n_destroyed", LIGHT,
+                         [1, "#f4a582", 3, "#d6604d", 8, "#b2182b", 20, "#67001f"])
+
+emit("tornado-assistance", "default", style(
+    "tornado-assistance", "Total IHP assistance by block group",
+    "FEMA DR-4877 Individual and Households Program registrations, "
+    "aggregated to the block group FEMA's own geocode (censusGeoid) "
+    "assigns each registration to, stepped by total approved IHP dollars "
+    "(Housing + Other Needs Assistance). Block groups with no registration "
+    "are not tiled.",
+    [fill("tornado-assistance", TORNADO_IHP, 0.78, "#ffffff00")],
+    legend=TORNADO_IHP), default=True)
+emit("tornado-assistance", "style-registrations", style(
+    "tornado-assistance", "Registrations by block group",
+    "Count of valid registrations per block group — where people applied "
+    "for help, independent of how much they received.",
+    [fill("tornado-assistance", TORNADO_N, 0.78, "#ffffff00")],
+    legend=TORNADO_N))
+emit("tornado-assistance", "style-destroyed", style(
+    "tornado-assistance", "Destroyed structures",
+    "Count of registrations FEMA marked `destroyed` per block group — the "
+    "closest this dataset comes to a damage-severity map.",
+    [fill("tornado-assistance", TORNADO_DESTROYED, 0.8, "#ffffff00")],
+    legend=TORNADO_DESTROYED))
+
+
+# --------------------------------------------------------------------------
+# mortgage-lending — tract aggregate of HMDA LAR records (joined on
+# census_tract -> acs-tracts.geoid), one feature per tract per year
+# (2022-2025). denial_rate_pct ranges 0-100 (median 23.1), n_originations
+# 0-224 (measured from the published -joined file). The PMTiles carry all
+# four years in one layer; styles key on the most recent, 2025, so the
+# rendered map matches a single point in time rather than averaging years.
+# --------------------------------------------------------------------------
+DENIAL_RATE = step("denial_rate_pct", "#f7f4f2",
+                   [10, "#f4d9c9", 20, "#e8a87c", 30, "#d1783f", 45, "#a84a1f",
+                    100, "#5c2308"])
+LOAN_ORIGINATIONS = step("n_originations", "#eef3f6",
+                         [10, "#c6dbe8", 30, "#8fbdd6", 75, "#5591b5", 150, DARK])
+YEAR_2025 = ["==", ["get", "year"], "2025"]
+
+emit("mortgage-lending", "default", style(
+    "mortgage-lending", "Denial rate by tract (2025)",
+    "HMDA LAR applications aggregated to Census tract and filing year, "
+    "showing 2025: the share of originated-or-denied applications "
+    "(action_taken 1 or 3) that were denied. Filtered to one year so "
+    "shade reflects a single lending year, not an average across 2022-2025 "
+    "— see AGENTS.md for the multi-year file and the HOLC-overlay query.",
+    [{**fill("mortgage-lending", DENIAL_RATE, 0.8, "#ffffff00"), "filter": YEAR_2025}],
+    legend=DENIAL_RATE), default=True)
+emit("mortgage-lending", "style-originations", style(
+    "mortgage-lending", "Loans originated by tract (2025)",
+    "Count of originated loans (action_taken = 1) per tract, 2025 only.",
+    [{**fill("mortgage-lending", LOAN_ORIGINATIONS, 0.78, "#ffffff00"), "filter": YEAR_2025}],
+    legend=LOAN_ORIGINATIONS))
 
 
 if __name__ == "__main__":

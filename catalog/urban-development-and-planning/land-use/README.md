@@ -1,6 +1,6 @@
 # Strategic Land Use Plan
 
-Strategic land use (SLUP),parcel, and zoning data Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=78); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/urban-development-and-planning/land-use/collection.json).
+Strategic land use (SLUP),parcel, and zoning data Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=78); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/urban-development-and-planning/land-use/collection.json).
 
 ![st-louis](https://img.shields.io/badge/st--louis-blue) ![missouri](https://img.shields.io/badge/missouri-blue) ![open-data](https://img.shields.io/badge/open--data-blue) ![land](https://img.shields.io/badge/land-blue) ![use](https://img.shields.io/badge/use-blue)
 

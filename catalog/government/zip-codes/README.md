@@ -1,6 +1,6 @@
 # ZIP Codes
 
-ZIP code areas from the city's boundaries map service. Mirrored from [the city's open data portal](https://maps8.stlouis-mo.gov/arcgis/rest/services/STLOUIS/BOUNDARIES/MapServer); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/government/zip-codes/collection.json).
+ZIP code areas from the city's boundaries map service. Mirrored from [the city's open data portal](https://maps8.stlouis-mo.gov/arcgis/rest/services/STLOUIS/BOUNDARIES/MapServer); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/government/zip-codes/collection.json).
 
 ![st-louis](https://img.shields.io/badge/st--louis-blue) ![missouri](https://img.shields.io/badge/missouri-blue) ![open-data](https://img.shields.io/badge/open--data-blue) ![zip](https://img.shields.io/badge/zip-blue) ![codes](https://img.shields.io/badge/codes-blue)
 

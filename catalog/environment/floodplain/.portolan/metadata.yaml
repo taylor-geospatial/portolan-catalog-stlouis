@@ -1,5 +1,5 @@
 title: "Floodplain"
-description: "Floodplain areas for the City of St. Louis, from the city's Floodplain map service. Mirrored from [the city's open data portal](https://maps8.stlouis-mo.gov/arcgis/rest/services/STLOUIS/Floodplain/MapServer); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/environment/floodplain/collection.json)."
+description: "Floodplain areas for the City of St. Louis, from the city's Floodplain map service. Mirrored from [the city's open data portal](https://maps8.stlouis-mo.gov/arcgis/rest/services/STLOUIS/Floodplain/MapServer); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/environment/floodplain/collection.json)."
 contact:
   name: "Chris Holmes"
   email: "cholmes@9eo.org"

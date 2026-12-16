@@ -1,0 +1,41 @@
+{
+  "spec_version": "1.0.0",
+  "current_version": "1.0.0",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "created": "2026-12-12T13:49:52.933827Z",
+      "breaking": false,
+      "assets": {
+        "msd-cso-areas.parquet": {
+          "sha256": "8ebf293996ac679f18864b96e4c9e9e6666a315e95db995b7ab9774a2701f51f",
+          "size_bytes": 11224,
+          "href": "environment/msd-cso-areas/msd-cso-areas.parquet",
+          "source_path": "msd-cso-areas.parquet",
+          "source_mtime": 1797083323.6736248,
+          "mtime": 1797083323.6736248,
+          "feature_count": 1,
+          "schema_fingerprint": "9745ad70bcd3b141"
+        },
+        "msd-cso-areas.pmtiles": {
+          "sha256": "7fbe9aaeb7402b2df5e0cc89f4da4aa12b1b90a4b635a31032237bfb486fbd42",
+          "size_bytes": 4960,
+          "href": "environment/msd-cso-areas/msd-cso-areas.pmtiles",
+          "mtime": 1797083391.9533217
+        },
+        "msd-cso-areas.thumb.jpg": {
+          "sha256": "72bad1779b757ca3e0af094a46b4b608bc090d0e9d045a0befb36ed7023d4a6e",
+          "size_bytes": 9229,
+          "href": "environment/msd-cso-areas/msd-cso-areas.thumb.jpg",
+          "mtime": 1797083392.9051452
+        }
+      },
+      "changes": [
+        "msd-cso-areas.parquet",
+        "msd-cso-areas.pmtiles",
+        "msd-cso-areas.thumb.jpg"
+      ],
+      "message": "Generated PMTiles and thumbnail: msd-cso-areas.pmtiles, msd-cso-areas.thumb.jpg"
+    }
+  ]
+}

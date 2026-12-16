@@ -1,5 +1,5 @@
 title: "Historic Districts"
-description: "Data on St. Louis certified local historic districts Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=73); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/urban-development-and-planning/historic-districts/collection.json)."
+description: "Data on St. Louis certified local historic districts Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=73); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/urban-development-and-planning/historic-districts/collection.json)."
 contact:
   name: "Chris Holmes"
   email: "cholmes@9eo.org"

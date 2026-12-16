@@ -1,0 +1,26 @@
+{
+  "version": 8,
+  "name": "All listed parcels",
+  "metadata": {
+    "description": "Every parcel on the Building Division's vacant-buildings list, one color, for overlays."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../vacant-buildings.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "fill",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "vacant-buildings",
+      "paint": {
+        "fill-color": "#1e526b",
+        "fill-opacity": 0.55,
+        "fill-outline-color": "#ffffff00"
+      }
+    }
+  ]
+}

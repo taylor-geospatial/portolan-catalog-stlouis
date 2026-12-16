@@ -77,7 +77,7 @@ PARQUET_TYPE = "application/vnd.apache.parquet"
 HOST = {
     "name": "TGE Labs",
     "roles": ["host"],
-    "url": "https://github.com/cholmes/portolan-catalog-stlouis",
+    "url": "https://github.com/taylor-geospatial/portolan-catalog-stlouis",
 }
 
 THEMES_EXT = "https://stac-extensions.github.io/themes/v1.0.0/schema.json"
@@ -96,6 +96,8 @@ DESCRIPTIONS.update(json.loads(
     (ROOT / "docs" / "overture-descriptions.json").read_text()))
 DESCRIPTIONS.update(json.loads(
     (ROOT / "docs" / "census-descriptions.json").read_text()))
+DESCRIPTIONS.update(json.loads(
+    (ROOT / "docs" / "transit-descriptions.json").read_text()))
 _cn = ROOT / "docs" / "column-notes.json"
 COLUMN_NOTES = json.loads(_cn.read_text()) if _cn.exists() else {}
 # Harvested from the city services' own field aliases and coded-value
@@ -152,6 +154,15 @@ DERIVED_NOTES = {
     "SaleTypeDescr": ("Sale type name joined from the source MDB's "
                       "CdSaleType lookup table."),
     "n_permits": "Count of this table's rows joined to the neighborhood.",
+    "n_registrations": "Count of tornado-assistance registrations whose censusGeoid matches this block group.",
+    "total_ihp_amount": "Sum of ihpAmount over the matched registrations, in dollars.",
+    "n_destroyed": "Count of matched registrations with destroyed = true.",
+    "pct_uninsured_owners": "Of matched registrations with ownRent = 'O' (owner), the percentage reporting no homeowners insurance.",
+    "n_originations": "Count of mortgage-lending rows with action_taken = 1 (loan originated) for this tract and year.",
+    "n_denials": "Count of mortgage-lending rows with action_taken = 3 (application denied) for this tract and year.",
+    "denial_rate_pct": "n_denials divided by (n_originations + n_denials), as a percentage.",
+    "median_loan_amount": "Median loan_amount among originated loans (action_taken = 1) for this tract and year, in dollars.",
+    "year": "HMDA activity_year this row aggregates (one row per tract per year, 2022-2025).",
     "NHD_NAME": "Neighborhood name from the neighborhoods collection.",
     "name": "Precinct name from the election-precincts collection.",
     "Pres_Harris": "Sum of Total_Votes over choices naming HARRIS.",
@@ -292,6 +303,26 @@ def build_tabular(cid: str) -> None:
         dates = duck(f"SELECT min(BillYear)::VARCHAR || '-01-01 00:00:00' a, "
                      f"max(BillYear)::VARCHAR || '-12-31 23:59:59' b "
                      f"FROM '{pq}' WHERE BillYear > 0")
+    elif cid in ("demolition-permits", "building-inspections",
+                 "housing-conservation-inspections"):
+        # Live stlcitypermits.com snapshot: CurrentResultDate is the only
+        # date column and it covers the span of this sync's pull, not a
+        # fixed historical range (see AGENTS.md).
+        dates = duck(f"SELECT min(CurrentResultDate)::VARCHAR || ' 00:00:00' a, "
+                     f"max(CurrentResultDate)::VARCHAR || ' 00:00:00' b "
+                     f"FROM '{pq}' WHERE CurrentResultDate IS NOT NULL")
+    elif cid == "building-permits":
+        # Scraped from the portal's own dashboard, whose default range is
+        # 2021-2026 — there is no per-row date to derive this from.
+        dates = [{"a": "2021-01-01 00:00:00", "b": "2026-12-31 23:59:59"}]
+    elif cid == "tornado-assistance":
+        # declarationDate is a constant (2025-06-09, the one DR-4877
+        # declaration) — a point-in-time extent, same pattern as
+        # election-results-nov-2024's single Election Day.
+        dates = duck(f"SELECT min(declarationDate)::VARCHAR a, "
+                     f"max(declarationDate)::VARCHAR b FROM '{pq}'")
+    elif cid == "mortgage-lending":
+        dates = [{"a": "2022-01-01 00:00:00", "b": "2025-12-31 23:59:59"}]
     n = duck(f"SELECT count(*) c FROM '{pq}'")[0]["c"]
     # The joined GeoParquet defines the collection's real footprint; fall
     # back to the city bbox when no join exists (rashid PTL-DAT-005).
@@ -370,6 +401,9 @@ def finalize_collection(coll_id: str) -> None:
     if src["type"] == "census":
         finalize_census(coll_id, coll_dir, f, coll, src)
         return
+    if src["type"] == "gtfs":
+        finalize_gtfs(coll_id, coll_dir, f, coll, src)
+        return
     meta_desc = linkify(DESCRIPTIONS.get(coll_id, {}).get("description") or "")
 
     coll["id"] = coll_rel(coll_id)
@@ -401,12 +435,20 @@ def finalize_collection(coll_id: str) -> None:
         })
     # Department preserved as a second scheme now that the hierarchy is
     # topic-based — plus a keyword, so the tag filter answers
-    # "everything from the Assessor's Office".
+    # "everything from the Assessor's Office". msd-cso-areas is not a city
+    # department (external: True — see sources.py), so it gets a producer
+    # scheme instead of the city departments one.
     dept = src["department"]
-    themes.append({
-        "scheme": "https://www.stlouis-mo.gov/government/departments/",
-        "concepts": [{"id": slugify(dept), "title": dept}],
-    })
+    if src.get("external"):
+        themes.append({
+            "scheme": src["producer_url"],
+            "concepts": [{"id": slugify(src["producer"]), "title": src["producer"]}],
+        })
+    else:
+        themes.append({
+            "scheme": "https://www.stlouis-mo.gov/government/departments/",
+            "concepts": [{"id": slugify(dept), "title": dept}],
+        })
     coll["themes"] = themes
     tags = list(PORTAL_TAGS.get(coll_id, {}).get("tags", []))
     if dept not in tags:
@@ -450,19 +492,31 @@ def finalize_collection(coll_id: str) -> None:
             # number of non-null geometries.
             if "geoparquet:feature_count" in coll:
                 coll["geoparquet:feature_count"] = rc[0]["n"]
-    coll["providers"] = [
-        {"name": f"City of St. Louis — {src['department']}",
-         "roles": ["producer", "licensor"],
-         "url": src["portal_page"]},
-        HOST,
-    ]
+    if src.get("external"):
+        coll["providers"] = [
+            {"name": src["producer"], "roles": ["producer", "licensor"],
+             "url": src["producer_url"]},
+            HOST,
+        ]
+    else:
+        coll["providers"] = [
+            {"name": f"City of St. Louis — {src['department']}",
+             "roles": ["producer", "licensor"],
+             "url": src["portal_page"]},
+            HOST,
+        ]
 
-    # `via` is rebuilt from scratch rather than topped up: when a collection
-    # switches source (wards moved off the Hosted FeatureServer, which only
-    # carried 10 of 14 wards, to the portal shapefile), a merely-additive
-    # ensure_link would leave the abandoned service linked as the origin.
+    # `via`/`license` are rebuilt from scratch rather than topped up: when a
+    # collection switches source (wards moved off the Hosted FeatureServer,
+    # which only carried 10 of 14 wards, to the portal shapefile), a
+    # merely-additive ensure_link would leave the abandoned service linked
+    # as the origin. Same reasoning covers `license`: `portolan add` seeds a
+    # brand-new collection's license link from the catalog root's
+    # placeholder metadata, and a merely-additive ensure_link would leave
+    # that placeholder (https://www.stlouis-mo.gov/data/) sitting alongside
+    # the real one once this pass adds it.
     links = [l for l in coll.get("links", [])
-             if l["rel"] not in ("self", "via")]
+             if l["rel"] not in ("self", "via", "license")]
     ensure_link(links, "describedby", "./README.md", "text/markdown")
     ensure_link(links, "agents", "./AGENTS.md", "text/markdown")
     ensure_link(links, "license", src["portal_page"], "text/html",
@@ -472,6 +526,28 @@ def finalize_collection(coll_id: str) -> None:
     if src["type"] == "arcgis" and src["service"] != src["portal_page"]:
         ensure_link(links, "via", src["service"], "text/html",
                     "Source ArcGIS service")
+    if coll_id == "area-schools":
+        # Two distinct NCES products feed this merged collection; the
+        # generic license/via links above cover the public side
+        # (portal_page). Relabel those honestly — portal_link_title's
+        # defaults assume a city dataset.cfm page or an ArcGIS service,
+        # neither of which this is — and add an explicit via link for the
+        # private side (PSS/IES), which the generic pass above never sees.
+        from sources import AREA_SCHOOLS_PSS_PAGE
+        for l in links:
+            if l["href"] == src["portal_page"] and l["rel"] in ("license", "via"):
+                l["title"] = ("NCES Public School Characteristics — "
+                              "dataset landing page (ArcGIS Hub)")
+        ensure_link(links, "via", AREA_SCHOOLS_PSS_PAGE, "text/html",
+                    "NCES Private School Universe Survey (PSS) — "
+                    "public-use data (IES Resource Library)")
+    if src.get("dashboard_scrape"):
+        # Not a downloadable file (see sources.py) — the dashboard page
+        # itself is the real origin of this collection's data, and it is
+        # not byte-stable enough to carry a `source` asset's checksum.
+        ensure_link(links, "via", src["url"], "text/html",
+                    "Building Permits By Neighborhood — the city's own "
+                    "dashboard table this collection mirrors verbatim")
     if src.get("crime_scrape"):
         # The real origin is SLMPD's own index, not the portal page that
         # points at it; without this the published record names neither.
@@ -501,6 +577,15 @@ def finalize_collection(coll_id: str) -> None:
         assets[f"{coll_id}-tiles"] = {
             "href": f"./{coll_id}.pmtiles", "type": "application/vnd.pmtiles",
             "roles": ["visual"], "title": f"{src['title']} (PMTiles)"}
+    # `portolan add --pmtiles` (CLI 0.10) writes its own `<id>.thumb.jpg`
+    # and an asset for it; this catalog's thumbnails are `thumbnail.png`
+    # from tools/make_thumbnails.sh (or the GH Actions render workflow for
+    # a new collection), so the CLI's jpg asset must not outlive its file —
+    # same rule the gtfs/census/overture finalize passes already apply,
+    # missing here until a brand-new generic collection hit it.
+    th = assets.get("thumbnail")
+    if th and not (coll_dir / th["href"].lstrip("./")).exists():
+        del assets["thumbnail"]
     if (coll_dir / "thumbnail.png").exists() and "thumbnail" not in assets:
         assets["thumbnail"] = {
             "href": "./thumbnail.png", "type": "image/png",
@@ -749,20 +834,27 @@ def finalize_overture(coll_id: str, coll_dir, f, coll: dict, src: dict) -> None:
         }
         stamp_asset(coll_dir, tiles_url, tiles)
     else:
+        if OVERTURE_TILES_RELEASE == OVERTURE_RELEASE:
+            tiles_note = (
+                f"Overture's global vector tiles for the {src['theme']} "
+                f"theme, release {OVERTURE_TILES_RELEASE} — the same "
+                "release the GeoParquet extract above comes from.")
+        else:
+            tiles_note = (
+                f"Overture's global vector tiles for the {src['theme']} "
+                f"theme, release {OVERTURE_TILES_RELEASE} — newer than the "
+                f"{OVERTURE_RELEASE} GeoParquet extract, because Overture "
+                "removes older tile builds from its bucket.")
         tiles = {
             "href": tiles_url,
             "type": "application/vnd.pmtiles",
             "roles": ["visual"],
             "title": f"Overture {src['theme']} theme (PMTiles, global)",
             "description": (
-                f"Overture's global vector tiles for the {src['theme']} "
-                f"theme, release {OVERTURE_TILES_RELEASE} — newer than the "
-                f"{OVERTURE_RELEASE} GeoParquet extract, because Overture "
-                "removes older tile builds from its bucket. Served from the "
-                "Overture Maps Foundation's public bucket, not from this "
-                "mirror, and not clipped to St. Louis. The styles select "
-                f"this collection's layers ({', '.join(src['types'])}) "
-                "from them."),
+                f"{tiles_note} Served from the Overture Maps Foundation's "
+                "public bucket, not from this mirror, and not clipped to "
+                "St. Louis. The styles select this collection's layers "
+                f"({', '.join(src['types'])}) from them."),
         }
         # No file:size here, deliberately. These are a convenience link to
         # Overture's own whole-planet tileset, not bytes this catalog
@@ -1066,6 +1158,207 @@ def finalize_census(coll_id: str, coll_dir, f, coll: dict, src: dict) -> None:
           f"{'local pmtiles' if has_pmtiles else 'tabular'} (census)")
 
 
+def finalize_gtfs(coll_id: str, coll_dir, f, coll: dict, src: dict) -> None:
+    """Metro Transit collections: Bi-State as producer, the feed's own window
+    as the temporal extent, local PMTiles like a city collection, and the
+    agency's GTFS archive republished as a `source` asset.
+
+    The temporal extent is the one honest answer for a schedule: a GTFS feed
+    describes the service it is valid for, so the extent is `calendar.txt`'s
+    span (recorded by fetch_gtfs), not the day it was downloaded — that is
+    what `updated` says.
+    """
+    from sources import GTFS_DEV_PAGE, GTFS_FEED_URL, GTFS_SPEC
+    from write_metadata import gtfs_feed_info
+    coll["id"] = coll_rel(coll_id)
+    coll["title"] = src["title"]
+    coll["description"] = DESCRIPTIONS[coll_id]["description"]
+
+    has_pmtiles = (coll_dir / f"{coll_id}.pmtiles").exists()
+    ext = set_portolan_ext(set(coll.get("stac_extensions", [])))
+    ext.update({FILE_EXT, TABLE_EXT, THEMES_EXT})
+    if has_pmtiles:
+        ext.add(WML_EXT)
+    coll["stac_extensions"] = sorted(ext)
+
+    coll["license"] = src["license"]
+    coll["updated"] = coll_synced(coll_id, coll)
+    feed = gtfs_feed_info()
+    if feed.get("service_start") and feed.get("service_end"):
+        coll.setdefault("extent", {})["temporal"] = {"interval": [[
+            f"{feed['service_start']}T00:00:00Z",
+            f"{feed['service_end']}T23:59:59Z"]]}
+
+    group_title = GROUP_TITLES[GROUP_OF[coll_id]]
+    coll["themes"] = [
+        {"scheme": TOPIC_SCHEME,
+         "concepts": [{"id": slugify(group_title), "title": group_title}]},
+        {"scheme": "https://gtfs.org/",
+         "concepts": [{"id": "gtfs-schedule",
+                       "title": "GTFS Schedule"}]},
+    ]
+    coll["keywords"] = ["GTFS", "transit", "public transportation",
+                        "Metro Transit", "MetroBus", "MetroLink",
+                        "Bi-State Development Agency"]
+
+    notes = COLUMN_NOTES.get(coll_id, {})
+    missing = []
+    for col in coll.get("table:columns", []):
+        if col["name"] in notes:
+            col["description"] = linkify(notes[col["name"]])
+        elif col["name"] in GEO_COLUMN_NOTES:
+            col.setdefault("description", GEO_COLUMN_NOTES[col["name"]])
+        else:
+            missing.append(col["name"])
+    if missing:
+        # A feed that grows a column should say so rather than ship a blank
+        # Description cell in the README (same rule as the Overture path).
+        print(f"  ! {coll_id}: no column note for {', '.join(missing)}")
+
+    pq = coll_dir / f"{coll_id}.parquet"
+    if pq.exists():
+        bb = duck(
+            "INSTALL spatial; LOAD spatial; "
+            f"SELECT min(ST_XMin(geometry)) a, min(ST_YMin(geometry)) b, "
+            f"max(ST_XMax(geometry)) c, max(ST_YMax(geometry)) d "
+            f"FROM '{pq}' WHERE geometry IS NOT NULL")
+        if bb and bb[0].get("a") is not None:
+            coll.setdefault("extent", {}).setdefault("spatial", {})["bbox"] = [
+                [bb[0]["a"], bb[0]["b"], bb[0]["c"], bb[0]["d"]]]
+        rc = duck(f"SELECT count(*) AS n FROM '{pq}'")
+        if rc:
+            coll["table:row_count"] = rc[0]["n"]
+            if "geoparquet:feature_count" in coll:
+                coll["geoparquet:feature_count"] = rc[0]["n"]
+
+    coll["providers"] = [
+        {"name": "Bi-State Development Agency dba Metro (Metro Transit)",
+         "roles": ["producer", "licensor"],
+         "url": GTFS_DEV_PAGE},
+        HOST,
+    ]
+
+    links = [l for l in coll.get("links", [])
+             if l["rel"] not in ("self", "via")]
+    ensure_link(links, "describedby", "./README.md", "text/markdown")
+    ensure_link(links, "agents", "./AGENTS.md", "text/markdown")
+    ensure_link(links, "license", GTFS_DEV_PAGE, "text/html",
+                "Metro Transit developer resources — GTFS Terms of Use")
+    # The GTFS specification defines every source field in this collection,
+    # so it describes the data; `via` stays provenance (the feed archive).
+    ensure_link(links, "describedby", GTFS_SPEC, "text/html",
+                "GTFS Schedule reference — the specification these fields "
+                "come from")
+    ensure_link(links, "via", GTFS_DEV_PAGE, "text/html",
+                "Metro Transit developer resources — where the feed is "
+                "published")
+    # text/html even though the target is a zip: rashid's PTL-PRO-001
+    # requires it on every via link.
+    ensure_link(links, "via", GTFS_FEED_URL, "text/html",
+                "Metro Transit static GTFS feed — the archive this "
+                "collection is derived from")
+    if has_pmtiles and not any(l["rel"] == "pmtiles" for l in links):
+        links.append({"rel": "pmtiles", "href": f"./{coll_id}.pmtiles",
+                      "type": "application/vnd.pmtiles"})
+    for l in links:
+        if l["rel"] == "pmtiles":
+            l["pmtiles:layers"] = [coll_id]
+            l.setdefault("type", "application/vnd.pmtiles")
+        if l["rel"] == "root":
+            l["href"] = "../../catalog.json"
+            l.setdefault("type", "application/json")
+            l["title"] = "City of St. Louis Open Data (Cloud-Native Mirror)"
+        if l["rel"] == "parent":
+            l["href"] = "../catalog.json"
+            l.setdefault("type", "application/json")
+            l["title"] = group_title
+    coll["links"] = links
+
+    assets = coll.get("assets", {})
+    if has_pmtiles and not any(
+            a.get("href", "").endswith(".pmtiles") for a in assets.values()):
+        assets[f"{coll_id}-tiles"] = {
+            "href": f"./{coll_id}.pmtiles", "type": "application/vnd.pmtiles",
+            "roles": ["visual"], "title": f"{src['title']} (PMTiles)"}
+    # `portolan add --pmtiles` (CLI 0.10) writes its own `<id>.thumb.jpg` and
+    # an asset for it. This catalog's thumbnails are `thumbnail.png` from
+    # tools/make_thumbnails.sh, so the CLI's jpg is removed — and the asset
+    # must not outlive the file, or the published record advertises a 404.
+    # Same rule as the style cleanup below.
+    th = assets.get("thumbnail")
+    if th and not (coll_dir / th["href"].lstrip("./")).exists():
+        del assets["thumbnail"]
+    if (coll_dir / "thumbnail.png").exists() and "thumbnail" not in assets:
+        assets["thumbnail"] = {
+            "href": "./thumbnail.png", "type": "image/png",
+            "roles": ["thumbnail"],
+            "title": f"{src['title']} rendered with the default style",
+        }
+    styles_dir = coll_dir / "styles"
+    style_files = sorted(styles_dir.glob("*.json")) if styles_dir.exists() else []
+    for sf in style_files:
+        key = f"styles/{sf.stem}"
+        if key not in assets:
+            assets[key] = {"href": f"./styles/{sf.name}",
+                           "type": "application/vnd.mapbox.style+json",
+                           "roles": ["style"]}
+    have = {f"styles/{sf.stem}" for sf in style_files}
+    for key in [k for k in assets
+                if k.startswith("styles/") and k not in have]:
+        del assets[key]
+    for key, a in assets.items():
+        href = a.get("href", "")
+        if href.endswith(".parquet"):
+            a["type"] = PARQUET_TYPE
+            a.setdefault("title", f"{src['title']} (GeoParquet)")
+            a.setdefault("roles", ["data"])
+            if key == coll_id:
+                a.setdefault("description", (
+                    "Spec GeoParquet: WGS84, zstd compression, Hilbert row "
+                    "order, bbox covering column with row-group statistics. "
+                    "Derived from the agency's GTFS archive — see the "
+                    "processing notes in README.md."))
+        elif href.endswith(".pmtiles"):
+            a.setdefault("title", f"{src['title']} (PMTiles)")
+            # PORTO-FMT-062: tiles are the visual layer, never the data
+            a["roles"] = sorted((set(a.get("roles", [])) - {"data"}) | {"visual"})
+            a.setdefault("description",
+                         "Vector tiles built from this collection's "
+                         "GeoParquet, for map display.")
+        elif href.endswith(".json") and "styles/" in href:
+            sf = coll_dir / href.lstrip("./")
+            if sf.exists():
+                style_obj = json.loads(sf.read_text())
+                a["title"] = style_obj.get("name", sf.stem)
+                desc = (style_obj.get("metadata") or {}).get("description")
+                if desc:
+                    a["description"] = desc
+            roles = set(a.get("roles", [])) | {"style"}
+            if href.endswith("/default.json"):
+                roles.add("default")
+            else:
+                roles.discard("default")
+            a["roles"] = sorted(roles)
+        elif key == "thumbnail":
+            a.setdefault("title",
+                         f"{src['title']} rendered with the default style")
+            a.setdefault("description",
+                         "The default style rendered over the collection's "
+                         "extent, for catalog browsing.")
+        stamp_asset(coll_dir, href, a)
+    assets.pop("documentation", None)
+    # Rebuilt, not merged, for the same reason as the city path.
+    assets = {k: v for k, v in assets.items() if not k.startswith("source")}
+    src_assets = source_assets(coll_id)
+    assets.update(src_assets)
+    coll["assets"] = assets
+
+    f.write_text(json.dumps(coll, indent=2) + "\n")
+    print(f"✓ {coll_id}: {len(style_files)} style assets, "
+          f"{len(src_assets)} source files, "
+          f"{'local pmtiles' if has_pmtiles else 'no tiles'} (gtfs)")
+
+
 def finalize_root() -> None:
     f = CATALOG / "catalog.json"
     cat = json.loads(f.read_text())
@@ -1094,7 +1387,12 @@ def finalize_root() -> None:
         HOST,
     ]
     cat["license"] = "other"
-    links = [l for l in cat.get("links", []) if l["rel"] != "self"]
+    # vcs/issues are rebuilt from scratch rather than topped up: ensure_link
+    # matches on (rel, href), so a repo move (href changes) would otherwise
+    # leave the old link in place alongside the new one instead of replacing
+    # it — the same reasoning as the `via` rebuild in finalize_collection.
+    links = [l for l in cat.get("links", [])
+             if l["rel"] not in ("self", "vcs", "issues")]
     ensure_link(links, "license", "https://www.stlouis-mo.gov/data/", "text/html",
                 "City of St. Louis open data portal")
     ensure_link(links, "via", "https://www.stlouis-mo.gov/data/", "text/html",
@@ -1105,10 +1403,10 @@ def finalize_root() -> None:
                 "City of St. Louis")
     # The repository that builds this catalog, and where to report problems.
     ensure_link(links, "vcs",
-                "https://github.com/cholmes/portolan-catalog-stlouis",
+                "https://github.com/taylor-geospatial/portolan-catalog-stlouis",
                 "text/html", "Source repository (pipeline and metadata)")
     ensure_link(links, "issues",
-                "https://github.com/cholmes/portolan-catalog-stlouis/issues",
+                "https://github.com/taylor-geospatial/portolan-catalog-stlouis/issues",
                 "text/html", "Report a problem with this catalog")
     # children are the department catalogs
     links = [l for l in links if l["rel"] != "child"]
@@ -1175,6 +1473,20 @@ def finalize_group(group: str) -> None:
         if (CATALOG / group / cid / "collection.json").exists():
             links.append({"rel": "child", "href": f"./{cid}/collection.json",
                           "type": "application/json", "title": SOURCES[cid]["title"]})
+    # A collection that is deliberately not in sources.py still belongs in
+    # its group catalog. `government/stlouis-gazetteer` is derived rather
+    # than mirrored (AGENTS.md rule 8), so it has no SOURCES entry — and
+    # rebuilding `child` links from GROUPS alone silently deleted its link
+    # on the next finalize run. Carry over any collection directory on disk
+    # that GROUPS does not name, titled from its own collection.json.
+    named = set(GROUPS[group])
+    for d in sorted((CATALOG / group).iterdir()):
+        cj = d / "collection.json"
+        if not d.is_dir() or d.name in named or not cj.exists():
+            continue
+        links.append({"rel": "child", "href": f"./{d.name}/collection.json",
+                      "type": "application/json",
+                      "title": json.loads(cj.read_text()).get("title", d.name)})
     cat["links"] = links
     f.write_text(json.dumps(cat, indent=2) + "\n")
 
@@ -1223,9 +1535,20 @@ def fix_geometry_types() -> None:
 
 
 def main() -> None:
+    # Collection ids on the command line restrict the collection pass to
+    # them, the way fetch.py / assemble.py / make_pmtiles.py already do.
+    # Group and root catalogs are always rebuilt — they are derived from the
+    # collection.json files on disk, so they stay correct either way, and
+    # they are the only place a newly added collection's child link and the
+    # catalog's rollup counts can come from.
+    only = set(sys.argv[1:])
     for cid in TABULAR:
+        if only and cid not in only:
+            continue
         build_tabular(cid)
     for coll_id in SOURCES:
+        if only and coll_id not in only:
+            continue
         if (CATALOG / coll_rel(coll_id) / "collection.json").exists():
             finalize_collection(coll_id)
         else:

@@ -1,0 +1,26 @@
+{
+  "version": 8,
+  "name": "Covered neighborhoods",
+  "metadata": {
+    "description": "Every neighborhood with a building-permit total in the dashboard."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../building-permits.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "fill",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "building-permits",
+      "paint": {
+        "fill-color": "#a8d4e8",
+        "fill-opacity": 0.4,
+        "fill-outline-color": "#1e526b"
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # City Parks
 
-A database containing information on city parks, park amenities, and amenity attributes Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=46); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/leisure-and-culture/parks/collection.json).
+A database containing information on city parks, park amenities, and amenity attributes Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=46); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/leisure-and-culture/parks/collection.json).
 
 ![st-louis](https://img.shields.io/badge/st--louis-blue) ![missouri](https://img.shields.io/badge/missouri-blue) ![open-data](https://img.shields.io/badge/open--data-blue) ![parks](https://img.shields.io/badge/parks-blue)
 

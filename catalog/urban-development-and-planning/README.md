@@ -7,7 +7,7 @@ Land Acquisition, Planning, Preservation, Zoning
 ## Collections
 
 <details>
-<summary>📁 14 collections (click to expand)</summary>
+<summary>📁 15 collections (click to expand)</summary>
 
 ### [City Blocks](city-blocks/README.md)
 
@@ -61,6 +61,10 @@ This feature represents the District boundary for the St.
 
 Parcel-level vacancy indicators for St.
 
+### [Vacant Buildings](vacant-buildings/README.md)
+
+Contains a list of all vacant buildings as maintained by the Building Division inspectors, includes list of violations and invoices
+
 ### [Zoning](zoning/README.md)
 
 Strategic land use (SLUP),parcel, and zoning data
@@ -73,7 +77,7 @@ Strategic land use (SLUP),parcel, and zoning data
 
 **Temporal Extent**
 
-- 2026-07-22 to 2026-07-22
+- 2026-11-18 to 2026-11-18
 
 ---
 

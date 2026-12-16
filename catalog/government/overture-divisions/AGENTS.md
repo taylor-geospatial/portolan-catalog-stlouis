@@ -2,7 +2,7 @@
 
 Point, line, and polygon representations of human settlements from the Overture divisions theme: recognized areas for governance, culture, or organization, from countries and regions down to counties, cities, and neighborhoods. Three feature types are merged here with an `overture_type` column: `division` (label points with population and hierarchy), `division_area` (the land or maritime polygon belonging to a division), and `division_boundary` (shared borders between divisions). For the St. Louis box that means the city itself, surrounding counties and municipalities on both sides of the river, and Overture's neighborhood set. Overture documents this data well: the [divisions theme guide](https://docs.overturemaps.org/guides/divisions/) covers what the theme models, how Overture builds it, and how to query it, and the schema reference gives every field of the feature types merged here — [`division`](https://docs.overturemaps.org/schema/reference/divisions/division/), [`division_area`](https://docs.overturemaps.org/schema/reference/divisions/division_area/), [`division_boundary`](https://docs.overturemaps.org/schema/reference/divisions/division_boundary/).
 
-Unlike everything else in this catalog, this is **not** City of St. Louis data: it comes from the [Overture Maps Foundation](https://overturemaps.org/), a collaborative project building open, interoperable map data for the world. This collection is a St. Louis extract of that global dataset — everything inside the city's bounding box, which also takes in the Illinois shore of the Mississippi (East St. Louis, Cahokia Heights) — included here to demonstrate how a city's open-data catalog can blend in other St. Louis-relevant open data alongside the city's own. The GeoParquet was extracted from Overture release 2026-07-22.0. The map tiles reference Overture's own global PMTiles for release 2026-11-18.0 — the tiles behind [explore.overturemaps.org](https://explore.overturemaps.org/) — because Overture removes older tile builds from its bucket. The map can therefore show slightly newer features than the extract.
+Unlike everything else in this catalog, this is **not** City of St. Louis data: it comes from the [Overture Maps Foundation](https://overturemaps.org/), a collaborative project building open, interoperable map data for the world. This collection is a St. Louis extract of that global dataset — everything inside the city's bounding box, which also takes in the Illinois shore of the Mississippi (East St. Louis, Cahokia Heights) — included here to demonstrate how a city's open-data catalog can blend in other St. Louis-relevant open data alongside the city's own. The GeoParquet was extracted from Overture release 2026-11-18.0, and the map tiles reference Overture's own global PMTiles for that same release — the tiles behind [explore.overturemaps.org](https://explore.overturemaps.org/).
 
 283 rows; geometry: mixed — LineString, MultiLineString, MultiPolygon, Point, Polygon (WGS84 lon/lat unless noted).
 
@@ -13,7 +13,7 @@ INSTALL httpfs; LOAD httpfs;  -- DuckDB
 SELECT * FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/government/overture-divisions/overture-divisions.parquet' LIMIT 5;
 ```
 
-PMTiles for maps: Overture's own global theme tiles at `https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/2026-11-18.0/divisions.pmtiles` (layers `division`, `division_area`, `division_boundary`), styled by `styles/*.json` — `styles/default.json` is the default. Not clipped to St. Louis: only the Parquet is the extract. The tiles are release 2026-11-18.0, newer than the 2026-07-22.0 extract — Overture removes older tile builds from its bucket.
+PMTiles for maps: Overture's own global theme tiles at `https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/2026-11-18.0/divisions.pmtiles` (layers `division`, `division_area`, `division_boundary`), styled by `styles/*.json` — `styles/default.json` is the default. Not clipped to St. Louis: only the Parquet is the extract. The tiles are the same release, 2026-11-18.0.
 
 ## Key fields
 
@@ -33,7 +33,7 @@ Compare neighborhood areas with the city's neighborhoods collection (spatial joi
 
 ## Links
 
-- [View on the data browser](https://cholmes.github.io/stlouis-data-browser/#/government/overture-divisions/collection.json) — map, styles, legends, downloads
+- [View on the data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/government/overture-divisions/collection.json) — map, styles, legends, downloads
 - [Browse on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror/government/overture-divisions/) — rendered README and file listing
 - [Overture divisions theme guide](https://docs.overturemaps.org/guides/divisions/) — what the theme models, how Overture builds it, how to query it
 - [Overture schema reference: division](https://docs.overturemaps.org/schema/reference/divisions/division/) — every field of the `division` feature type
@@ -42,4 +42,4 @@ Compare neighborhood areas with the city's neighborhoods collection (spatial joi
 
 ## Provenance
 
-St. Louis-bbox extract of the [Overture Maps Foundation](https://overturemaps.org/) divisions theme, release 2026-07-22.0 (`s3://overturemaps-us-west-2/release/2026-07-22.0/theme=divisions/`) — **not** City of St. Louis data. License: ODbL-1.0 (see [Overture attribution](https://docs.overturemaps.org/attribution/)). Synced 2026-08-14T11:21:05+00:00.
+St. Louis-bbox extract of the [Overture Maps Foundation](https://overturemaps.org/) divisions theme, release 2026-11-18.0 (`s3://overturemaps-us-west-2/release/2026-11-18.0/theme=divisions/`) — **not** City of St. Louis data. License: ODbL-1.0 (see [Overture attribution](https://docs.overturemaps.org/attribution/)). Synced 2026-12-12T14:47:51+00:00.

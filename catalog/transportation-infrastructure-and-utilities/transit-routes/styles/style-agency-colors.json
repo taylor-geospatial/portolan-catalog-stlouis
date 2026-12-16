@@ -1,0 +1,41 @@
+{
+  "version": 8,
+  "name": "Metro's own route colors",
+  "metadata": {
+    "description": "Each route painted with the `route_color` Metro publishes in its GTFS feed, over a dark casing. Metro sets that color to white (FFFFFF) for every one of its 59 bus routes, so the agency's own symbology distinguishes only the MetroLink Blue (333399) and Red (CC0033) lines \u2014 the reason this is not the default style.",
+    "legend": "none"
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../transit-routes.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "casing",
+      "type": "line",
+      "source": "data",
+      "source-layer": "transit-routes",
+      "paint": {
+        "line-color": "#4a5258",
+        "line-width": 4.0,
+        "line-opacity": 0.9
+      }
+    },
+    {
+      "id": "line",
+      "type": "line",
+      "source": "data",
+      "source-layer": "transit-routes",
+      "paint": {
+        "line-color": [
+          "get",
+          "route_color_hex"
+        ],
+        "line-width": 2.0,
+        "line-opacity": 1.0
+      }
+    }
+  ]
+}

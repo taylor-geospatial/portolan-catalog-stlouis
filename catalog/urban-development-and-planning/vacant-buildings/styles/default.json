@@ -1,0 +1,72 @@
+{
+  "version": 8,
+  "name": "Unpaid fees and fines",
+  "metadata": {
+    "description": "Vacant buildings joined to their parcel, stepped by the unpaid balance the source API records against the property (undocumented field, inferred meaning \u2014 see AGENTS.md)."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../vacant-buildings.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "vacant-buildings-legend",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "vacant-buildings",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "to-number",
+            [
+              "get",
+              "unpd"
+            ]
+          ],
+          "#eef3f6",
+          1,
+          "#fee8c8",
+          500,
+          "#fdbb84",
+          2000,
+          "#e34a33",
+          5000,
+          "#990000"
+        ],
+        "fill-opacity": 0
+      }
+    },
+    {
+      "id": "fill",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "vacant-buildings",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "to-number",
+            [
+              "get",
+              "unpd"
+            ]
+          ],
+          "#eef3f6",
+          1,
+          "#fee8c8",
+          500,
+          "#fdbb84",
+          2000,
+          "#e34a33",
+          5000,
+          "#990000"
+        ],
+        "fill-opacity": 0.75,
+        "fill-outline-color": "#ffffff00"
+      }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "version": 8,
+  "name": "Bus and rail stops",
+  "metadata": {
+    "description": "Bus stops (blue) against the 39 MetroLink platforms (red). Metro gives rail platforms their own stop ids and publishes no `parent_station`, so a station and the bus stops outside it are separate points here \u2014 no stop is both."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../transit-stops.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "transit-stops-legend",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "transit-stops",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "modes"
+          ],
+          "bus",
+          "#1e526b",
+          "rail",
+          "#c03221",
+          "bus+rail",
+          "#7c5295",
+          "#9aa3a8"
+        ],
+        "fill-opacity": 0
+      }
+    },
+    {
+      "id": "circle",
+      "type": "circle",
+      "source": "data",
+      "source-layer": "transit-stops",
+      "paint": {
+        "circle-color": [
+          "match",
+          [
+            "get",
+            "modes"
+          ],
+          "bus",
+          "#1e526b",
+          "rail",
+          "#c03221",
+          "bus+rail",
+          "#7c5295",
+          "#9aa3a8"
+        ],
+        "circle-radius": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          1.2000000000000002,
+          13,
+          3.0,
+          16,
+          6.6000000000000005
+        ],
+        "circle-opacity": 0.85,
+        "circle-stroke-color": "#FFFFFF",
+        "circle-stroke-width": 0.5
+      }
+    }
+  ]
+}

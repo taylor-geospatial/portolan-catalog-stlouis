@@ -34,15 +34,23 @@ Street sweeping area schedules from the Streets Division.
 
 City street GIS data
 
+### [Metro Transit Routes](transit-routes/README.md)
+
+Metro Transit's bus and MetroLink routes as LineStrings — one per route and direction of travel, drawn from the longest alignment in the feed's `shapes.txt` that the direction's trips actually use.
+
+### [Metro Transit Stops](transit-stops/README.md)
+
+Every stop in Metro Transit's static General Transit Feed Specification (GTFS) feed, as a point, with the service that calls there counted from the feed's own schedule tables.
+
 ## Coverage
 
 **Spatial Extent**
 
-- West: -90.3257, South: 38.5320, East: -90.1355, North: 38.7747
+- West: -90.6638, South: 38.4682, East: -89.8121, North: 38.8258
 
 **Temporal Extent**
 
-- 2026-07-22 to 2026-07-22
+- 2026-11-18 to 2027-03-14
 
 ---
 

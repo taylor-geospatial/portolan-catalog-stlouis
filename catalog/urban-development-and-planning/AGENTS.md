@@ -1,6 +1,6 @@
 # AGENTS.md — Urban Development and Planning
 
-Department sub-catalog with 14 collections. Access pattern for each:
+Department sub-catalog with 15 collections. Access pattern for each:
 
 ```sql
 INSTALL httpfs; LOAD httpfs;  -- DuckDB
@@ -24,6 +24,8 @@ SELECT * FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/urban
 SELECT * FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/urban-development-and-planning/port-authority-district/port-authority-district.parquet' LIMIT 5;
 -- Parcel Vacancy Composite
 SELECT * FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/urban-development-and-planning/vacancy-composite/vacancy-composite.parquet' LIMIT 5;
+-- Vacant Buildings
+SELECT * FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/urban-development-and-planning/vacant-buildings/vacant-buildings.parquet' LIMIT 5;
 -- City Boundary
 SELECT * FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/urban-development-and-planning/city-boundary/city-boundary.parquet' LIMIT 5;
 -- Overture Buildings

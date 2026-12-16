@@ -6,6 +6,9 @@ Departments, Elected Officials, Voting, Services, Records
 
 ## Collections
 
+<details>
+<summary>📁 10 collections (click to expand)</summary>
+
 ### [CSB Service Requests (311)](csb-311-requests/README.md)
 
 The Citizens' Service Bureau (CSB) is the customer service department for the City of St.
@@ -30,6 +33,10 @@ Polling Centers
 
 Property tax records by parcel
 
+### [St. Louis Gazetteer & Address Index](stlouis-gazetteer/README.md)
+
+A searchable names index for the St.
+
 ### [Ward Boundaries (2020)](wards/README.md)
 
 Boundaries of City of St.
@@ -46,7 +53,7 @@ ZIP code areas from the city's boundaries map service.
 
 **Spatial Extent**
 
-- West: -90.3804, South: 38.4878, East: -90.1235, North: 38.8412
+- West: -90.7500, South: 38.3500, East: -89.9500, North: 38.9500
 
 **Temporal Extent**
 

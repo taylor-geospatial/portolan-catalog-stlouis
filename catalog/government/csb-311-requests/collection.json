@@ -25,12 +25,6 @@
       "title": "Agent/LLM usage guide"
     },
     {
-      "rel": "license",
-      "href": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=5",
-      "type": "text/html",
-      "title": "Dataset page on the City of St. Louis open data portal"
-    },
-    {
       "rel": "describedby",
       "href": "./README.md",
       "type": "text/markdown",
@@ -41,6 +35,12 @@
       "href": "../catalog.json",
       "type": "application/json",
       "title": "Government"
+    },
+    {
+      "rel": "license",
+      "href": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=5",
+      "type": "text/html",
+      "title": "Dataset page on the City of St. Louis open data portal"
     },
     {
       "rel": "via",
@@ -272,7 +272,7 @@
       "roles": [
         "host"
       ],
-      "url": "https://github.com/cholmes/portolan-catalog-stlouis"
+      "url": "https://github.com/taylor-geospatial/portolan-catalog-stlouis"
     }
   ],
   "assets": {

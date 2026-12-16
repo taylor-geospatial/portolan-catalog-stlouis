@@ -54,7 +54,7 @@ gpio convert shapefile election-results-nov-2024-geo.parquet election-results-no
 
 ## Links
 
-- [View on the data browser](https://cholmes.github.io/stlouis-data-browser/#/government/election-results-nov-2024/collection.json) — map, styles, legends, downloads
+- [View on the data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/government/election-results-nov-2024/collection.json) — map, styles, legends, downloads
 - [Browse on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror/government/election-results-nov-2024/) — rendered README and file listing
 - [Source dataset](https://stlcity.maps.arcgis.com/home/item.html?id=6e72fa855cd445f7af37d79615f602d0) on the City of St. Louis open data portal
 

@@ -1,0 +1,46 @@
+{
+  "extraction_date": "2026-12-12T13:47:53.792554+00:00",
+  "source_url": "https://gis.dnr.mo.gov/host/rest/services/waste/CSO_Areas/MapServer",
+  "portolan_version": "0.10.0",
+  "gpio_version": "1.8.0",
+  "metadata_extracted": {
+    "source_url": "https://gis.dnr.mo.gov/host/rest/services/waste/CSO_Areas/MapServer",
+    "description": "There are five areas in Missouri that have an operational combined sewer system. The data represents the approximate extent of the infrastructure, as provided and updated by the designated authority.",
+    "attribution": "Missouri Department of Natural Resources, Missouri Office of Geospatial Information, City of Moberly, City of St. Joseph, Kansas City Water, Metropolitan St. Louis Sewer District, Macon Municipal Utilities",
+    "keywords": [
+      "MoDNR",
+      "DEQ",
+      "Missouri Combined Sewer Area 2020",
+      "Boundaries",
+      "Sewer Infrastructure"
+    ],
+    "producer": null,
+    "processing_notes": "<div style='text-align:Left;font-size:12pt'><div><p><span>There are five areas in Missouri that have an operational combined sewer system. The data represents the approximate extent of the infrastructure, as provided and updated by the designated authority.</span></p></div></div>",
+    "known_issues": null,
+    "license_info_raw": null
+  },
+  "layers": [
+    {
+      "id": 0,
+      "name": "WASTE_CSO_AREAS",
+      "status": "success",
+      "warnings": [],
+      "attempts": 1,
+      "features": 4,
+      "size_bytes": 31977,
+      "duration_seconds": 7.096363407094032,
+      "output_path": "waste_cso_areas/waste_cso_areas.parquet"
+    }
+  ],
+  "summary": {
+    "total_layers": 1,
+    "succeeded": 1,
+    "failed": 0,
+    "skipped": 0,
+    "empty": 0,
+    "total_features": 4,
+    "total_size_bytes": 31977,
+    "total_duration_seconds": 7.096363407094032,
+    "wall_duration_seconds": 7.267
+  }
+}

@@ -21,7 +21,7 @@ NWS Damage Assessment Toolkit record of the May 16, 2025 EF-3 tornado: one damag
 
 ## Links
 
-- [View on the data browser](https://cholmes.github.io/stlouis-data-browser/#/law-safety-and-justice/tornado-damage-2025/collection.json) — map, styles, legends, downloads
+- [View on the data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/law-safety-and-justice/tornado-damage-2025/collection.json) — map, styles, legends, downloads
 - [Browse on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror/law-safety-and-justice/tornado-damage-2025/) — rendered README and file listing
 - [Source dataset](https://stlcity.maps.arcgis.com/home/item.html?id=d2f73ad3cd2b434b91c6eacaef94df32) on the City of St. Louis open data portal
 

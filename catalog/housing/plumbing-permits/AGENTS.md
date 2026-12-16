@@ -37,7 +37,7 @@ gpio convert shapefile plumbing-permits-geo.parquet plumbing-permits.shp
 
 ## Links
 
-- [View on the data browser](https://cholmes.github.io/stlouis-data-browser/#/housing/plumbing-permits/collection.json) — map, styles, legends, downloads
+- [View on the data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/housing/plumbing-permits/collection.json) — map, styles, legends, downloads
 - [Browse on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror/housing/plumbing-permits/) — rendered README and file listing
 - [Source dataset](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=53) on the City of St. Louis open data portal
 

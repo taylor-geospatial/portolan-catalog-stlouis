@@ -1,0 +1,16 @@
+{
+ "collection": "tornado-assistance",
+ "title": "Tornado Assistance Registrations (FEMA DR-4877)",
+ "portal_page": "https://www.fema.gov/openfema-data-page/individuals-and-households-program-valid-registrations-v2",
+ "department": "Federal Emergency Management Agency (FEMA)",
+ "source": "https://www.fema.gov/api/open/v2/IndividualsAndHouseholdsProgramValidRegistrations",
+ "source_type": "static",
+ "synced": "2026-12-13T21:30:01+00:00",
+ "fetch": {
+  "status": "ok",
+  "rows": 16199,
+  "file": "tornado-assistance.jsonl",
+  "sha256": "ff6d16f5be8533c3f6c4c59c32470ab4d0b03d11ec93421f3daef8fde5d3c9c1",
+  "bytes": 42324634
+ }
+}

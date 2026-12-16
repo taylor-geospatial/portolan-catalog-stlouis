@@ -1,0 +1,28 @@
+{
+ "collection": "area-schools",
+ "title": "Area Schools \u2014 Public and Private, with Grade Levels (NCES)",
+ "portal_page": "https://data-nces.opendata.arcgis.com/datasets/nces::public-school-characteristics-current",
+ "department": "National Center for Education Statistics (NCES)",
+ "source": "https://hub.arcgis.com/api/download/v1/items/5cd68dad64f641f6b847367493e92657/csv?redirect=true&layers=1",
+ "source_type": "static",
+ "synced": "2026-12-13T09:33:47+00:00",
+ "fetch": {
+  "status": "ok",
+  "files": [
+   "public_school_characteristics.csv",
+   "pss2324_pu_csv.zip"
+  ],
+  "digests": [
+   {
+    "file": "public_school_characteristics.csv",
+    "sha256": "d9538c86cbcdd27d98af08a0443cfdeb94286c73cf9e3d2f0cf3b3a6fe8a311c",
+    "bytes": 44817072
+   },
+   {
+    "file": "pss2324_pu_csv.zip",
+    "sha256": "b9c85d08071b9e85bca5678e56fc9d78da0af97774703e4f332775f58283f01f",
+    "bytes": 3970317
+   }
+  ]
+ }
+}

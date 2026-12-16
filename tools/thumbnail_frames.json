@@ -1,0 +1,45 @@
+{
+  "_comment": "Pre-computed thumbnail framing for collections rendered by tools/render_published_thumbnail.py (the GitHub Actions thumbnails workflow). Mirrors the DETAIL/FILL tables in tools/make_thumbnails.sh, but produced with the portolan-thumbnails skill's frame.py against the published PMTiles (bbox/zoom/center from the PMTiles header, dense-cluster centers found with the skill's DuckDB recipe over each collection's published *-joined.parquet or data parquet). A collection not listed here falls back to full-extent Strategy A framing computed on the fly from the collection's STAC bbox.",
+  "transportation-infrastructure-and-utilities/transit-routes": {
+    "strategy": "A",
+    "bbox": "-90.706350,38.403374,-89.771342,38.890205",
+    "zoom": 10.59,
+    "note": "122 features (one per route+direction), bi-state network; default frame.py full-extent framing reaches fill=0.808 at zoom 10.59, well under max_zoom 14 — no override needed."
+  },
+  "transportation-infrastructure-and-utilities/transit-stops": {
+    "strategy": "B",
+    "bbox": "-90.300518,38.640472,-90.212628,38.686224",
+    "zoom": 14.0,
+    "note": "5215 stops; dense-cluster search (z14 grid cell, 0.088 deg) centered on -90.256573,38.663352 with 3411/5215 stops inside a 3x3-cell window; window.py zoom=14, matching the archive's max_zoom=14."
+  },
+  "housing/building-permits": {
+    "strategy": "A",
+    "bbox": "-90.447765,38.520900,-90.047785,38.786392",
+    "zoom": 11.81,
+    "note": "Only 91 rows in the live rolling snapshot. Default frame.py full-extent framing: fill=0.4 (MAX_CONTEXT-capped), aspect=1.177 -- within the 2.2:1 limit, kept as-is rather than forcing --max-context (which drops fill to 0.314)."
+  },
+  "housing/demolition-permits": {
+    "strategy": "B",
+    "bbox": "-90.295973,38.665563,-90.252027,38.688435",
+    "zoom": 15.0,
+    "note": "Only 24 rows, scattered across 9 different neighborhoods city-wide with no real hot spot -- Gate 2 failed on the full-extent Strategy A framing (fill=0.453, aspect=1.5 by the numbers, but each demolition is a single tiny building footprint invisible at a 31km span: Gate 1's own probe was WARN-sparse, and visually it was indistinguishable from bare basemap). Re-framed on the largest loose cluster (5 of 24 permits, in Wells Goodfellow/Hamilton Heights/Walnut Park West, north city) at zoom 15 = the archive's max_zoom, so the footprints render at native tile resolution instead of a few sub-pixel specks. Trades completeness (5/24 permits) for an image that actually shows data; documented per the skill's 'say so rather than burn attempts' guidance for collections that cannot produce a good full-extent thumbnail."
+  },
+  "housing/building-inspections": {
+    "strategy": "B",
+    "bbox": "-90.267181,38.641579,-90.223235,38.664459",
+    "zoom": 15.0,
+    "note": "1277 rows; dense-cluster search (z15 grid cell, 0.044 deg) centered on -90.245208,38.653020 with 886/1277 inside a 3x3-cell window; frame.py zoom=15, matching the archive's max_zoom=15."
+  },
+  "housing/housing-conservation-inspections": {
+    "strategy": "B",
+    "bbox": "-90.263868,38.605011,-90.219922,38.627902",
+    "zoom": 15.0,
+    "note": "1413 rows; dense-cluster search (z15 grid cell) centered on -90.241895,38.616457 with 1156/1413 inside a 3x3-cell window; frame.py zoom=15, matching the archive's max_zoom=15."
+  },
+  "urban-development-and-planning/vacant-buildings": {
+    "strategy": "B",
+    "bbox": "-90.286041,38.632058,-90.198151,38.677815",
+    "zoom": 14.0,
+    "note": "9162 rows (comprehensive registry); dense-cluster search (z15 grid cell) centered on -90.242096,38.654940 (north-city vacancy crescent, matching the old make_thumbnails.sh vacancy-composite comment); rendered one level out (zoom=14) with 3591/9162 inside the window because the z15 window alone still held 7103/9162 (too broad to read as a close-up)."
+  }
+}

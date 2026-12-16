@@ -17,7 +17,7 @@ Full schema: `table:columns` in collection.json.
 
 ## Links
 
-- [View on the data browser](https://cholmes.github.io/stlouis-data-browser/#/environment/flood-controls/collection.json) — map, styles, legends, downloads
+- [View on the data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/environment/flood-controls/collection.json) — map, styles, legends, downloads
 - [Browse on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror/environment/flood-controls/) — rendered README and file listing
 - [Source dataset](https://stlcity.maps.arcgis.com/home/item.html?id=4a08499ad4054caca42215e4c51aac0e) on the City of St. Louis open data portal
 

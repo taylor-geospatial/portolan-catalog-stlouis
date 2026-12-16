@@ -226,6 +226,14 @@
       "title": "Dataset page in the city's ArcGIS Online organization"
     },
     {
+      "rel": "pmtiles",
+      "href": "./election-results-nov-2024.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "pmtiles:layers": [
+        "election-results-nov-2024"
+      ]
+    },
+    {
       "rel": "via",
       "href": "https://stlcity.maps.arcgis.com/home/item.html?id=6e72fa855cd445f7af37d79615f602d0",
       "type": "text/html",
@@ -236,14 +244,6 @@
       "href": "https://services6.arcgis.com/HZXbCkpCSqbGd0vK/arcgis/rest/services/Nov24_Detailed_Vote_Totals_Test/FeatureServer",
       "type": "text/html",
       "title": "Source ArcGIS service"
-    },
-    {
-      "rel": "pmtiles",
-      "href": "./election-results-nov-2024.pmtiles",
-      "type": "application/vnd.pmtiles",
-      "pmtiles:layers": [
-        "election-results-nov-2024"
-      ]
     }
   ],
   "assets": {
@@ -427,7 +427,7 @@
       "roles": [
         "host"
       ],
-      "url": "https://github.com/cholmes/portolan-catalog-stlouis"
+      "url": "https://github.com/taylor-geospatial/portolan-catalog-stlouis"
     }
   ]
 }

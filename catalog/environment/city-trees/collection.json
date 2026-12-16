@@ -19,12 +19,6 @@
       ]
     },
     {
-      "rel": "license",
-      "href": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=121",
-      "type": "text/html",
-      "title": "Dataset page on the City of St. Louis open data portal"
-    },
-    {
       "rel": "describedby",
       "href": "./README.md",
       "type": "text/markdown",
@@ -40,6 +34,12 @@
       "href": "../catalog.json",
       "type": "application/json",
       "title": "Environment"
+    },
+    {
+      "rel": "license",
+      "href": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=121",
+      "type": "text/html",
+      "title": "Dataset page on the City of St. Louis open data portal"
     },
     {
       "rel": "via",
@@ -165,7 +165,7 @@
     "styles/default",
     "styles/city-renderer"
   ],
-  "updated": "2026-12-16T12:07:15+00:00",
+  "updated": "2026-12-16T12:21:27+00:00",
   "themes": [
     {
       "scheme": "https://www.stlouis-mo.gov/data/topics/",
@@ -230,7 +230,7 @@
       "roles": [
         "host"
       ],
-      "url": "https://github.com/cholmes/portolan-catalog-stlouis"
+      "url": "https://github.com/taylor-geospatial/portolan-catalog-stlouis"
     }
   ],
   "assets": {
@@ -271,9 +271,9 @@
       "href": "./styles/default.json",
       "type": "application/vnd.mapbox.style+json",
       "title": "Street trees",
-      "description": "All 134,588 tree and planting sites managed by Forestry, sized by zoom.",
+      "description": "All 135,241 tree and planting sites managed by Forestry, sized by zoom.",
       "file:size": 815,
-      "file:checksum": "1220efab652892f8daa6cf25c6f2a56faed3adefa8db40b3122fe7a7246e441a445f",
+      "file:checksum": "12206b1bf03ff5e49d68b3a73f7a64399216dfced7223caaeb7e1dfb31943cc03a13",
       "roles": [
         "default",
         "style"
@@ -294,9 +294,9 @@
       "href": "./styles/style-planting-sites.json",
       "type": "application/vnd.mapbox.style+json",
       "title": "Vacant planting sites",
-      "description": "30,935 sites recorded as Vacant (orange) against existing trees (green) \u2014 where the next street tree could go.",
+      "description": "31,994 sites recorded as Vacant (orange) against existing trees (green) \u2014 where the next street tree could go.",
       "file:size": 1296,
-      "file:checksum": "12207585ec2c061a9c5474238244cf991907c04696a0517b81e2753e518f726d48ef",
+      "file:checksum": "1220b55a12fb5fd1cc2f3f3d7c9503c6be4d0c70360131496fec8994ad042e3c0e30",
       "roles": [
         "style"
       ]

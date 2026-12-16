@@ -1,0 +1,16 @@
+{
+ "collection": "building-permits",
+ "title": "Building Permits",
+ "portal_page": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=1",
+ "department": "Building Commissioner",
+ "source": "https://www.stlouis-mo.gov/data/dashboards/building-permits/neighborhoods.cfm",
+ "source_type": "static",
+ "synced": "2026-12-12T12:41:33+00:00",
+ "fetch": {
+  "status": "ok",
+  "rows": 91,
+  "file": "building-permits-by-neighborhood.csv",
+  "sha256": "f0525da628e831f033270825e94059ea73ab6fcf0344c0482067d9c82a1d3117",
+  "bytes": 3166
+ }
+}

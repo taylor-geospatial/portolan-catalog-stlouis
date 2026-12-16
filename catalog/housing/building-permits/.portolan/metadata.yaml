@@ -1,0 +1,28 @@
+title: "Building Permits"
+description: "Data on commercial, industrial, and residential building permits in the City of St. Louis Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=1); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/housing/building-permits/collection.json)."
+contact:
+  name: "Chris Holmes"
+  email: "cholmes@9eo.org"
+license: "other"
+license_url: "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=1"
+attribution: "City of St. Louis — Building Commissioner"
+source_url: "https://www.stlouis-mo.gov/data/dashboards/building-permits/neighborhoods.cfm"
+keywords: [st-louis, missouri, open-data, building, permits]
+processing_notes: |
+  Mirrored from the City of St. Louis open data portal (https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=1). Nothing was added to the data and no features were dropped except where noted below.
+
+  Downloaded from the city's portal: https://www.stlouis-mo.gov/data/dashboards/building-permits/neighborhoods.cfm (portal download).
+
+  This dataset has no zip/CSV download and no API at all — every one of its five portal distributions is an interactive HTML dashboard. The richest one, "Building Permits By Neighborhood," already aggregates to one row per neighborhood with the city's own totals for 2021-2026 (its default range); that table was scraped verbatim (same technique as the `crime` collection's SLMPD index scrape) because there is no row-level permit data published anywhere for this dataset.
+
+  Converted to Parquet with gpio (zstd), keeping the source's own columns. The city publishes this without geometry, so it stays that way here.
+
+  The map layer is a derived product: the PMTiles were built by actually running the documented join against the `neighborhoods` collection on neighborhood name, so the data can be mapped without anyone having to run the join first. The Parquet is unjoined. The exact query is in AGENTS.md.
+examples:
+  - engine: duckdb
+    description: "Count rows by Neighborhood, straight off the published file"
+    code: |
+      INSTALL httpfs; LOAD httpfs;
+      SELECT Neighborhood, count(*) AS n
+      FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/housing/building-permits/building-permits.parquet'
+      GROUP BY 1 ORDER BY 2 DESC LIMIT 10;

@@ -22,6 +22,10 @@ Public emergency siren locations.
 
 NWS/NOAA damage assessment data for the May 2025 St.
 
+### [Tornado Assistance Registrations (FEMA DR-4877)](tornado-assistance/README.md)
+
+FEMA Individual and Households Program (IHP) registrations for Major Disaster Declaration DR-4877 ("Severe Storms, Straight-line Winds, Tornadoes, and Flooding"), declared for the May 16, 2025 incident that included the St.
+
 ## Coverage
 
 **Spatial Extent**

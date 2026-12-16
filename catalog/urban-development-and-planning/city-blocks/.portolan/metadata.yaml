@@ -1,5 +1,5 @@
 title: "City Blocks"
-description: "Information about city blocks. A city block, residential block, urban block, or simply \"block\" is a central element of urban planning and urban design. Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=12); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/urban-development-and-planning/city-blocks/collection.json)."
+description: "Information about city blocks. A city block, residential block, urban block, or simply \"block\" is a central element of urban planning and urban design. Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=12); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/urban-development-and-planning/city-blocks/collection.json)."
 contact:
   name: "Chris Holmes"
   email: "cholmes@9eo.org"

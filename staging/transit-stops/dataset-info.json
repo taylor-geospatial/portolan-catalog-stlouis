@@ -1,0 +1,43 @@
+{
+ "collection": "transit-stops",
+ "title": "Metro Transit Stops",
+ "portal_page": "https://www.metrostlouis.org/developer-resources/",
+ "department": "Bi-State Development Agency dba Metro (Metro Transit)",
+ "source": "https://www.metrostlouis.org/Transit/google_transit.zip",
+ "source_type": "gtfs",
+ "synced": "2026-12-12T12:42:06+00:00",
+ "fetch": {
+  "status": "ok",
+  "rows": 5215,
+  "feed": {
+   "url": "https://www.metrostlouis.org/Transit/google_transit.zip",
+   "etag": "f1ba882a11881dfa06c886d2ce19e1c5",
+   "sha256": "59d9bb14916a3e95f0a20ce8c2a3ae513ad5dc830f36ddd48da1aaaf421e0ad9",
+   "bytes": 3703527,
+   "files": [
+    "agency.txt",
+    "calendar.txt",
+    "calendar_dates.txt",
+    "routes.txt",
+    "shapes.txt",
+    "stop_times.txt",
+    "stops.txt",
+    "trips.txt"
+   ],
+   "built": "2026-12-10",
+   "has_feed_info": false,
+   "reference_weekday": "2026-12-23",
+   "service_start": "2026-12-10",
+   "service_end": "2027-03-14"
+  },
+  "bbox": [
+   -90.662094,
+   38.469747,
+   -89.812139,
+   38.825646
+  ],
+  "parquets": [
+   "staging/extracts/transit-stops/transit-stops.parquet"
+  ]
+ }
+}

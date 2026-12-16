@@ -1,5 +1,5 @@
 title: "Plumbing Permits"
-description: "Plumbing permit information by property type, year, neighborhood, ward, and project type. Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=53); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/housing/plumbing-permits/collection.json)."
+description: "Plumbing permit information by property type, year, neighborhood, ward, and project type. Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=53); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/housing/plumbing-permits/collection.json)."
 contact:
   name: "Chris Holmes"
   email: "cholmes@9eo.org"

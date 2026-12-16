@@ -1,0 +1,54 @@
+{
+  "version": 8,
+  "name": "Permits since 2020",
+  "metadata": {
+    "description": "Parcels with activity since 2020 in red against the older record."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../demolition-permits.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "demolition-permits-legend",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "demolition-permits",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "get",
+            "PERMIT_YEAR"
+          ],
+          "#dfe6ea",
+          2020,
+          "#c03221"
+        ],
+        "fill-opacity": 0
+      }
+    },
+    {
+      "id": "fill",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "demolition-permits",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "get",
+            "PERMIT_YEAR"
+          ],
+          "#dfe6ea",
+          2020,
+          "#c03221"
+        ],
+        "fill-opacity": 0.7,
+        "fill-outline-color": "#ffffff00"
+      }
+    }
+  ]
+}

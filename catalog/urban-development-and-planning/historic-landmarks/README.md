@@ -1,6 +1,6 @@
 # Historic Landmarks
 
-Historic sites and landmarks from the city's Historic Landmarks map service. Mirrored from [the city's open data portal](https://maps8.stlouis-mo.gov/arcgis/rest/services/PDA/Historic_Landmarks/FeatureServer); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/urban-development-and-planning/historic-landmarks/collection.json).
+Historic sites and landmarks from the city's Historic Landmarks map service. Mirrored from [the city's open data portal](https://maps8.stlouis-mo.gov/arcgis/rest/services/PDA/Historic_Landmarks/FeatureServer); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/urban-development-and-planning/historic-landmarks/collection.json).
 
 ![st-louis](https://img.shields.io/badge/st--louis-blue) ![missouri](https://img.shields.io/badge/missouri-blue) ![open-data](https://img.shields.io/badge/open--data-blue) ![historic](https://img.shields.io/badge/historic-blue) ![landmarks](https://img.shields.io/badge/landmarks-blue)
 

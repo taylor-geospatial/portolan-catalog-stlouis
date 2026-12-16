@@ -1,0 +1,100 @@
+name: Render thumbnails
+
+# Dispatch-only. chiitiler's MapLibre GL Native renderer needs glibc >= 2.29
+# (AGENTS.md "Environment"); this repo is normally worked on from an NCSA
+# `rails` RHEL 8 / glibc 2.28 host, which can't load it at all
+# (ERR_DLOPEN_FAILED). ubuntu-latest carries a new enough glibc, so this
+# workflow is the render step for anyone on an old-glibc host: pick the
+# missing collections, dispatch, download the artifact, review, commit.
+#
+# Renders against PUBLISHED data, not a local checkout: this repo's data
+# artifacts (*.parquet, *.pmtiles) are gitignored build by-products that
+# never reach git, so a checkout here has collection.json + styles but no
+# tiles. tools/render_published_thumbnail.py fetches each collection's live
+# collection.json, style, and PMTiles header over HTTPS from the mirror and
+# points chiitiler straight at the published PMTiles URL (the same
+# "pmtiles://https://..." pattern tools/make_thumbnails.sh already uses for
+# Overture's remote theme archives). No credentials needed or used: every
+# read here is public, and the only write is the workflow artifact.
+
+on:
+  workflow_dispatch:
+    inputs:
+      collections:
+        description: >-
+          Space-separated "group/id" collections to render, e.g.
+          "housing/building-permits urban-development-and-planning/vacant-buildings"
+        required: true
+        type: string
+      base_url:
+        description: "Published catalog base URL"
+        required: false
+        type: string
+        default: "https://data.source.coop/tge-labs/st-louis-open-data-mirror"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install chiitiler
+        run: |
+          git clone --depth 1 https://github.com/Kanahiro/chiitiler /tmp/chiitiler
+          cd /tmp/chiitiler
+          npm install --silent
+
+      - name: Render thumbnails against published data
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+          OUT_DIR: ${{ github.workspace }}/thumb-out
+          PORT: "13579"
+          COLLECTIONS: ${{ inputs.collections }}
+        run: |
+          set -euo pipefail
+          cd /tmp/chiitiler
+          # tools/make_thumbnails.sh notes chiitiler dropped its subcommand
+          # CLI (late 2026): it now starts bare, configured by CHIITILER_*
+          # env vars, not `tile-server --port ... --cache ...` flags.
+          CHIITILER_PROCESSES=0 CHIITILER_PORT="$PORT" \
+              nohup npx tsx src/main.ts > /tmp/chiitiler.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+
+          for _ in $(seq 1 40); do
+              curl -sf "http://localhost:$PORT/health" >/dev/null 2>&1 && break
+              curl -s "http://localhost:$PORT/" >/dev/null 2>&1 && break
+              sleep 1
+          done
+          if ! kill -0 $SERVER_PID 2>/dev/null; then
+              echo "chiitiler failed to start:"
+              cat /tmp/chiitiler.log
+              exit 1
+          fi
+
+          cd "$GITHUB_WORKSPACE"
+          # shellcheck disable=SC2086 -- deliberate word-splitting of a
+          # space-separated "group/id" list; passed via env, not interpolated
+          # directly into the script, to avoid shell/expression injection.
+          python3 tools/render_published_thumbnail.py $COLLECTIONS
+
+      - name: Show manifest
+        if: always()
+        run: cat "$GITHUB_WORKSPACE/thumb-out/manifest.json" 2>/dev/null || echo "no manifest written"
+
+      - name: Upload thumbnails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: thumbnails
+          path: thumb-out/
+          if-no-files-found: error
+          retention-days: 14

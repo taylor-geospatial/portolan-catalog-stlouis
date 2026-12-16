@@ -1,0 +1,78 @@
+{
+  "version": 8,
+  "name": "Routes per stop",
+  "metadata": {
+    "description": "How many routes call at each stop \u2014 the transfer points, which is where a rider's trip either works or does not. Pale is one route, dark is five or more."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../transit-stops.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "transit-stops-legend",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "transit-stops",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "get",
+            "n_routes"
+          ],
+          "#e3eef5",
+          2,
+          "#9ecae1",
+          3,
+          "#4a98c9",
+          5,
+          "#1e526b"
+        ],
+        "fill-opacity": 0
+      }
+    },
+    {
+      "id": "circle",
+      "type": "circle",
+      "source": "data",
+      "source-layer": "transit-stops",
+      "paint": {
+        "circle-color": [
+          "step",
+          [
+            "get",
+            "n_routes"
+          ],
+          "#e3eef5",
+          2,
+          "#9ecae1",
+          3,
+          "#4a98c9",
+          5,
+          "#1e526b"
+        ],
+        "circle-radius": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          1.2000000000000002,
+          13,
+          3.0,
+          16,
+          6.6000000000000005
+        ],
+        "circle-opacity": 0.9,
+        "circle-stroke-color": "#FFFFFF",
+        "circle-stroke-width": 0.5
+      }
+    }
+  ]
+}

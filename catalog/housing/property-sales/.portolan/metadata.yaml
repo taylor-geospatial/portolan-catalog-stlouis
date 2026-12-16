@@ -1,5 +1,5 @@
 title: "Property Sales"
-description: "Dataset describes real estate sale prices for recent property sales in the city. A separate table describes codes for different type of sales. Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=31); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/housing/property-sales/collection.json)."
+description: "Dataset describes real estate sale prices for recent property sales in the city. A separate table describes codes for different type of sales. Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=31); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/housing/property-sales/collection.json)."
 contact:
   name: "Chris Holmes"
   email: "cholmes@9eo.org"

@@ -17,7 +17,7 @@ Full schema: `table:columns` in collection.json.
 
 ## Links
 
-- [View on the data browser](https://cholmes.github.io/stlouis-data-browser/#/government/zip-codes/collection.json) — map, styles, legends, downloads
+- [View on the data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/government/zip-codes/collection.json) — map, styles, legends, downloads
 - [Browse on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror/government/zip-codes/) — rendered README and file listing
 - [Source dataset](https://maps8.stlouis-mo.gov/arcgis/rest/services/STLOUIS/BOUNDARIES/MapServer) on the City of St. Louis open data portal
 

@@ -1,5 +1,5 @@
 title: "City Boundary"
-description: "St. Louis City limits Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=67); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/urban-development-and-planning/city-boundary/collection.json)."
+description: "St. Louis City limits Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=67); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/urban-development-and-planning/city-boundary/collection.json)."
 contact:
   name: "Chris Holmes"
   email: "cholmes@9eo.org"

@@ -1,0 +1,66 @@
+{
+  "version": 8,
+  "name": "Weekday trips per route",
+  "metadata": {
+    "description": "Trips scheduled on the reference weekday, pale green to dark. The lavender lines are the four route-directions at zero: Metro publishes the MetroLink Blue and Red lines as two route records each, one per schedule period, and only one period covers the reference date."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../transit-routes.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "transit-routes-legend",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "transit-routes",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "get",
+            "weekday_trips"
+          ],
+          "#d7d2e6",
+          1,
+          "#cfe3b8",
+          20,
+          "#7fb356",
+          30,
+          "#538400",
+          40,
+          "#1f5c12"
+        ],
+        "fill-opacity": 0
+      }
+    },
+    {
+      "id": "line",
+      "type": "line",
+      "source": "data",
+      "source-layer": "transit-routes",
+      "paint": {
+        "line-color": [
+          "step",
+          [
+            "get",
+            "weekday_trips"
+          ],
+          "#d7d2e6",
+          1,
+          "#cfe3b8",
+          20,
+          "#7fb356",
+          30,
+          "#538400",
+          40,
+          "#1f5c12"
+        ],
+        "line-width": 2.4,
+        "line-opacity": 1.0
+      }
+    }
+  ]
+}

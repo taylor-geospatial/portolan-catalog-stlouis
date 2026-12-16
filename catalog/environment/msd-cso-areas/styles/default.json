@@ -1,0 +1,37 @@
+{
+  "version": 8,
+  "name": "MSD Combined Sewer Overflow Area",
+  "metadata": {
+    "description": "The combined-sewer extent of the Metropolitan St. Louis Sewer District, one polygon selected from Missouri DNR's statewide CSO_Areas service (the other four features are other Missouri jurisdictions, not mirrored here)."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../msd-cso-areas.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "fill",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "msd-cso-areas",
+      "paint": {
+        "fill-color": "#6a4c93",
+        "fill-opacity": 0.3,
+        "fill-outline-color": "#432a63"
+      }
+    },
+    {
+      "id": "line",
+      "type": "line",
+      "source": "data",
+      "source-layer": "msd-cso-areas",
+      "paint": {
+        "line-color": "#432a63",
+        "line-width": 2.0,
+        "line-opacity": 1.0
+      }
+    }
+  ]
+}

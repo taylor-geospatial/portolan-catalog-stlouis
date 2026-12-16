@@ -1,0 +1,30 @@
+{
+  "version": 8,
+  "name": "Dashed context line",
+  "metadata": {
+    "description": "For overlay on other layers without obscuring them."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../msd-cso-areas.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "line",
+      "type": "line",
+      "source": "data",
+      "source-layer": "msd-cso-areas",
+      "paint": {
+        "line-color": "#432a63",
+        "line-width": 2.0,
+        "line-opacity": 1.0,
+        "line-dasharray": [
+          3,
+          2
+        ]
+      }
+    }
+  ]
+}

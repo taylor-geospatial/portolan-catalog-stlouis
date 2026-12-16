@@ -1,5 +1,5 @@
 title: "City Trees (Planting Sites)"
-description: "All mapped planting sites within the city for tree plantings managed by the Forestry Division. Street tree planting sites are re-used, while park tree sites tend not to be. This data contains vacant sites, as well. Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=121); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/environment/city-trees/collection.json)."
+description: "All mapped planting sites within the city for tree plantings managed by the Forestry Division. Street tree planting sites are re-used, while park tree sites tend not to be. This data contains vacant sites, as well. Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=121); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/environment/city-trees/collection.json)."
 contact:
   name: "Chris Holmes"
   email: "cholmes@9eo.org"

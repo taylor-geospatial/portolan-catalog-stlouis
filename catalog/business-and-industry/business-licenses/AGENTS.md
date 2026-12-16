@@ -17,7 +17,7 @@ Full schema: `table:columns` in collection.json.
 
 ## Links
 
-- [View on the data browser](https://cholmes.github.io/stlouis-data-browser/#/business-and-industry/business-licenses/collection.json) — map, styles, legends, downloads
+- [View on the data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/business-and-industry/business-licenses/collection.json) — map, styles, legends, downloads
 - [Browse on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror/business-and-industry/business-licenses/) — rendered README and file listing
 - [Source dataset](https://maps8.stlouis-mo.gov/arcgis/rest/services/SLDC/Business_Licenses_as_of_October_2025/FeatureServer) on the City of St. Louis open data portal
 

@@ -1,12 +1,25 @@
 # Generated data artifacts — regenerable from staging sources, never committed
 catalog/**/*.parquet
 catalog/**/*.pmtiles
+# environment/canopy-height-2020's COG: 232 MB, rebuilt by
+# tools/build_canopy_height.py from the Meta/WRI tiles on S3.
+catalog/**/*.tif
+# `portolan add --pmtiles` (CLI 0.10) also writes its own <id>.thumb.jpg.
+# This catalog's thumbnails are thumbnail.png from tools/make_thumbnails.sh,
+# so the CLI's jpg is a build by-product; finalize_stac.py drops the asset
+# entry that goes with it.
+catalog/**/*.thumb.jpg
 
 # Downloaded source data
 staging/*/data/
 # National census downloads (ACS .dat, LODES gz, CB zips) — a 1.4 GB cache
 # that tools/fetch_census.py re-downloads on demand
 staging/census-cache/
+# Metro Transit's GTFS archive and its unpacked CSVs, re-downloaded on
+# demand by tools/fetch_gtfs.py. The snapshot's identity (ETag, sha2-256,
+# service window, reference weekday) is committed instead, in each transit
+# collection's .portolan/metadata.yaml and AGENTS.md.
+staging/gtfs-cache/
 
 # Secrets
 .env

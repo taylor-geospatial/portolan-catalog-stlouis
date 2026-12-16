@@ -1,5 +1,5 @@
 title: "November 2024 Election Results by Precinct"
-description: "This is the detailed vote extract (dve) from the November 5, 2024, General Municipal Election for the City of St. Louis. Mirrored from [the city's open data portal](https://stlcity.maps.arcgis.com/home/item.html?id=6e72fa855cd445f7af37d79615f602d0); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/government/election-results-nov-2024/collection.json)."
+description: "This is the detailed vote extract (dve) from the November 5, 2024, General Municipal Election for the City of St. Louis. Mirrored from [the city's open data portal](https://stlcity.maps.arcgis.com/home/item.html?id=6e72fa855cd445f7af37d79615f602d0); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/government/election-results-nov-2024/collection.json)."
 contact:
   name: "Chris Holmes"
   email: "cholmes@9eo.org"

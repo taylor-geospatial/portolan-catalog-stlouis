@@ -1,0 +1,41 @@
+{
+  "spec_version": "1.0.0",
+  "current_version": "1.0.0",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "created": "2026-12-12T12:42:52.217606Z",
+      "breaking": false,
+      "assets": {
+        "transit-routes.parquet": {
+          "sha256": "c0fdd7088fbfeed0d98e08f71cc83b219eff36404f0cfd4a98cdb09d3507b5fc",
+          "size_bytes": 398481,
+          "href": "transportation-infrastructure-and-utilities/transit-routes/transit-routes.parquet",
+          "source_path": "transit-routes.parquet",
+          "source_mtime": 1797079343.7608654,
+          "mtime": 1797079343.7608654,
+          "feature_count": 122,
+          "schema_fingerprint": "ccd25896a82b53c1"
+        },
+        "transit-routes.pmtiles": {
+          "sha256": "fd87cfbd779c3d8b51ae5554536e5c7072266a6b32d774b83ccc47d405f3eb3e",
+          "size_bytes": 227329,
+          "href": "transportation-infrastructure-and-utilities/transit-routes/transit-routes.pmtiles",
+          "mtime": 1797079372.0813904
+        },
+        "transit-routes.thumb.jpg": {
+          "sha256": "6899bbd0bd62e9897e9b7adb7327688f05e54c6458c45a79d42624f75374184f",
+          "size_bytes": 21233,
+          "href": "transportation-infrastructure-and-utilities/transit-routes/transit-routes.thumb.jpg",
+          "mtime": 1797079372.1598036
+        }
+      },
+      "changes": [
+        "transit-routes.parquet",
+        "transit-routes.pmtiles",
+        "transit-routes.thumb.jpg"
+      ],
+      "message": "Generated PMTiles and thumbnail: transit-routes.pmtiles, transit-routes.thumb.jpg"
+    }
+  ]
+}

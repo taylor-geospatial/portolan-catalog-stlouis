@@ -1,0 +1,26 @@
+{
+  "version": 8,
+  "name": "All inspected parcels",
+  "metadata": {
+    "description": "Every joined parcel in one color, for overlays."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../building-inspections.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "fill",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "building-inspections",
+      "paint": {
+        "fill-color": "#1e526b",
+        "fill-opacity": 0.55,
+        "fill-outline-color": "#ffffff00"
+      }
+    }
+  ]
+}

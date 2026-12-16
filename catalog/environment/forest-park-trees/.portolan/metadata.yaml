@@ -1,5 +1,5 @@
 title: "Forest Park Trees"
-description: "Forest Park Trees data Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=123); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/environment/forest-park-trees/collection.json)."
+description: "Forest Park Trees data Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=123); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/environment/forest-park-trees/collection.json)."
 contact:
   name: "Chris Holmes"
   email: "cholmes@9eo.org"

@@ -2,7 +2,7 @@
   "type": "Collection",
   "id": "environment/overture-land",
   "stac_version": "1.1.0",
-  "description": "Land features from the Overture base theme: representations of physical land surfaces, sourced from OpenStreetMap \u2014 global land derived from the inverse of OSM coastlines, plus translations of OSM `natural` tags (forests, grass, sand, wetlands, peaks, and more), classified by `subtype` and `class`. Overture documents this data well: the [base theme guide](https://docs.overturemaps.org/guides/base/) covers what the theme models, how Overture builds it, and how to query it, and the schema reference gives every field of its feature type \u2014 [`land`](https://docs.overturemaps.org/schema/reference/base/land/).\n\nUnlike everything else in this catalog, this is **not** City of St. Louis data: it comes from the [Overture Maps Foundation](https://overturemaps.org/), a collaborative project building open, interoperable map data for the world. This collection is a St. Louis extract of that global dataset \u2014 everything inside the city's bounding box, which also takes in the Illinois shore of the Mississippi (East St. Louis, Cahokia Heights) \u2014 included here to demonstrate how a city's open-data catalog can blend in other St. Louis-relevant open data alongside the city's own. The GeoParquet was extracted from Overture release 2026-07-22.0. The map tiles reference Overture's own global PMTiles for release 2026-11-18.0 \u2014 the tiles behind [explore.overturemaps.org](https://explore.overturemaps.org/) \u2014 because Overture removes older tile builds from its bucket. The map can therefore show slightly newer features than the extract.",
+  "description": "Land features from the Overture base theme: representations of physical land surfaces, sourced from OpenStreetMap \u2014 global land derived from the inverse of OSM coastlines, plus translations of OSM `natural` tags (forests, grass, sand, wetlands, peaks, and more), classified by `subtype` and `class`. Overture documents this data well: the [base theme guide](https://docs.overturemaps.org/guides/base/) covers what the theme models, how Overture builds it, and how to query it, and the schema reference gives every field of its feature type \u2014 [`land`](https://docs.overturemaps.org/schema/reference/base/land/).\n\nUnlike everything else in this catalog, this is **not** City of St. Louis data: it comes from the [Overture Maps Foundation](https://overturemaps.org/), a collaborative project building open, interoperable map data for the world. This collection is a St. Louis extract of that global dataset \u2014 everything inside the city's bounding box, which also takes in the Illinois shore of the Mississippi (East St. Louis, Cahokia Heights) \u2014 included here to demonstrate how a city's open-data catalog can blend in other St. Louis-relevant open data alongside the city's own. The GeoParquet was extracted from Overture release 2026-11-18.0, and the map tiles reference Overture's own global PMTiles for that same release \u2014 the tiles behind [explore.overturemaps.org](https://explore.overturemaps.org/).",
   "links": [
     {
       "rel": "root",
@@ -48,9 +48,9 @@
     },
     {
       "rel": "via",
-      "href": "s3://overturemaps-us-west-2/release/2026-07-22.0/theme=base/",
+      "href": "s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/",
       "type": "text/html",
-      "title": "Overture release 2026-07-22.0 GeoParquet (theme=base) on S3"
+      "title": "Overture release 2026-11-18.0 GeoParquet (theme=base) on S3"
     },
     {
       "rel": "pmtiles",
@@ -68,8 +68,8 @@
     "https://stac-extensions.github.io/themes/v1.0.0/schema.json",
     "https://stac-extensions.github.io/web-map-links/v1.3.0/schema.json"
   ],
-  "geoparquet:feature_count": 64469,
-  "table:row_count": 64469,
+  "geoparquet:feature_count": 69028,
+  "table:row_count": 69028,
   "table:primary_geometry": "geometry",
   "table:columns": [
     {
@@ -94,7 +94,7 @@
     },
     {
       "name": "sources",
-      "type": "list<element: struct<property: string, dataset: string, license: string, record_id: string, update_time: string, confidence: double, between: list<element: double>>>",
+      "type": "list<element: struct<property: string, dataset: string, license: string, record_id: string, update_time: string, confidence: double, between: list<element: double>, provider: string, resource: string, version: string>>",
       "description": "Per-property provenance. An array of source records, each naming the `property` it covers in JSON Pointer notation plus the source `dataset`, its `license` (an SPDX identifier where one is available; null means contact the data provider for terms), the `record_id` used, an `update_time`, and for ML-derived data a `confidence`. Every feature carries a root-level entry that is the default source for any property without a more specific one. Schema reference: [sources](https://docs.overturemaps.org/schema/reference/common/sources/)."
     },
     {
@@ -140,85 +140,7 @@
   ],
   "portolan:total_size_bytes": 5870517,
   "portolan:asset_count": 1,
-  "title": "Overture Land",
-  "extent": {
-    "spatial": {
-      "bbox": [
-        [
-          -90.32051856117901,
-          38.53199630293254,
-          -90.16630892212817,
-          38.77434671879855
-        ]
-      ]
-    },
-    "temporal": {
-      "interval": [
-        [
-          "2026-07-22T00:00:00Z",
-          "2026-07-22T00:00:00Z"
-        ]
-      ]
-    }
-  },
-  "license": "ODbL-1.0",
-  "assets": {
-    "overture-land": {
-      "href": "./overture-land.parquet",
-      "type": "application/vnd.apache.parquet",
-      "file:size": 5870517,
-      "file:checksum": "12206b1dcfcad0cb57b260b80bebc142b3cb825b3786c0e0f7eec48490cdf9c4bbd8",
-      "roles": [
-        "data"
-      ],
-      "title": "Overture Land (GeoParquet)",
-      "description": "St. Louis bounding-box extract of this Overture theme's release GeoParquet, geometries clipped to the box."
-    },
-    "overture-land-tiles": {
-      "href": "https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/2026-11-18.0/base.pmtiles",
-      "type": "application/vnd.pmtiles",
-      "roles": [
-        "visual"
-      ],
-      "title": "Overture base theme (PMTiles, global)",
-      "description": "Overture's global vector tiles for the base theme, release 2026-11-18.0 \u2014 newer than the 2026-07-22.0 GeoParquet extract, because Overture removes older tile builds from its bucket. Served from the Overture Maps Foundation's public bucket, not from this mirror, and not clipped to St. Louis. The styles select this collection's layers (land) from them."
-    },
-    "styles/default": {
-      "href": "./styles/default.json",
-      "type": "application/vnd.mapbox.style+json",
-      "roles": [
-        "default",
-        "style"
-      ],
-      "title": "Land by subtype",
-      "description": "Physical land surfaces from OSM natural tags \u2014 forest, shrub, grass, sand, rock, wetland as polygons, and 61,000 individual trees as green points. The trees live at z13+ in the tiles \u2014 zoom in to see them.",
-      "file:size": 3227,
-      "file:checksum": "12207438c79f8f07768ab62953eee066093cec96366408013cbaf2ad75f421707102"
-    },
-    "styles/style-trees": {
-      "href": "./styles/style-trees.json",
-      "type": "application/vnd.mapbox.style+json",
-      "roles": [
-        "style"
-      ],
-      "title": "Trees",
-      "description": "Only the trees \u2014 every individually mapped tree in the box as a green point, OSM's answer to the city's Forestry inventory.",
-      "file:size": 1126,
-      "file:checksum": "122041655ba3819df5b341434d2510c9717ee1f9e8e2de5ee36de6d4a9feac5f5080"
-    },
-    "thumbnail": {
-      "href": "./thumbnail.png",
-      "type": "image/png",
-      "roles": [
-        "thumbnail"
-      ],
-      "title": "Overture Land rendered with the default style",
-      "file:size": 431926,
-      "file:checksum": "122080a3f79365bbdad3ecb328f2698c7330e64e0161f0b8732dbc5eb8aafabf7c4c",
-      "description": "The default style rendered over the collection's extent, for catalog browsing."
-    }
-  },
-  "updated": "2026-08-14T11:21:05+00:00",
+  "updated": "2026-12-12T14:47:51+00:00",
   "themes": [
     {
       "scheme": "https://www.stlouis-mo.gov/data/topics/",
@@ -239,6 +161,34 @@
       ]
     }
   ],
+  "geoparquet:geometry_types": [
+    "LineString",
+    "MultiPolygon",
+    "Point",
+    "Polygon"
+  ],
+  "title": "Overture Land",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -90.32051856117901,
+          38.53199630293254,
+          -90.16630892212817,
+          38.77434671879855
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2026-11-18T00:00:00Z",
+          "2026-11-18T00:00:00Z"
+        ]
+      ]
+    }
+  },
+  "license": "ODbL-1.0",
   "keywords": [
     "overture",
     "Overture Maps Foundation",
@@ -259,13 +209,63 @@
       "roles": [
         "host"
       ],
-      "url": "https://github.com/cholmes/portolan-catalog-stlouis"
+      "url": "https://github.com/taylor-geospatial/portolan-catalog-stlouis"
     }
   ],
-  "geoparquet:geometry_types": [
-    "LineString",
-    "MultiPolygon",
-    "Point",
-    "Polygon"
-  ]
+  "assets": {
+    "overture-land": {
+      "href": "./overture-land.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Overture Land (GeoParquet)",
+      "description": "St. Louis bounding-box extract of this Overture theme's release GeoParquet, geometries clipped to the box.",
+      "file:size": 6262401,
+      "file:checksum": "12209411d3404c3ea8018c6869baa3d789a5fad21e466bdb3655b5ab57a2758777bd",
+      "roles": [
+        "data"
+      ]
+    },
+    "overture-land-tiles": {
+      "href": "https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/2026-11-18.0/base.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "roles": [
+        "visual"
+      ],
+      "title": "Overture base theme (PMTiles, global)",
+      "description": "Overture's global vector tiles for the base theme, release 2026-11-18.0 \u2014 the same release the GeoParquet extract above comes from. Served from the Overture Maps Foundation's public bucket, not from this mirror, and not clipped to St. Louis. The styles select this collection's layers (land) from them."
+    },
+    "styles/default": {
+      "href": "./styles/default.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "Land by subtype",
+      "description": "Physical land surfaces from OSM natural tags \u2014 forest, shrub, grass, sand, rock, wetland as polygons, and 61,000 individual trees as green points. The trees live at z13+ in the tiles \u2014 zoom in to see them.",
+      "file:size": 3227,
+      "file:checksum": "12207438c79f8f07768ab62953eee066093cec96366408013cbaf2ad75f421707102",
+      "roles": [
+        "default",
+        "style"
+      ]
+    },
+    "styles/style-trees": {
+      "href": "./styles/style-trees.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "Trees",
+      "description": "Only the trees \u2014 every individually mapped tree in the box as a green point, OSM's answer to the city's Forestry inventory.",
+      "file:size": 1126,
+      "file:checksum": "122041655ba3819df5b341434d2510c9717ee1f9e8e2de5ee36de6d4a9feac5f5080",
+      "roles": [
+        "style"
+      ]
+    },
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "title": "Overture Land rendered with the default style",
+      "description": "The default style rendered over the collection's extent, for catalog browsing.",
+      "file:size": 431926,
+      "file:checksum": "122080a3f79365bbdad3ecb328f2698c7330e64e0161f0b8732dbc5eb8aafabf7c4c",
+      "roles": [
+        "thumbnail"
+      ]
+    }
+  }
 }

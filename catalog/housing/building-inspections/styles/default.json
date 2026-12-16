@@ -1,0 +1,98 @@
+{
+  "version": 8,
+  "name": "complaint-based inspection by current status",
+  "metadata": {
+    "description": "Parcels with a complaint-based inspection in this rolling ~30-day feed, colored by the city's current status for it (joined to the parcels layer on HANDLE; a parcel appears once per inspection record) \u2014 not a historical log."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../building-inspections.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "building-inspections-legend",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "building-inspections",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "CurrentResult"
+          ],
+          "",
+          "#9aa3a8",
+          "Violation Letter",
+          "#e89d07",
+          "Notice to Secure",
+          "#e2a76f",
+          "Structural Condemnation",
+          "#c03221",
+          "Condemned for Occupancy",
+          "#c03221",
+          "Abated",
+          "#538400",
+          "Complied",
+          "#538400",
+          "Closed : User Error",
+          "#538400",
+          "Certificate Issued",
+          "#538400",
+          "Certificate Issued w/Minor Violations",
+          "#8fbdd6",
+          "Certificate Denial Letter - Major Violations",
+          "#c03221",
+          "Abandoned",
+          "#9aa3a8",
+          "#9aa3a8"
+        ],
+        "fill-opacity": 0
+      }
+    },
+    {
+      "id": "fill",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "building-inspections",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "CurrentResult"
+          ],
+          "",
+          "#9aa3a8",
+          "Violation Letter",
+          "#e89d07",
+          "Notice to Secure",
+          "#e2a76f",
+          "Structural Condemnation",
+          "#c03221",
+          "Condemned for Occupancy",
+          "#c03221",
+          "Abated",
+          "#538400",
+          "Complied",
+          "#538400",
+          "Closed : User Error",
+          "#538400",
+          "Certificate Issued",
+          "#538400",
+          "Certificate Issued w/Minor Violations",
+          "#8fbdd6",
+          "Certificate Denial Letter - Major Violations",
+          "#c03221",
+          "Abandoned",
+          "#9aa3a8",
+          "#9aa3a8"
+        ],
+        "fill-opacity": 0.75,
+        "fill-outline-color": "#ffffff00"
+      }
+    }
+  ]
+}

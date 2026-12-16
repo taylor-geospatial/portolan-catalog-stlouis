@@ -32,7 +32,7 @@ address matches parcel situs addresses (fuzzy).
 
 ## Links
 
-- [View on the data browser](https://cholmes.github.io/stlouis-data-browser/#/health/lead-service-lines/collection.json) — map, styles, legends, downloads
+- [View on the data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/health/lead-service-lines/collection.json) — map, styles, legends, downloads
 - [Browse on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror/health/lead-service-lines/) — rendered README and file listing
 - [Source dataset](https://stlcity.maps.arcgis.com/home/item.html?id=80c69343cc2d418fb1796a342a863aac) on the City of St. Louis open data portal
 

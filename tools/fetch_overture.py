@@ -18,6 +18,7 @@ Usage: python3 tools/fetch_overture.py [collection-id ...]   (default: all
 overture collections). Normally invoked via tools/fetch.py.
 """
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -65,9 +66,23 @@ def fetch_overture(coll_id: str, src: dict) -> dict:
     tag = len(src["types"]) > 1
     selects = " UNION ALL BY NAME ".join(
         type_select(src["theme"], t, tag) for t in src["types"])
+    # This is the heaviest read in the repo: a global-release DuckDB scan
+    # filtered to one bbox. On the rails cluster it runs under sbatch with
+    # DuckDB's spill directory pointed at the job's node-local NVMe
+    # ($DUCKDB_TEMP_DIR) rather than the shared-NFS default, and its memory
+    # budget capped below the job's --mem so cgroup page-cache charge from
+    # the scan doesn't push the process over the limit on its own (see
+    # CLAUDE.md "Page cache counts against your job's memory cap").
+    pragmas = []
+    tmp_dir = os.environ.get("DUCKDB_TEMP_DIR")
+    if tmp_dir:
+        pragmas.append(f"SET temp_directory='{tmp_dir}';")
+    mem_limit = os.environ.get("DUCKDB_MEMORY_LIMIT")
+    if mem_limit:
+        pragmas.append(f"SET memory_limit='{mem_limit}';")
     sql = (
         "INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs; "
-        "SET s3_region='us-west-2'; "
+        "SET s3_region='us-west-2'; " + " ".join(pragmas) +
         f"COPY ({selects}) TO '{out}' "
         "(FORMAT PARQUET, COMPRESSION ZSTD, ROW_GROUP_SIZE 20000)"
     )

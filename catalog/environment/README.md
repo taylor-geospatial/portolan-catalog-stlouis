@@ -6,6 +6,10 @@ Waste, Recycling, Sustainability, Hazardous Materials
 
 ## Collections
 
+### [Tree Canopy Height 2020 (1 m)](canopy-height-2020/README.md)
+
+Canopy height over the City of St.
+
 ### [City Trees (Planting Sites)](city-trees/README.md)
 
 All mapped planting sites within the city for tree plantings managed by the Forestry Division.
@@ -21,6 +25,10 @@ Floodplain areas for the City of St.
 ### [Forest Park Trees](forest-park-trees/README.md)
 
 Forest Park Trees data
+
+### [MSD Combined Sewer Overflow Areas](msd-cso-areas/README.md)
+
+There are five areas in Missouri that have an operational combined sewer system.
 
 ### [Overture Land](overture-land/README.md)
 
@@ -38,11 +46,11 @@ Water features from the Overture base theme: ocean and inland water bodies, sour
 
 **Spatial Extent**
 
-- West: -90.3205, South: 38.5319, East: -90.1663, North: 38.7744
+- West: -90.3624, South: 38.3500, East: -90.0000, North: 38.8226
 
 **Temporal Extent**
 
-- 2026-07-22 to 2026-07-22
+- 2019-04-10 to 2026-11-18
 
 ---
 

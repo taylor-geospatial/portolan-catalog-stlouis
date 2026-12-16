@@ -1,6 +1,6 @@
 # Parking Meters
 
-Parking meters from the Streets Division parking services map. Mirrored from [the city's open data portal](https://maps8.stlouis-mo.gov/arcgis/rest/services/STREETS/ParkingServices/MapServer); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/transportation-infrastructure-and-utilities/parking-meters/collection.json).
+Parking meters from the Streets Division parking services map. Mirrored from [the city's open data portal](https://maps8.stlouis-mo.gov/arcgis/rest/services/STREETS/ParkingServices/MapServer); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/transportation-infrastructure-and-utilities/parking-meters/collection.json).
 
 ![st-louis](https://img.shields.io/badge/st--louis-blue) ![missouri](https://img.shields.io/badge/missouri-blue) ![open-data](https://img.shields.io/badge/open--data-blue) ![parking](https://img.shields.io/badge/parking-blue) ![meters](https://img.shields.io/badge/meters-blue)
 

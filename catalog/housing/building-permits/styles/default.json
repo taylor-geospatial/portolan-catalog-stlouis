@@ -1,0 +1,77 @@
+{
+  "version": 8,
+  "name": "Building permits by neighborhood",
+  "metadata": {
+    "description": "Building permits aggregated to neighborhoods \u2014 the portal's only distribution for this dataset is this pre-aggregated dashboard table, scraped verbatim: total permit count per neighborhood, 2021-2026."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../building-permits.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "building-permits-legend",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "building-permits",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "get",
+            "TotalNumber"
+          ],
+          "#eef3f6",
+          50,
+          "#c6dbe8",
+          150,
+          "#8fbdd6",
+          400,
+          "#5591b5",
+          1000,
+          "#174054"
+        ],
+        "fill-opacity": 0
+      }
+    },
+    {
+      "id": "fill",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "building-permits",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "get",
+            "TotalNumber"
+          ],
+          "#eef3f6",
+          50,
+          "#c6dbe8",
+          150,
+          "#8fbdd6",
+          400,
+          "#5591b5",
+          1000,
+          "#174054"
+        ],
+        "fill-opacity": 0.75,
+        "fill-outline-color": "#FFFFFF"
+      }
+    },
+    {
+      "id": "line",
+      "type": "line",
+      "source": "data",
+      "source-layer": "building-permits",
+      "paint": {
+        "line-color": "#FFFFFF",
+        "line-width": 0.8,
+        "line-opacity": 1.0
+      }
+    }
+  ]
+}

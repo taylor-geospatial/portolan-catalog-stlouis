@@ -1,6 +1,6 @@
 # Plumbing Permits
 
-Plumbing permit information by property type, year, neighborhood, ward, and project type. Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=53); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/housing/plumbing-permits/collection.json).
+Plumbing permit information by property type, year, neighborhood, ward, and project type. Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=53); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/housing/plumbing-permits/collection.json).
 
 ![st-louis](https://img.shields.io/badge/st--louis-blue) ![missouri](https://img.shields.io/badge/missouri-blue) ![open-data](https://img.shields.io/badge/open--data-blue) ![plumbing](https://img.shields.io/badge/plumbing-blue) ![permits](https://img.shields.io/badge/permits-blue)
 

@@ -307,6 +307,183 @@ def assemble(coll_id: str) -> dict:
         return {"rows": int(n), "tabular": True,
                 "source_file": f"{len(list(norm.glob('*.csv')))} yearly CSVs merged"}
 
+    # Tornado Assistance (FEMA DR-4877 IHP registrations): curate OpenFEMA's
+    # ~100-field schema down to the analytically useful columns (see the long
+    # sources.py comment for the full rationale) and decode the two coded
+    # text columns using FEMA's own data dictionary
+    # (fema.gov/openfema-data-page/individuals-and-households-program-valid-
+    # registrations-v2) rather than shipping bare codes. No PII: the public
+    # registrations feed carries no applicant name/address — city/zip and a
+    # block-group-level geocode are the finest location on offer, and FEMA's
+    # own dictionary confirms every kept field is a count, amount, flag, or
+    # coded category, never free text.
+    if coll_id == "tornado-assistance":
+        raw = STAGING / coll_id / "data" / "tornado-assistance.jsonl"
+        run(["duckdb", "-c", f"""
+            COPY (
+              SELECT
+                id, disasterNumber,
+                -- A naive TIMESTAMP cast of an ISO "...Z" string silently
+                -- applies the session's local time zone (measured
+                -- 2026-12-13 on this host: America/Chicago, shifting the
+                -- one declarationDate 5 hours into the *previous* day).
+                -- Cast through TIMESTAMPTZ -> UTC wall clock instead.
+                TRY_CAST(declarationDate AS TIMESTAMPTZ) AT TIME ZONE 'UTC'
+                  AS declarationDate,
+                county, fips, censusGeoid, censusYear,
+                damagedCity, damagedZipCode, grossIncome,
+                ownRent,
+                CASE ownRent WHEN 'O' THEN 'Owner' WHEN 'R' THEN 'Renter'
+                     ELSE NULL END AS ownRent_desc,
+                residenceType,
+                CASE residenceType
+                  WHEN 'A' THEN 'Apartment' WHEN 'B' THEN 'Boat'
+                  WHEN 'C' THEN 'Condo' WHEN 'H' THEN 'House/Duplex'
+                  WHEN 'M' THEN 'Mobile Home' WHEN 'N' THEN 'Non-Traditional'
+                  WHEN 'O' THEN 'Other' WHEN 'TH' THEN 'Townhouse'
+                  WHEN 'T' THEN 'Travel Trailer'
+                  WHEN 'ALF' THEN 'Assisted Living Facility'
+                  WHEN 'MIL' THEN 'Military Housing'
+                  WHEN 'CD' THEN 'College Dorm'
+                  WHEN 'CF' THEN 'Correctional Facility'
+                  ELSE NULL END AS residenceType_desc,
+                homeOwnersInsurance, floodInsurance,
+                ihpEligible, ihpAmount, haAmount, onaAmount,
+                habitabilityRepairsRequired, destroyed,
+                roofDamage, rpfvl, ppfvl,
+                rentalAssistanceEligible, rentalAssistanceAmount,
+                tsaCheckedIn
+              FROM read_json_auto('{raw}')
+            ) TO '{out}' (FORMAT PARQUET, COMPRESSION ZSTD, ROW_GROUP_SIZE 20000)
+        """])
+        n = subprocess.run(
+            ["duckdb", "-noheader", "-list", "-c", f"SELECT count(*) FROM '{out}'"],
+            capture_output=True, text=True).stdout.strip()
+        return {"rows": int(n), "tabular": True,
+                "source_file": str(raw.relative_to(ROOT))}
+
+    # Mortgage Lending (HMDA LAR): merge the four filing-year CSVs (2022-2025,
+    # chosen for Census-tract-vintage consistency with acs-tracts — see
+    # sources.py) and curate the public LAR's 99-column schema down to the
+    # equity-relevant subset: derived single-category race/ethnicity/sex,
+    # the loan/application action and its decode, denial reasons, loan and
+    # tract economics. No applicant-identifying fields exist in the public
+    # LAR at all.
+    if coll_id == "mortgage-lending":
+        data = STAGING / coll_id / "data"
+        cols = ("activity_year, lei, state_code, county_code, census_tract, "
+               "conforming_loan_limit, derived_loan_product_type, "
+               "derived_dwelling_category, derived_ethnicity, derived_race, "
+               "derived_sex, action_taken, "
+               "CASE action_taken "
+               "  WHEN '1' THEN 'Loan originated' "
+               "  WHEN '2' THEN 'Application approved but not accepted' "
+               "  WHEN '3' THEN 'Application denied' "
+               "  WHEN '4' THEN 'Application withdrawn by applicant' "
+               "  WHEN '5' THEN 'File closed for incompleteness' "
+               "  WHEN '6' THEN 'Purchased loan' "
+               "  WHEN '7' THEN 'Preapproval request denied' "
+               "  WHEN '8' THEN 'Preapproval request approved but not accepted' "
+               "  ELSE NULL END AS action_taken_desc, "
+               "purchaser_type, preapproval, loan_type, loan_purpose, "
+               "lien_status, loan_amount, loan_to_value_ratio, interest_rate, "
+               "rate_spread, hoepa_status, property_value, occupancy_type, "
+               "income, debt_to_income_ratio, applicant_age, "
+               "\"co-applicant_age\", applicant_age_above_62, "
+               "\"denial_reason-1\", \"denial_reason-2\", \"denial_reason-3\", "
+               "\"denial_reason-4\", tract_population, "
+               "tract_minority_population_percent, "
+               "ffiec_msa_md_median_family_income, "
+               "tract_to_msa_income_percentage, tract_owner_occupied_units, "
+               "tract_one_to_four_family_homes")
+        run(["duckdb", "-c", f"""
+            COPY (
+              SELECT {cols}
+              FROM read_csv('{data}/*.csv', union_by_name=true, all_varchar=true)
+            ) TO '{out}' (FORMAT PARQUET, COMPRESSION ZSTD, ROW_GROUP_SIZE 20000)
+        """])
+        n = subprocess.run(
+            ["duckdb", "-noheader", "-list", "-c", f"SELECT count(*) FROM '{out}'"],
+            capture_output=True, text=True).stdout.strip()
+        return {"rows": int(n), "tabular": True,
+                "source_file": f"{len(list(data.glob('*.csv')))} yearly CSVs merged"}
+
+    # Demolition permits: the city publishes no bulk file for this dataset,
+    # only the live stlcitypermits.com feed (a ~30-day snapshot of
+    # pending/recent applications — see sources.py). One JSON array, straight
+    # to tabular parquet; the join to parcels (ProjectHandle -> HANDLE) is
+    # what gives it a map layer (tools/make_joined_pmtiles.py).
+    if coll_id == "demolition-permits":
+        data = STAGING / coll_id / "data"
+        raw = data / src_def["url"].rsplit("/", 1)[-1]
+        run(["duckdb", "-c",
+             f"COPY (SELECT * FROM read_json_auto('{raw}')) TO '{out}' "
+             "(FORMAT PARQUET, COMPRESSION ZSTD, ROW_GROUP_SIZE 20000)"])
+        n = subprocess.run(
+            ["duckdb", "-noheader", "-list", "-c", f"SELECT count(*) FROM '{out}'"],
+            capture_output=True, text=True).stdout.strip()
+        return {"rows": int(n), "tabular": True,
+                "source_file": "stlcitypermits.com live API (JSON)"}
+
+    # Building inspections / housing conservation inspections: same shape as
+    # demolition-permits above — one JSON array from the live stlcitypermits
+    # API, straight to tabular parquet. Both are rolling ~30-day snapshots
+    # (see sources.py); the join to parcels (ProjectHandle -> HANDLE) is what
+    # gives them a map layer (tools/make_joined_pmtiles.py).
+    if coll_id in ("building-inspections", "housing-conservation-inspections"):
+        data = STAGING / coll_id / "data"
+        raw = data / src_def["url"].rsplit("/", 1)[-1]
+        run(["duckdb", "-c",
+             f"COPY (SELECT * FROM read_json_auto('{raw}')) TO '{out}' "
+             "(FORMAT PARQUET, COMPRESSION ZSTD, ROW_GROUP_SIZE 20000)"])
+        n = subprocess.run(
+            ["duckdb", "-noheader", "-list", "-c", f"SELECT count(*) FROM '{out}'"],
+            capture_output=True, text=True).stdout.strip()
+        return {"rows": int(n), "tabular": True,
+                "source_file": "stlcitypermits.com live API (JSON)"}
+
+    # Vacant buildings: the only working distribution, GetVacantBuildingOverview,
+    # answers a JSON *object* keyed by parcel handle (not an array of rows like
+    # every other stlcitypermits feed here) — {"<handle>": {mo, vmin, vmaj,
+    # csb, unpd}, ...}. Promote each key to a ParcelHandle column before
+    # writing rows, so the result is an ordinary table the rest of the
+    # pipeline can treat like any other (joins to parcels on ParcelHandle ->
+    # HANDLE, tools/make_joined_pmtiles.py).
+    if coll_id == "vacant-buildings":
+        import json as _json
+        data = STAGING / coll_id / "data"
+        raw = data / src_def["url"].rsplit("/", 1)[-1]
+        obj = _json.loads(raw.read_text())
+        jl = data / "vacant-buildings-rows.jsonl"
+        with open(jl, "w") as f:
+            for handle, rec in obj.items():
+                f.write(_json.dumps({"ParcelHandle": handle, **rec}) + "\n")
+        run(["duckdb", "-c",
+             f"COPY (SELECT * FROM read_json_auto('{jl}')) TO '{out}' "
+             "(FORMAT PARQUET, COMPRESSION ZSTD, ROW_GROUP_SIZE 20000)"])
+        n = subprocess.run(
+            ["duckdb", "-noheader", "-list", "-c", f"SELECT count(*) FROM '{out}'"],
+            capture_output=True, text=True).stdout.strip()
+        return {"rows": int(n), "tabular": True,
+                "source_file": "stlcitypermits.com live API (JSON object "
+                               "keyed by parcel handle, promoted to rows)"}
+
+    # Building permits: the portal has no bulk file or API at all for this
+    # dataset (see sources.py) — the fetch step scraped the portal's own
+    # "by neighborhood" dashboard table into a clean CSV. One row per
+    # neighborhood, already aggregated by the city; tabular parquet as-is.
+    if coll_id == "building-permits":
+        data = STAGING / coll_id / "data"
+        csv = data / "building-permits-by-neighborhood.csv"
+        run(["duckdb", "-c",
+             f"COPY (SELECT * FROM read_csv('{csv}', header=true)) TO '{out}' "
+             "(FORMAT PARQUET, COMPRESSION ZSTD, ROW_GROUP_SIZE 20000)"])
+        n = subprocess.run(
+            ["duckdb", "-noheader", "-list", "-c", f"SELECT count(*) FROM '{out}'"],
+            capture_output=True, text=True).stdout.strip()
+        return {"rows": int(n), "tabular": True,
+                "source_file": str(csv.relative_to(ROOT))}
+
     # Animal bites carry Web-Mercator SRX/SRY like the 311 data — promote to
     # points, nulling coordinates outside the buffered city boundary.
     if coll_id == "animal-bites":
@@ -520,15 +697,125 @@ def assemble(coll_id: str) -> dict:
         return {"rows": int(n), "tabular": False,
                 "source_file": f"{len(parts)} layers merged"}
 
-    # Overture and census extracts arrive as one staged parquet per
-    # collection (tools/fetch_overture.py, tools/fetch_census.py) and take
-    # the same parquet→gpio path as single-layer ArcGIS extracts: convert,
-    # Hilbert sort, restore stats. A geometry-less parquet (lodes-commutes)
-    # is picked up by the tabular sniff below.
-    if src_def["type"] in ("arcgis", "overture", "census"):
+    # Overture, census and GTFS extracts arrive as one staged parquet per
+    # collection (tools/fetch_overture.py, tools/fetch_census.py,
+    # tools/fetch_gtfs.py) and take the same parquet→gpio path as
+    # single-layer ArcGIS extracts: convert, Hilbert sort, restore stats. A
+    # geometry-less parquet (lodes-commutes) is picked up by the tabular
+    # sniff below.
+    if src_def["type"] in ("arcgis", "overture", "census", "gtfs"):
         src = find_extract_parquet(coll_id)
     else:
         src = static_source_file(coll_id)
+
+    # Area schools: NCES public (ArcGIS Hub CSV) + private (PSS zipped CSV)
+    # school files, merged into one union schema with a shared level/grade
+    # vocabulary. Built directly with DuckDB spatial — ST_Point from each
+    # source's own lon/lat columns — the same "duckdb geometry into a fresh
+    # parquet, then let the generic gpio/hilbert/restore_stats path below
+    # take it from there" pattern lra-property and msd-cso-areas use for
+    # their own filtered parquet (keeps `enrollment` a real integer and
+    # `city` a real boolean instead of round-tripping them through CSV
+    # text, the way the ogr2ogr-from-CSV collections like animal-bites do).
+    #
+    # Level classification (shared by both sources, grade-span based, not a
+    # blind copy of either source's own level label — see AGENTS.md):
+    # 'combined' when the lowest grade is PK/K and the highest is >= grade 7
+    # (the task's own examples, K-8 and PK-12 — this is what catches the
+    # many parochial K-8s). Otherwise: public falls back to its own
+    # SCHOOL_LEVEL (Secondary folded into 'high'); private falls back to
+    # LEVEL (3-way elementary/high/combined) or, when ungraded
+    # (LOGR2024=1), LEVEL2's coarser 3-way label.
+    #
+    # Grade decode (codebook2023_24.pdf, LOGR2024/HIGR2024): 1=ungraded
+    # (-> NULL), 2=PK, 3=KG, 4=transitional kindergarten, 5=transitional
+    # first grade, 6..17=grades 1..12 (code - 5). TK and T1 have no place
+    # in the PK/K/1-12 vocabulary this collection publishes; TK maps to PK
+    # and T1 to K as the nearest adjacent band — a researched judgment
+    # call, documented here and in AGENTS.md, not an invented fact. Rare:
+    # 3 of 154 filtered private rows.
+    if coll_id == "area-schools":
+        data = STAGING / coll_id / "data"
+        pub_csv = data / "public_school_characteristics.csv"
+        priv_csv = data / "pss2324" / "pss2324_pu.csv"
+        merged = data / "area-schools-merged.parquet"
+        run(["duckdb", "-c", f"""
+            INSTALL spatial; LOAD spatial;
+            COPY (
+              WITH pub AS (
+                SELECT
+                  trim(SCH_NAME) AS name,
+                  'public' AS type,
+                  CASE WHEN GSLO IN ('PK','KG') AND
+                            (CASE GSHI WHEN 'PK' THEN -1 WHEN 'KG' THEN 0
+                                  ELSE TRY_CAST(GSHI AS INT) END) >= 7
+                       THEN 'combined'
+                       WHEN lower(SCHOOL_LEVEL) = 'secondary' THEN 'high'
+                       ELSE lower(SCHOOL_LEVEL)
+                  END AS level,
+                  CASE GSLO WHEN 'PK' THEN 'PK' WHEN 'KG' THEN 'K'
+                       ELSE CAST(TRY_CAST(GSLO AS INT) AS VARCHAR) END AS grade_low,
+                  CASE GSHI WHEN 'PK' THEN 'PK' WHEN 'KG' THEN 'K'
+                       ELSE CAST(TRY_CAST(GSHI AS INT) AS VARCHAR) END AS grade_high,
+                  TRY_CAST(MEMBER AS INT) AS enrollment,
+                  NCESSCH AS source_id,
+                  CNTY AS county_fips,
+                  (CNTY = '29510') AS city,
+                  SCHOOL_LEVEL AS school_level_source,
+                  '2024-25' AS vintage,
+                  ST_Point(TRY_CAST(LONCOD AS DOUBLE), TRY_CAST(LATCOD AS DOUBLE)) AS geometry
+                FROM read_csv('{pub_csv}', all_varchar=true)
+                WHERE CNTY IN ('29189','29510') AND STATUS = '1'
+              ),
+              priv_decode AS (
+                SELECT *,
+                  CASE LOGR2024 WHEN '1' THEN NULL WHEN '2' THEN 'PK' WHEN '3' THEN 'K'
+                       WHEN '4' THEN 'PK' WHEN '5' THEN 'K'
+                       ELSE CAST(TRY_CAST(LOGR2024 AS INT) - 5 AS VARCHAR) END AS grade_low,
+                  CASE HIGR2024 WHEN '1' THEN NULL WHEN '2' THEN 'PK' WHEN '3' THEN 'K'
+                       WHEN '4' THEN 'PK' WHEN '5' THEN 'K'
+                       ELSE CAST(TRY_CAST(HIGR2024 AS INT) - 5 AS VARCHAR) END AS grade_high,
+                  CASE LOGR2024 WHEN '1' THEN NULL WHEN '2' THEN -1 WHEN '3' THEN 0
+                       WHEN '4' THEN -1 WHEN '5' THEN 0
+                       ELSE TRY_CAST(LOGR2024 AS INT) - 5 END AS grade_low_rank,
+                  CASE HIGR2024 WHEN '1' THEN NULL WHEN '2' THEN -1 WHEN '3' THEN 0
+                       WHEN '4' THEN -1 WHEN '5' THEN 0
+                       ELSE TRY_CAST(HIGR2024 AS INT) - 5 END AS grade_high_rank
+                FROM read_csv('{priv_csv}', all_varchar=true)
+                WHERE PSTABB = 'MO' AND PCNTY IN ('189','510')
+              ),
+              priv AS (
+                SELECT
+                  trim(PINST) AS name,
+                  'private' AS type,
+                  CASE
+                    WHEN grade_low_rank IS NOT NULL AND grade_low_rank <= 0
+                         AND grade_high_rank >= 7 THEN 'combined'
+                    WHEN grade_low_rank IS NULL THEN
+                      CASE LEVEL2 WHEN '1' THEN 'elementary' WHEN '2' THEN 'high'
+                           WHEN '3' THEN 'combined' END
+                    WHEN LEVEL = '3' THEN 'combined'
+                    WHEN LEVEL = '2' THEN 'high'
+                    WHEN grade_high_rank <= 5 THEN 'elementary'
+                    WHEN grade_low_rank >= 4 AND grade_high_rank <= 8 THEN 'middle'
+                    ELSE 'elementary'
+                  END AS level,
+                  grade_low, grade_high,
+                  TRY_CAST(NUMSTUDS AS INT) AS enrollment,
+                  PPIN AS source_id,
+                  '29' || PCNTY AS county_fips,
+                  (PCNTY = '510') AS city,
+                  CASE LEVEL2 WHEN '1' THEN 'Elementary/Middle'
+                       WHEN '2' THEN 'Secondary/High'
+                       WHEN '3' THEN 'Combined/Other' END AS school_level_source,
+                  '2023-24' AS vintage,
+                  ST_Point(TRY_CAST(LONGITUDE24 AS DOUBLE), TRY_CAST(LATITUDE24 AS DOUBLE)) AS geometry
+                FROM priv_decode
+              )
+              SELECT * FROM pub UNION ALL BY NAME SELECT * FROM priv
+            ) TO '{merged}' (FORMAT PARQUET, COMPRESSION ZSTD);
+        """])
+        src = merged
 
     # 311 requests carry Web-Mercator SRX/SRY columns — promote to points.
     # The fetch step writes csb-4326.csv: encodings normalized, years merged,
@@ -571,6 +858,19 @@ def assemble(coll_id: str) -> dict:
              "INSTALL spatial; LOAD spatial; "
              f"COPY (SELECT * FROM '{src}' WHERE LRA = 'YES') TO '{filtered}' "
              "(FORMAT PARQUET, COMPRESSION ZSTD)"])
+        src = filtered
+
+    # Missouri DNR's CSO_Areas service carries five statewide jurisdictions'
+    # combined-sewer extents (MSD, Macon, Kansas City, St. Joseph...); this
+    # catalog only mirrors the one relevant to St. Louis. Same filter-before-
+    # conversion pattern as lra-property above, keyed on CA_NAME instead.
+    if coll_id == "msd-cso-areas":
+        filtered = src.parent / "msd_cso_filtered.parquet"
+        run(["duckdb", "-c",
+             "INSTALL spatial; LOAD spatial; "
+             f"COPY (SELECT * FROM '{src}' "
+             "WHERE CA_NAME = 'Metropolitan St. Louis Sewer District') "
+             f"TO '{filtered}' (FORMAT PARQUET, COMPRESSION ZSTD)"])
         src = filtered
 
     if is_tabular:

@@ -1,6 +1,6 @@
 # Property Sales
 
-Dataset describes real estate sale prices for recent property sales in the city. A separate table describes codes for different type of sales. Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=31); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/housing/property-sales/collection.json).
+Dataset describes real estate sale prices for recent property sales in the city. A separate table describes codes for different type of sales. Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=31); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/housing/property-sales/collection.json).
 
 ![st-louis](https://img.shields.io/badge/st--louis-blue) ![missouri](https://img.shields.io/badge/missouri-blue) ![open-data](https://img.shields.io/badge/open--data-blue) ![property](https://img.shields.io/badge/property-blue) ![sales](https://img.shields.io/badge/sales-blue)
 

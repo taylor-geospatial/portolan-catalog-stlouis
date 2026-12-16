@@ -21,13 +21,17 @@ PMTiles for maps: `https://data.source.coop/tge-labs/st-louis-open-data-mirror/l
 
 Full schema: `table:columns` in collection.json.
 
+## Quirks
+
+**Known issue, checked 2026-12-12: upstream is dead.** The ArcGIS layer this was extracted from (PARKS/Reservable_Park_Amenities, layer "Parks") no longer exists — that FeatureServer now serves only a point layer of reservable amenities, not park boundaries. A sweep of every maps8/maps9 ArcGIS folder found no renamed replacement. The portal's static download (parks.zip) is reachable but dated 2013-05-30, older and smaller (116 rows) than the extract already published here. With no working upstream, this collection stays frozen at its last successful sync below; see `tools/sources.py` (the `parks` entry's `status`) for the fetch-side handling.
+
 ## Joins
 
 Spatial: ST_Within against neighborhoods or wards; city-trees LOCATION_TYPE = 'Park' points fall inside these polygons.
 
 ## Links
 
-- [View on the data browser](https://cholmes.github.io/stlouis-data-browser/#/leisure-and-culture/parks/collection.json) — map, styles, legends, downloads
+- [View on the data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/leisure-and-culture/parks/collection.json) — map, styles, legends, downloads
 - [Browse on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror/leisure-and-culture/parks/) — rendered README and file listing
 - [Source dataset](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=46) on the City of St. Louis open data portal
 

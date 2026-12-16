@@ -358,6 +358,31 @@
    "taxes"
   ]
  },
+ "demolition-permits": {
+  "portal_id": "24",
+  "topics": [],
+  "tags": [
+   "asset-parcel",
+   "contractor",
+   "inspections",
+   "permits",
+   "property address",
+   "property owner"
+  ]
+ },
+ "building-permits": {
+  "portal_id": "1",
+  "topics": [],
+  "tags": [
+   "asset-building",
+   "asset-parcel",
+   "contractor",
+   "inspections",
+   "permits",
+   "property address",
+   "property owner"
+  ]
+ },
  "electrical-permits": {
   "portal_id": "51",
   "topics": [],

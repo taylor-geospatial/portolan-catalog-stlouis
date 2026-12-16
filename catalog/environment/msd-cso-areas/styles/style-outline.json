@@ -1,0 +1,26 @@
+{
+  "version": 8,
+  "name": "Outline",
+  "metadata": {
+    "description": "Boundary line only."
+  },
+  "sources": {
+    "data": {
+      "type": "vector",
+      "url": "pmtiles://../msd-cso-areas.pmtiles"
+    }
+  },
+  "layers": [
+    {
+      "id": "line",
+      "type": "line",
+      "source": "data",
+      "source-layer": "msd-cso-areas",
+      "paint": {
+        "line-color": "#432a63",
+        "line-width": 2.5,
+        "line-opacity": 1.0
+      }
+    }
+  ]
+}

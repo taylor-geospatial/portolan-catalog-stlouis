@@ -1,0 +1,22 @@
+title: "Area Schools — Public and Private, with Grade Levels (NCES)"
+description: "Every NCES-recognized public and private K-12 school in the City of St. Louis and St. Louis County, with its grade span. Public schools are the 2024-25 Public School Characteristics file (NCES EDGE program, built on the Common Core of Data); private schools are the 2023-24 Private School Universe Survey (PSS, Institute of Education Sciences), collected every two years. Each record carries the school's lowest and highest grade (PK through 12), a level derived from that span — elementary, middle, high, prekindergarten, or combined, the last common among parochial K-8 schools — enrollment, and point location. Unlike the city's own schools layer (facility locations only, with no grade data), this collection covers every NCES-recognized school regardless of operator or county, derived rather than mirrored verbatim: see AGENTS.md for the exact classification rule. Explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/education-and-training/area-schools/collection.json)."
+contact:
+  name: "Chris Holmes"
+  email: "cholmes@9eo.org"
+license: "other"
+license_url: "https://resources.data.gov/open-licenses/"
+attribution: "U.S. Department of Education — National Center for Education Statistics (NCES)"
+source_url: "https://hub.arcgis.com/api/download/v1/items/5cd68dad64f641f6b847367493e92657/csv?redirect=true&layers=1"
+keywords: [st-louis, missouri, open-data, area, schools]
+processing_notes: |
+  Two NCES products, different vintages, merged into one union schema — not a city-portal dataset. Public schools: [Public School Characteristics 2024-25](https://data-nces.opendata.arcgis.com/datasets/nces::public-school-characteristics-current) (NCES EDGE program, built on the Common Core of Data), filtered to `CNTY IN ('29189','29510') AND STATUS = '1'` (St. Louis city + county, open schools only) — 379 rows. Private schools: [Private School Universe Survey (PSS) 2023-24](https://ies.ed.gov/use-work/resource-library/resource/other-resource/2023-24-private-school-universe-survey-pss-public-use-data) public-use data (Institute of Education Sciences), filtered to `PSTABB = 'MO' AND PCNTY IN ('189','510')` — 154 rows. Downloaded fresh from https://hub.arcgis.com/api/download/v1/items/5cd68dad64f641f6b847367493e92657/csv?redirect=true&layers=1 and https://nces.ed.gov/surveys/pss/zip/pss2324_pu_csv.zip respectively (the dataset page's plain convenience links 400; the ArcGIS Hub export API is the one that serves bytes).
+
+  `level` is derived, not copied from either source's own label: 'combined' whenever the lowest grade is PK/K and the highest is grade 7 or above (catches the many parochial K-8 and PK-12 schools), otherwise the public SCHOOL_LEVEL (Secondary folded into 'high') or the private LEVEL/LEVEL2 fields. `grade_low`/`grade_high` are normalized to PK, K, or 1-12; the private side's LOGR2024/HIGR2024 codes are decoded per [the codebook](https://nces.ed.gov/surveys/pss/pdf/codebook2023_24.pdf) — transitional kindergarten and transitional first grade (3 of 154 rows) map to the nearest adjacent band, PK and K respectively, since this collection's grade vocabulary has no slot for them. `county_fips` is the county-equivalent FIPS (29510 St. Louis city, 29189 St. Louis County); `city` is true for 29510.
+
+  Built directly with DuckDB's spatial extension — ST_Point from each source's own lon/lat columns — then converted to spec GeoParquet with gpio (zstd, Hilbert row order, covering bbox) and tiled to PMTiles with tippecanoe, the same path as every other point collection here. Both federal works are public domain under 17 U.S.C. § 105; the license link points at the open-licenses page that statute citation resolves to.
+examples:
+  - engine: duckdb
+    description: "Preview the first rows, straight off the published file"
+    code: |
+      INSTALL httpfs; LOAD httpfs;
+      SELECT * FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/education-and-training/area-schools/area-schools.parquet' LIMIT 5;

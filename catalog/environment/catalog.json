@@ -63,6 +63,18 @@
     },
     {
       "rel": "child",
+      "href": "./msd-cso-areas/collection.json",
+      "type": "application/json",
+      "title": "MSD Combined Sewer Overflow Areas"
+    },
+    {
+      "rel": "child",
+      "href": "./canopy-height-2020/collection.json",
+      "type": "application/json",
+      "title": "Tree Canopy Height 2020 (1 m)"
+    },
+    {
+      "rel": "child",
       "href": "./overture-land/collection.json",
       "type": "application/json",
       "title": "Overture Land"
@@ -80,5 +92,5 @@
       "title": "Overture Water"
     }
   ],
-  "updated": "2026-12-16T12:07:15+00:00"
+  "updated": "2026-12-16T12:21:27+00:00"
 }

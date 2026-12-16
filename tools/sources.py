@@ -62,9 +62,34 @@ SOURCES = {
         "portal_page": PORTAL + "68",
         "department": "Streets - Director's Office",
     },
+    # DEAD UPSTREAM (checked 2026-12-12): the "Parks" polygon layer this used
+    # to extract is gone from PARKS/Reservable_Park_Amenities — that
+    # FeatureServer now serves exactly one layer, id 0 "Reservable
+    # Amenities" (esriGeometryPoint), with no polygon layer at any id or
+    # name. A folder/service sweep of every maps8 and maps9 ArcGIS folder
+    # found no renamed replacement (PDA/Recreation_Centers is points, not
+    # park boundaries; CDA/PARKS__REC____FORESTRY_INVESTMENTS is capital
+    # projects, not parcels). The portal's static download
+    # (data-files/parks.zip, still linked from dataset.cfm?id=46) is
+    # reachable but Last-Modified 2013-05-30 — 116 rows, same TEXT_/ACRES/
+    # NEW_CLASS schema, a strict subset of what the August 2026 extract
+    # already has (117 rows). It is not a fresher source, it is an older
+    # snapshot of the same data this mirror already published, so switching
+    # to it would be a regression, not a refresh. No working upstream
+    # exists; `tools/fetch.py` skips this collection (status below) and the
+    # August 2026 extract already in `catalog/leisure-and-culture/parks`
+    # stays authoritative until the city stands up a new service.
     "parks": {
         "title": "City Parks",
         "type": "arcgis",
+        "status": "dead",
+        "status_note": ("Parks polygon layer removed from the "
+                         "PARKS/Reservable_Park_Amenities FeatureServer; no "
+                         "renamed replacement found in any maps8/maps9 "
+                         "folder (checked 2026-12-12). Static "
+                         "data-files/parks.zip is reachable but dated "
+                         "2013-05-30 and older than the data already "
+                         "published here."),
         "service": "https://maps9.stlouis-mo.gov/arcgis/rest/services/PARKS/Reservable_Park_Amenities/FeatureServer",
         "layers": "Parks",
         "portal_page": PORTAL + "46",
@@ -322,6 +347,44 @@ SOURCES = {
         "portal_page": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=53",
         "department": 'Building Commissioner',
     },
+    # Demolition Permits (portal id 24) publishes no zip/CSV like its sibling
+    # permit families — its only machine-readable distribution is this live
+    # feed behind the city's permit-status site, which the dataset page
+    # itself lists as "API/Web Service". Verified: GetDemolitionPermits
+    # ignores every query parameter tried (?all, ?days, ?StartDate...) and
+    # always answers the same ~24-row set of currently pending/recent
+    # applications — it is the "last 30 days" queue, not a historical
+    # archive. There is no endpoint for full history; the portal's own
+    # years/neighborhoods/30-days dashboards are pre-aggregated charts with
+    # no row-level download either.
+    "demolition-permits": {
+        "title": 'Demolition Permits',
+        "type": "static",
+        "url": 'https://www.stlcitypermits.com/API/Demolition/GetDemolitionPermits',
+        "live_snapshot": True,
+        "portal_page": PORTAL + "24",
+        "department": 'Building Commissioner',
+    },
+    # Building Permits (portal id 1) is the one dataset on the portal with
+    # *no* machine-readable distribution at all: its 5 listed distributions
+    # are all format "Website" (dashboards), confirmed by fetching the
+    # dataset page directly — no zip, no CSV, no API/Web Service entry, and
+    # GetBuildingPermits/GetPermits-style guesses against
+    # stlcitypermits.com all 404. The richest real thing the city publishes
+    # is its own "Building Permits By Neighborhood" dashboard table: one row
+    # per neighborhood with the city's own pre-aggregated total number,
+    # total value, and average days-to-issue for 2021-2026 (the page's
+    # default range). That table — scraped verbatim, same technique as the
+    # `crime` collection's SLMPD index scrape — is what this collection
+    # mirrors; there is no row-level permit data to ship.
+    "building-permits": {
+        "title": 'Building Permits',
+        "type": "static",
+        "url": 'https://www.stlouis-mo.gov/data/dashboards/building-permits/neighborhoods.cfm',
+        "dashboard_scrape": True,
+        "portal_page": PORTAL + "1",
+        "department": 'Building Commissioner',
+    },
     "street-permits": {
         "title": 'Street Permits',
         "type": "static",
@@ -418,6 +481,314 @@ SOURCES = {
         "portal_page": PORTAL + "31",
         "department": "Assessor's Office",
     },
+    # Building Inspections - Existing Structures (portal id 11): unlike
+    # demolition-permits/building-permits, this dataset DOES have a working
+    # row-level JSON API — GetExistingStructureInspections, listed on the
+    # dataset page as "API/Web Service". Verified 2026-12-12: a sibling
+    # endpoint on the same page, GetAllInspectionsReporting, documents
+    # itself as "only a 90-day search of data, forward or backward" and
+    # every StartDate/EndDate/InspectionTypeID/CurrentResult parameter tried
+    # against GetExistingStructureInspections was ignored (same response,
+    # same size) — so this is a rolling recent-activity window (observed:
+    # the last ~30 days), not a historical archive, same live-snapshot
+    # pattern as demolition-permits. There is no endpoint for the complaint
+    # history before that window.
+    "building-inspections": {
+        "title": "Building Inspections - Existing Structures",
+        "type": "static",
+        "url": "https://www.stlcitypermits.com/API/HCES/GetExistingStructureInspections",
+        "live_snapshot": True,
+        "portal_page": PORTAL + "11",
+        "department": "Building Commissioner",
+    },
+    # Housing Conservation Inspections (portal id 113): same API family and
+    # same live-snapshot caveat as building-inspections above —
+    # GetHousingConservationInspections is the dataset's only row-level
+    # distribution, ignores query parameters, and returns a rolling ~30-day
+    # window. It is genuinely row-level inspection data (address, parcel
+    # handle, violations, current result), not the district-level
+    # HouseConsDist code parcels already carries, so it adds information
+    # beyond that column rather than duplicating it.
+    "housing-conservation-inspections": {
+        "title": "Housing Conservation Inspections",
+        "type": "static",
+        "url": "https://www.stlcitypermits.com/API/HCES/GetHousingConservationInspections",
+        "live_snapshot": True,
+        "portal_page": PORTAL + "113",
+        "department": "Building Commissioner",
+    },
+    # Vacant Buildings (portal id 108): the dataset page lists only
+    # GetAllVacantBuildings and GetVacantBuildingOverview as distributions
+    # (both "API/Web Service"). GetAllVacantBuildings timed out on every
+    # attempt (60s, 300s, 500s) — unusable, consistent with this portal
+    # often having no working bulk download. GetVacantBuildingOverview
+    # instead returns a per-parcel-handle object (9,162 handles as of
+    # 2026-12-12) with cumulative counts — months on the list, minor/major
+    # violations, CSB complaints, unpaid fee balance — keyed by the
+    # Building Division's own registry, not a rolling date window like the
+    # inspections feeds above, so it is NOT flagged live_snapshot: it is a
+    # full current snapshot of every parcel ever on the list, just with no
+    # historical versioning. Distinct from vacancy-composite (SLDC/Tolemi's
+    # classification composite of 12 datasets, STREET_ADD/PROPERTY_T/
+    # TOLEMI_DEF schema): this is the Building Division's own
+    # fee-and-violation registry, with no equivalent columns there.
+    "vacant-buildings": {
+        "title": "Vacant Buildings",
+        "type": "static",
+        "url": "https://www.stlcitypermits.com/API/VacantBuilding/GetVacantBuildingOverview",
+        "portal_page": PORTAL + "108",
+        "department": "Building Commissioner",
+    },
+}
+
+
+# ---------------------------------------------------------------------------
+# MSD combined-sewer-overflow area — not a city-portal dataset at all. The
+# Metropolitan St. Louis Sewer District (MSD) is not a City of St. Louis
+# department, and this layer is not on stlouis-mo.gov/data: it is Missouri
+# Department of Natural Resources' own statewide "CSO_Areas" ArcGIS service,
+# which carries the combined-sewer-system extent for the five Missouri
+# authorities that operate one (MSD, plus Macon, Kansas City, St. Joseph).
+# `type` stays "arcgis" so fetch.py/assemble.py's existing ArcGIS path
+# extracts it exactly like any city service (same `portolan extract arcgis
+# --raw` call, verified against this host 2026-12-12); `external: True`
+# tells write_metadata.py/finalize_stac.py to attribute Missouri DNR/MSD
+# instead of "City of St. Louis", the same way the Overture/census/GTFS
+# families are marked not-city-data. `assemble.py` keeps only the
+# "Metropolitan St. Louis Sewer District" feature (the LRA='YES' filtering
+# pattern, applied to CA_NAME) — the service's other four jurisdictions
+# are out of scope for this catalog. Service CRS is NAD83 UTM 15N
+# (EPSG:26915); `to_4326` reprojects it like any other ArcGIS extract.
+# Nothing is clipped to the city line: MSD's combined-sewer area is larger
+# than St. Louis city (it reaches into inner St. Louis County), the same
+# "don't clip a regional agency's own extent" rule as transit-stops/routes.
+# ---------------------------------------------------------------------------
+
+MSD_CSO_SOURCE = "https://gis.dnr.mo.gov/host/rest/services/waste/CSO_Areas/MapServer"
+
+SOURCES["msd-cso-areas"] = {
+    "title": "MSD Combined Sewer Overflow Areas",
+    "type": "arcgis",
+    "service": MSD_CSO_SOURCE,
+    "layers": None,
+    # No portal/dataset page exists for this layer — the service itself,
+    # exactly the convention already used for floodplain/zip-codes/
+    # historic-landmarks, whose portal_page is also their own ArcGIS
+    # service URL.
+    "portal_page": MSD_CSO_SOURCE,
+    "department": "Metropolitan St. Louis Sewer District",
+    "external": True,
+    "producer": "Missouri Department of Natural Resources",
+    "producer_url": "https://dnr.mo.gov/",
+    "attribution": ("Missouri Department of Natural Resources, Missouri "
+                    "Office of Geospatial Information; feature selected: "
+                    "Metropolitan St. Louis Sewer District"),
+    "license_url": MSD_CSO_SOURCE,
+}
+
+
+# ---------------------------------------------------------------------------
+# Area Schools — NCES public + private K-12 schools with grade levels, for
+# the City of St. Louis AND St. Louis County. Federal data, like the
+# `demographics/` census family (AGENTS.md rule 7), but deliberately placed
+# in `education-and-training` next to the city's own `schools` facility
+# registry rather than in the demographics sub-catalog: this is the
+# education topic's county+grade-level universe, the thing `schools` itself
+# says it lacks (its AGENTS.md: "neither the mirrored extract nor the
+# upstream ArcGIS layer carries a grade/level column").
+#
+# Two NCES products, different vintages, merged into one collection:
+#   - Public: "Public School Characteristics 2024-25" (NCES EDGE program,
+#     built on the Common Core of Data), served as a CSV export of the
+#     ArcGIS Hub item below. The plain convenience download links on the
+#     dataset page 400; the ArcGIS Hub export API (`.../csv?redirect=
+#     true&layers=1`) is the one that actually serves bytes (verified
+#     2026-12-13).
+#   - Private: "Private School Universe Survey (PSS) 2023-24" public-use
+#     data (Institute of Education Sciences), a zipped CSV with a codebook
+#     PDF decoding its coded grade-level and level-of-instruction columns.
+#     PSS is biennial (IES: "a biennial data collection"); the next
+#     collection covers 2025-26.
+#
+# `type` stays "static" (fetch.py's generic download path handles both
+# files; `area_schools_fetch: True` below swaps in a dedicated fetch
+# function because the public URL's only "filename" is a query string).
+# `external: True` attributes NCES/IES rather than a city department, same
+# mechanism as msd-cso-areas. License: both are federal works, public
+# domain under 17 U.S.C. §105 — attested directly in the ArcGIS Hub item's
+# own `licenseInfo` field, which points at resources.data.gov's open-
+# licenses page (verified 2026-12-13: `curl .../items/<id>?f=json` →
+# licenseInfo contains that URL). The PSS/IES page states no license of its
+# own, but it is the same federal agency's work under the same statute, so
+# the same citation applies (researched, not assumed per-page).
+#
+# tools/assemble.py builds the merged GeoParquet directly with DuckDB
+# spatial (ST_Point from each file's lon/lat columns, grade/level decoded
+# in SQL) rather than fetch.py's generic CSV path — the two sources need a
+# union and a shared level/grade vocabulary before they are one collection.
+# ---------------------------------------------------------------------------
+
+AREA_SCHOOLS_PUBLIC_URL = ("https://hub.arcgis.com/api/download/v1/items/"
+                           "5cd68dad64f641f6b847367493e92657/csv"
+                           "?redirect=true&layers=1")
+AREA_SCHOOLS_PUBLIC_PAGE = ("https://data-nces.opendata.arcgis.com/datasets/"
+                            "nces::public-school-characteristics-current")
+AREA_SCHOOLS_PSS_URL = "https://nces.ed.gov/surveys/pss/zip/pss2324_pu_csv.zip"
+AREA_SCHOOLS_PSS_PAGE = (
+    "https://ies.ed.gov/use-work/resource-library/resource/other-resource/"
+    "2023-24-private-school-universe-survey-pss-public-use-data")
+AREA_SCHOOLS_CODEBOOK = "https://nces.ed.gov/surveys/pss/pdf/codebook2023_24.pdf"
+NCES_OPEN_LICENSE_URL = "https://resources.data.gov/open-licenses/"
+
+SOURCES["area-schools"] = {
+    "title": "Area Schools — Public and Private, with Grade Levels (NCES)",
+    "type": "static",
+    "url": AREA_SCHOOLS_PUBLIC_URL,
+    "urls": [AREA_SCHOOLS_PUBLIC_URL, AREA_SCHOOLS_PSS_URL],
+    "area_schools_fetch": True,
+    "portal_page": AREA_SCHOOLS_PUBLIC_PAGE,
+    "department": "National Center for Education Statistics (NCES)",
+    "external": True,
+    "producer": ("National Center for Education Statistics (NCES), "
+                "Institute of Education Sciences, U.S. Department of "
+                "Education"),
+    "producer_url": "https://nces.ed.gov/",
+    "attribution": ("U.S. Department of Education — National Center for "
+                    "Education Statistics (NCES)"),
+    "license_url": NCES_OPEN_LICENSE_URL,
+}
+
+
+# ---------------------------------------------------------------------------
+# Tornado Assistance — FEMA DR-4877 Individual and Households Program (IHP)
+# valid registrations for the May 16, 2025 St. Louis tornado. Federal data,
+# like area-schools/msd-cso-areas above — not a city-portal dataset, and not
+# an ArcGIS/static-file download: OpenFEMA's **v2** REST API
+# (`IndividualsAndHouseholdsProgramValidRegistrations`; v1 404s — see
+# NOTES-data-findings.md), paginated with OData `$filter`/`$top`/`$skip`.
+#
+# `disasterNumber eq 4877` alone returns every county FEMA attached to this
+# disaster; the storm's damage path crossed the city/county line, so this
+# pulls BOTH St. Louis city (`fips eq '29510'`, 14,716 rows) AND St. Louis
+# County (`fips eq '29189'`, 1,483 rows) in one filtered query — 16,199 rows
+# total (measured 2026-12-13; 112 more rows carry some other county's fips
+# and are excluded). `type` stays "static" (`openfema_fetch: True` swaps in
+# a dedicated paginated fetch, same mechanism as `area_schools_fetch`).
+#
+# No checksummable `source` asset: unlike area-schools' two flat-file
+# downloads, this is a live, filtered, paginated query against a dataset
+# FEMA keeps refreshing until the disaster closes out (rule 3's "pinning a
+# checksum to a query endpoint would rot" reasoning) — `rel: via` only,
+# pointing at the OpenFEMA dataset page, which also carries the field-level
+# data dictionary this collection's column notes are sourced from.
+#
+# `censusGeoid` is the 12-character Census Block Group GEOID FEMA geocodes
+# from the applicant's damaged-dwelling address — NOT the same as `fips`,
+# the applicant's self-reported county: 1,699 of the 14,716 city (fips
+# 29510) rows geocode into a St. Louis *County* (29189-prefixed) block
+# group, and 327 more are FEMA's own `NO_INTERSECT` (address did not fall
+# within any Census geography) — see AGENTS.md. The `-joined` block-group
+# aggregate (tools/make_joined_pmtiles.py) keys strictly on `censusGeoid`
+# against `acs-block-groups`, which is scoped to the city, so county-
+# geocoded and NO_INTERSECT rows have no geometry there and are not part of
+# the mapped aggregate; they remain in the full tabular file.
+# ---------------------------------------------------------------------------
+
+OPENFEMA_IHP_BASE = ("https://www.fema.gov/api/open/v2/"
+                     "IndividualsAndHouseholdsProgramValidRegistrations")
+OPENFEMA_IHP_DATASET_PAGE = ("https://www.fema.gov/openfema-data-page/"
+                             "individuals-and-households-program-valid-"
+                             "registrations-v2")
+FEMA_DISASTER_NUMBER = 4877
+FEMA_FIPS = ("29510", "29189")  # St. Louis city, St. Louis County
+FEDERAL_OPEN_LICENSE_URL = "https://resources.data.gov/open-licenses/"
+
+SOURCES["tornado-assistance"] = {
+    "title": "Tornado Assistance Registrations (FEMA DR-4877)",
+    "type": "static",
+    "url": OPENFEMA_IHP_BASE,
+    "openfema_fetch": True,
+    # No single GET returns the whole dataset — the server caps each
+    # response at 1000-10000 rows regardless of $top (confirmed
+    # 2026-12-13) — so this is exempt from the "every url gets a source
+    # asset" check the same way crime_scrape/dashboard_scrape are
+    # (tests/test_catalog.py check_source_manifest).
+    "paginated_query": True,
+    "portal_page": OPENFEMA_IHP_DATASET_PAGE,
+    "department": "Federal Emergency Management Agency (FEMA)",
+    "external": True,
+    "producer": "Federal Emergency Management Agency (FEMA)",
+    "producer_url": "https://www.fema.gov/",
+    "attribution": "Federal Emergency Management Agency (FEMA) — OpenFEMA",
+    "license_url": FEDERAL_OPEN_LICENSE_URL,
+}
+
+
+# ---------------------------------------------------------------------------
+# Mortgage Lending — FFIEC/CFPB Home Mortgage Disclosure Act (HMDA) Loan
+# Application Register (LAR), St. Louis city (county FIPS 29510). Federal
+# data, same "not a city dataset" family as tornado-assistance above.
+#
+# Source: the FFIEC HMDA Data Browser's CSV export API, one static file per
+# filing year (`?years=<Y>&counties=29510`). The endpoint 301-redirects
+# (NOTES-data-findings.md) — `curl -L` or a plain urllib GET without
+# redirect-following returns a 180-byte stub, not the CSV.
+#
+# Years: 2022-2025 only, not the full 2019-2025 range evaluated. HMDA
+# switched applicants' `census_tract` numbering from 2010-vintage to
+# 2020-vintage Census tracts starting with the 2022 filing year (measured
+# 2026-12-13: county 29510's distinct tract set for 2022 and 2025 are
+# IDENTICAL; 2019 and 2021 each differ from 2025 by 4 tracts that were
+# renumbered in the 2020 Census). `acs-tracts` here is GENZ2024 (2020-
+# vintage) geometry, so 2019-2021 rows would silently mis-join ~4 tracts'
+# worth of loans onto the wrong (now-dissolved) tract polygons. 2022-2025 is
+# tract-vintage-consistent with `acs-tracts` and small (~15.8 MB combined,
+# 41,481 rows) — shipped as one collection with a `year` column
+# (`activity_year`) rather than 2025-only, for the trend depth a single
+# year can't give.
+#
+# Column curation keeps the public LAR schema's equity-relevant columns:
+# derived_race/derived_ethnicity/derived_sex (CFPB's own single-category
+# aggregates — not the 5-slot applicant_race-1..5/ethnicity-1..5 raw
+# fields, which this collection drops), action_taken (decoded in column
+# notes — 1 Loan originated / 2 Approved not accepted / 3 Denied / 4
+# Withdrawn / 5 Closed incomplete / 6 Purchased loan / 7 Preapproval denied
+# / 8 Preapproval approved not accepted), denial_reason-1..4, loan/tract
+# economics. No applicant-identifying fields exist in the public LAR at
+# all (HMDA's privacy-protection rules already strip name/address/exact
+# age — applicant_age ships pre-banded, e.g. "25-34").
+#
+# `type` stays "static" (`hmda_fetch: True` swaps in a dedicated
+# multi-year fetch). Unlike tornado-assistance, each year's CSV IS a
+# checksummable `source` asset (SOURCE_FILES below): a published HMDA LAR
+# year is a fixed historical file, not a live filtered query.
+# ---------------------------------------------------------------------------
+
+HMDA_CSV_BASE = "https://ffiec.cfpb.gov/v2/data-browser-api/view/csv"
+HMDA_COUNTY_FIPS = "29510"
+HMDA_YEARS = (2022, 2023, 2024, 2025)
+HMDA_FIELDS_PAGE = ("https://ffiec.cfpb.gov/documentation/publications/"
+                    "loan-level-datasets/lar-data-fields")
+
+
+def hmda_csv_url(year: int) -> str:
+    return f"{HMDA_CSV_BASE}?years={year}&counties={HMDA_COUNTY_FIPS}"
+
+
+SOURCES["mortgage-lending"] = {
+    "title": "Mortgage Lending (HMDA LAR) — St. Louis City",
+    "type": "static",
+    "url": hmda_csv_url(HMDA_YEARS[-1]),
+    "urls": [hmda_csv_url(y) for y in HMDA_YEARS],
+    "hmda_fetch": True,
+    "portal_page": HMDA_FIELDS_PAGE,
+    "department": "Federal Financial Institutions Examination Council (FFIEC)",
+    "external": True,
+    "producer": ("Federal Financial Institutions Examination Council "
+                "(FFIEC) / Consumer Financial Protection Bureau (CFPB)"),
+    "producer_url": "https://ffiec.cfpb.gov/",
+    "attribution": "FFIEC / Consumer Financial Protection Bureau (CFPB) — HMDA",
+    "license_url": FEDERAL_OPEN_LICENSE_URL,
 }
 
 
@@ -440,13 +811,19 @@ SOURCES = {
 # https://docs.overturemaps.org/attribution/.
 # ---------------------------------------------------------------------------
 
-OVERTURE_RELEASE = "2026-07-22.0"
+OVERTURE_RELEASE = "2026-11-18.0"
 OVERTURE_S3 = f"s3://overturemaps-us-west-2/release/{OVERTURE_RELEASE}"
 # Overture removes old tile builds from its bucket (it keeps about four
-# releases), so the global tiles cannot stay pinned to OVERTURE_RELEASE
-# once it ages out. The tiles track a release that still exists; the
-# GeoParquet extracts stay on OVERTURE_RELEASE until a full re-extract.
-# Every place that states the release names this mismatch.
+# releases), so the global tiles cannot stay pinned to a release once it
+# ages out. 2026-07-22.0 — the release this catalog was extracted from
+# before this bump — was deleted upstream entirely (data AND tiles both
+# 404), which is what forced this re-extract. Bumping both constants to the
+# same, currently-live release (checked against the S3 release and
+# overturemaps-extras tiles listings) means the extract and the tiles it
+# links to are no longer out of step; a future bump that can only move the
+# tiles forward (because the matching data release aged out of the bucket
+# first) would reintroduce the gap, and every place that states the release
+# names that mismatch when it happens.
 OVERTURE_TILES_RELEASE = "2026-11-18.0"
 OVERTURE_TILES = ("https://overturemaps-extras-us-west-2.s3.us-west-2"
                   f".amazonaws.com/tiles/{OVERTURE_TILES_RELEASE}")
@@ -640,6 +1017,71 @@ SOURCES.update(CENSUS_SOURCES)
 
 
 # ---------------------------------------------------------------------------
+# Metro Transit (GTFS) — not city data either.
+#
+# Two collections in the transportation group, both derived from one file:
+# the static General Transit Feed Specification archive that Bi-State
+# Development Agency dba Metro publishes on its developer-resources page.
+# Bi-State is a bi-state compact agency, not a city department, and its
+# service area covers St. Louis city, St. Louis County and the Illinois
+# Metro East — so these collections are deliberately WIDER than every city
+# layer here, and nothing about them is clipped to the city line.
+#
+# GTFS is the one source in this catalog that arrives as neither a
+# geospatial format nor a live service: it is a zip of CSVs. `tools/
+# fetch_gtfs.py` downloads it and derives points from stops.txt and
+# LineStrings from shapes.txt, joining trips/stop_times/routes/calendar for
+# the service counts; `dataset` selects which of the two it builds.
+#
+# The feed carries no feed_info.txt, so there is no feed_version to pin. The
+# archive's ETag and sha2-256 identify the snapshot instead (both stable
+# across requests, unlike Last-Modified, which this host sets to the time of
+# the request). A new feed means re-running
+# fetch_gtfs → assemble → make_pmtiles → finalize in lockstep, plus
+# tools/fetch_source_meta.py --refresh transit-stops transit-routes so the
+# source asset's digest matches the bytes the agency is serving now.
+#
+# License: Metro grants a "non-exclusive, limited and revocable" right to
+# use, reproduce and redistribute the data under the Terms of Use quoted on
+# the developer page — not a standard open licence, so SPDX "other", with
+# that page as the license link.
+# ---------------------------------------------------------------------------
+
+# The URL the developer page publishes. It 301s to
+# https://gtfs.metrostlouis.org/google_transit.zip, which serves the same
+# bytes; the documented entry point is the one recorded here.
+GTFS_FEED_URL = "https://www.metrostlouis.org/Transit/google_transit.zip"
+GTFS_DEV_PAGE = "https://www.metrostlouis.org/developer-resources/"
+GTFS_SPEC = "https://gtfs.org/documentation/schedule/reference/"
+GTFS_AGENCY = "Bi-State Development Agency dba Metro (Metro Transit)"
+
+GTFS_SOURCES = {
+    "transit-stops": {
+        "title": "Metro Transit Stops",
+        "type": "gtfs",
+        "dataset": "stops",
+        "url": GTFS_FEED_URL,
+        "docs": GTFS_DEV_PAGE,
+        "attribution": GTFS_AGENCY,
+        "license": "other",
+        "license_url": GTFS_DEV_PAGE,
+    },
+    "transit-routes": {
+        "title": "Metro Transit Routes",
+        "type": "gtfs",
+        "dataset": "routes",
+        "url": GTFS_FEED_URL,
+        "docs": GTFS_DEV_PAGE,
+        "attribution": GTFS_AGENCY,
+        "license": "other",
+        "license_url": GTFS_DEV_PAGE,
+    },
+}
+
+SOURCES.update(GTFS_SOURCES)
+
+
+# ---------------------------------------------------------------------------
 # The city's own files, published as `source`-role assets on each collection.
 #
 # formats.md: "A mirror SHOULD also include the original data as an asset when
@@ -819,6 +1261,21 @@ SOURCE_FILES = {
         {"key": "source", "primary": True, "url": f"{SF_FILES}/plumbing-permits.zip",
          "title": "Plumbing permits (zipped CSV)"},
     ],
+    "demolition-permits": [
+        {"key": "source", "primary": True,
+         "url": 'https://www.stlcitypermits.com/API/Demolition/GetDemolitionPermits',
+         "title": "Demolition permits — current/pending applications "
+                  "(JSON, live feed; the portal lists no historical bulk "
+                  "download for this dataset)"},
+    ],
+    # Building Permits: deliberately NOT in SOURCE_FILES (no `source`
+    # asset) — verified 2026-12-12 that the dashboard page itself is not
+    # byte-stable across requests (a per-request CSRF token and a "page
+    # generated" timestamp are embedded in the HTML even though the data
+    # table is unchanged), so a pinned file:checksum on it would never
+    # validate on the next sync. Same reasoning as rule 3's live-ArcGIS-
+    # service case: this is a live rendering, not a downloadable file, so
+    # it gets a `rel: via` link instead (added in finalize_stac.py).
     "occupancy-permits": [
         {"key": "source", "primary": True, "url": f"{SF_FILES}/occupancy-permits.zip",
          "title": "Occupancy permits (zipped CSV)"},
@@ -832,11 +1289,80 @@ SOURCE_FILES = {
          "url": f"{SF_STATIC}/HEALTH/ANIMAL-CONTROL/ANIMAL_BITES.csv",
          "title": "Animal bites (CSV)"},
     ],
+    "building-inspections": [
+        {"key": "source", "primary": True,
+         "url": 'https://www.stlcitypermits.com/API/HCES/GetExistingStructureInspections',
+         "title": "Building inspections — existing structures, rolling "
+                  "~30-day window (JSON, live feed; the portal lists no "
+                  "historical bulk download for this dataset)"},
+    ],
+    "housing-conservation-inspections": [
+        {"key": "source", "primary": True,
+         "url": 'https://www.stlcitypermits.com/API/HCES/GetHousingConservationInspections',
+         "title": "Housing conservation inspections, rolling ~30-day "
+                  "window (JSON, live feed; the portal lists no "
+                  "historical bulk download for this dataset)"},
+    ],
+    "vacant-buildings": [
+        {"key": "source", "primary": True,
+         "url": 'https://www.stlcitypermits.com/API/VacantBuilding/GetVacantBuildingOverview',
+         "title": "Vacant buildings — per-parcel overview counts (JSON, "
+                  "live feed; GetAllVacantBuildings, the portal's other "
+                  "listed distribution, timed out on every attempt)"},
+    ],
+    # Not a city file, but the same rule applies: the agency's own GTFS
+    # archive is directly downloadable, so it is published as a `source`
+    # asset pointing at metrostlouis.org and this mirror never becomes the
+    # only route to it. Both transit collections are derived from this one
+    # file, so both list it.
+    "transit-stops": [
+        {"key": "source", "primary": True, "url": GTFS_FEED_URL,
+         "title": "Metro Transit static GTFS feed (zip of CSVs)",
+         "description": "The whole feed, not just this collection's slice — "
+                        "stops.txt is one of its eight files, and the stop "
+                        "geometry here is derived from it."},
+    ],
+    "transit-routes": [
+        {"key": "source", "primary": True, "url": GTFS_FEED_URL,
+         "title": "Metro Transit static GTFS feed (zip of CSVs)",
+         "description": "The whole feed, not just this collection's slice — "
+                        "the route lines here are derived from shapes.txt "
+                        "joined through trips.txt."},
+    ],
     # Crime is the one collection whose source file list is not fixed: SLMPD
     # posts a new monthly CSV on crime_stats.shtml and the mirror picks up
     # whatever is there at sync time. tools/fetch_source_meta.py scrapes the
     # index and writes the month-by-month entries into the checksum sidecar.
     "crime": "scrape",
+    # Not city files, but both are genuinely directly downloadable — the
+    # same "source role when it's a real download, not just an API" rule
+    # that covers the city's own SOURCE_FILES applies to NCES. Both are
+    # `primary` because the collection is built from both, not one plus an
+    # alternate distribution of the same layer.
+    "area-schools": [
+        {"key": "source-public", "primary": True,
+         "url": AREA_SCHOOLS_PUBLIC_URL,
+         "title": "NCES Public School Characteristics 2024-25 — ArcGIS Hub "
+                  "CSV export (public schools, all states)"},
+        {"key": "source-private", "primary": True,
+         "url": AREA_SCHOOLS_PSS_URL,
+         "title": "NCES Private School Universe Survey (PSS) 2023-24 "
+                  "public-use data — zipped CSV (private schools, all "
+                  "states)"},
+    ],
+    # tornado-assistance is deliberately NOT here — see the comment above
+    # its SOURCES entry: OpenFEMA's filtered, paginated query is a live
+    # endpoint FEMA keeps refreshing, not a fixed downloadable file, so it
+    # gets a `rel: via` link only (finalize_stac.py).
+    #
+    # Each HMDA filing year IS a fixed historical file once published
+    # (unlike OpenFEMA's live query above), so every year this collection
+    # merges gets its own checksummed `source` asset.
+    "mortgage-lending": [
+        {"key": f"source-{y}", "primary": True, "url": hmda_csv_url(y),
+         "title": f"FFIEC HMDA LAR {y} — St. Louis city (CSV)"}
+        for y in HMDA_YEARS
+    ],
 }
 
 # Extension → media type for the source assets above.
@@ -845,10 +1371,29 @@ SOURCE_MEDIA_TYPES = {
     ".geojson": "application/geo+json",
     ".json": "application/json",
     ".csv": "text/csv",
+    ".cfm": "text/html",
+}
+
+# A couple of source URLs carry no file extension to sniff (an API endpoint
+# with a plain path) — call those out explicitly rather than falling through
+# to octet-stream.
+SOURCE_MEDIA_TYPE_OVERRIDES = {
+    'https://www.stlcitypermits.com/API/Demolition/GetDemolitionPermits': 'application/json',
+    'https://www.stlcitypermits.com/API/HCES/GetExistingStructureInspections': 'application/json',
+    'https://www.stlcitypermits.com/API/HCES/GetHousingConservationInspections': 'application/json',
+    'https://www.stlcitypermits.com/API/VacantBuilding/GetVacantBuildingOverview': 'application/json',
+    # ArcGIS Hub's export API path ends in the literal path segment "csv"
+    # (no dot), which the suffix sniff above does not recognize.
+    AREA_SCHOOLS_PUBLIC_URL: 'text/csv',
+    # Same shape of problem: the HMDA data-browser CSV export's path ends
+    # in "csv" with no dot, query params after it.
+    **{hmda_csv_url(y): 'text/csv' for y in HMDA_YEARS},
 }
 
 
 def source_media_type(url: str) -> str:
+    if url in SOURCE_MEDIA_TYPE_OVERRIDES:
+        return SOURCE_MEDIA_TYPE_OVERRIDES[url]
     for ext, mt in SOURCE_MEDIA_TYPES.items():
         if url.lower().split("?")[0].endswith(ext):
             return mt
@@ -880,7 +1425,8 @@ GROUPS = {
     "urban-development-and-planning": [
         "parcels", "parcels-history", "city-blocks", "zoning", "land-use",
         "neighborhoods", "historic-districts", "historic-landmarks",
-        "port-authority-district", "vacancy-composite", "city-boundary",
+        "port-authority-district", "vacancy-composite", "vacant-buildings",
+        "city-boundary",
         "overture-buildings", "overture-addresses", "overture-land-use"],
     "government": [
         "wards", "wards-2010", "election-precincts", "polling-places",
@@ -889,25 +1435,28 @@ GROUPS = {
     "housing": [
         "lra-property", "property-sales", "market-value-analysis",
         "electrical-permits", "mechanical-permits", "plumbing-permits",
-        "occupancy-permits"],
+        "occupancy-permits", "demolition-permits", "building-permits",
+        "building-inspections", "housing-conservation-inspections",
+        "mortgage-lending"],
     "business-and-industry": [
         "tif-districts", "opportunity-zones", "special-business-districts",
         "tax-abated-parcels", "business-licenses", "tax-sales",
         "community-improvement-districts", "overture-places"],
     "transportation-infrastructure-and-utilities": [
         "streets", "street-permits", "parking-meters", "street-sweeping",
-        "bike-infrastructure", "overture-transportation",
-        "overture-infrastructure"],
+        "bike-infrastructure", "transit-stops", "transit-routes",
+        "overture-transportation", "overture-infrastructure"],
     "law-safety-and-justice": [
         "police-districts", "crime", "siren-locations",
-        "tornado-damage-2025"],
+        "tornado-damage-2025", "tornado-assistance"],
     "environment": [
         "floodplain", "flood-controls", "city-trees", "forest-park-trees",
+        "msd-cso-areas",
         "overture-land", "overture-land-cover", "overture-water"],
     "leisure-and-culture": ["parks"],
     "health": ["animal-bites", "lead-service-lines"],
     "community": ["neighborhood-organizations"],
-    "education-and-training": ["schools"],
+    "education-and-training": ["schools", "area-schools"],
     # Not a portal topic: the census family (federal and third-party
     # demographic data) gets its own sub-catalog rather than being spread
     # across the city's topics — the "not city data" boundary stays visible.

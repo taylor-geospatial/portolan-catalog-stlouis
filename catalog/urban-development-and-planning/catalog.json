@@ -99,6 +99,12 @@
     },
     {
       "rel": "child",
+      "href": "./vacant-buildings/collection.json",
+      "type": "application/json",
+      "title": "Vacant Buildings"
+    },
+    {
+      "rel": "child",
       "href": "./city-boundary/collection.json",
       "type": "application/json",
       "title": "City Boundary"

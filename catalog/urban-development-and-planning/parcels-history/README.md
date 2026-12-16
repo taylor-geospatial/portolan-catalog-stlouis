@@ -1,6 +1,6 @@
 # Parcels (Historical, 1997-2020)
 
-Current and historic parcel data Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=82); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/urban-development-and-planning/parcels-history/collection.json).
+Current and historic parcel data Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=82); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/urban-development-and-planning/parcels-history/collection.json).
 
 ![st-louis](https://img.shields.io/badge/st--louis-blue) ![missouri](https://img.shields.io/badge/missouri-blue) ![open-data](https://img.shields.io/badge/open--data-blue) ![parcels](https://img.shields.io/badge/parcels-blue) ![history](https://img.shields.io/badge/history-blue)
 
@@ -144,13 +144,13 @@ print(gdf.head())
 
 ## Source
 
-[https://www.stlouis-mo.gov/data/upload/data-files/stl_parcels_1997-2000.zip](https://www.stlouis-mo.gov/data/upload/data-files/stl_parcels_1997-2000.zip)
+[https://static.stlouis-mo.gov/open-data/assessor/legacy/stl_parcels_1997-2000.zip](https://static.stlouis-mo.gov/open-data/assessor/legacy/stl_parcels_1997-2000.zip)
 
 ## Processing Notes
 
 Mirrored from the City of St. Louis open data portal (https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=82). Nothing was added to the data and no features were dropped except where noted below.
 
-Downloaded from the city's portal: https://www.stlouis-mo.gov/data/upload/data-files/stl_parcels_1997-2000.zip (zipped Shapefiles).
+Downloaded from the city's portal: https://static.stlouis-mo.gov/open-data/assessor/legacy/stl_parcels_1997-2000.zip (zipped Shapefiles).
 
 The five era archives were unpacked and concatenated into one collection with an added `era` column, so a parcel can be followed across the 1997-2020 series in a single query.
 

@@ -1,5 +1,5 @@
 title: "Business Licenses"
-description: "Business licenses as of October 2025, from SLDC. Mirrored from [the city's open data portal](https://maps8.stlouis-mo.gov/arcgis/rest/services/SLDC/Business_Licenses_as_of_October_2025/FeatureServer); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/business-and-industry/business-licenses/collection.json)."
+description: "Business licenses as of October 2025, from SLDC. Mirrored from [the city's open data portal](https://maps8.stlouis-mo.gov/arcgis/rest/services/SLDC/Business_Licenses_as_of_October_2025/FeatureServer); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/business-and-industry/business-licenses/collection.json)."
 contact:
   name: "Chris Holmes"
   email: "cholmes@9eo.org"

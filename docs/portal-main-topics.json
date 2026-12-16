@@ -127,6 +127,10 @@
  "property-taxes": [
   "Government"
  ],
+ "demolition-permits": [
+  "Government",
+  "Transportation, Infrastructure, and Utilities"
+ ],
  "electrical-permits": [
   "Government",
   "Transportation, Infrastructure, and Utilities"

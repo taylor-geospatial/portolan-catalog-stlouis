@@ -1,6 +1,6 @@
 {
   "spec_version": "1.0.0",
-  "current_version": "1.0.0",
+  "current_version": "1.0.1",
   "versions": [
     {
       "version": "1.0.0",
@@ -20,6 +20,48 @@
       "changes": [
         "overture-addresses.parquet"
       ]
+    },
+    {
+      "version": "1.0.1",
+      "created": "2026-12-12T14:52:02.620851Z",
+      "breaking": false,
+      "assets": {
+        "overture-addresses.parquet": {
+          "sha256": "0ea7ed57312d67d41e13f7169b9b3bc9d0f6145909c597f756548b0bce550e89",
+          "size_bytes": 9441149,
+          "href": "urban-development-and-planning/overture-addresses/overture-addresses.parquet",
+          "source_path": "overture-addresses.parquet",
+          "source_mtime": 1797086928.3064544,
+          "mtime": 1797086928.3064544,
+          "feature_count": 99070,
+          "schema_fingerprint": "45b0f62022c8e7e1"
+        },
+        "thumbnail.png": {
+          "sha256": "eba27dfaf6416e1b376b55365cb3a9ac8d5a100fd9fd9f6b6ab44267257b65de",
+          "size_bytes": 332756,
+          "href": "urban-development-and-planning/overture-addresses/thumbnail.png",
+          "mtime": 1797084222.8166056
+        },
+        "overture-addresses.pmtiles": {
+          "sha256": "760b42234a7892ca9cb93dfc0528c73e10a2219e0986290fa894448e0f37be10",
+          "size_bytes": 10506423,
+          "href": "urban-development-and-planning/overture-addresses/overture-addresses.pmtiles",
+          "mtime": 1797087117.3201673
+        },
+        "overture-addresses.thumb.jpg": {
+          "sha256": "a4f9e388d6f477d0cb41339559609a0dc33332b850b92e1608894e34a670ad01",
+          "size_bytes": 23220,
+          "href": "urban-development-and-planning/overture-addresses/overture-addresses.thumb.jpg",
+          "mtime": 1797087122.1220634
+        }
+      },
+      "changes": [
+        "overture-addresses.parquet",
+        "thumbnail.png",
+        "overture-addresses.pmtiles",
+        "overture-addresses.thumb.jpg"
+      ],
+      "message": "Generated PMTiles and thumbnail: overture-addresses.pmtiles, overture-addresses.thumb.jpg"
     }
   ]
 }

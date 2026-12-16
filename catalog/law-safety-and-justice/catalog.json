@@ -60,6 +60,12 @@
       "href": "./tornado-damage-2025/collection.json",
       "type": "application/json",
       "title": "May 2025 Tornado Damage"
+    },
+    {
+      "rel": "child",
+      "href": "./tornado-assistance/collection.json",
+      "type": "application/json",
+      "title": "Tornado Assistance Registrations (FEMA DR-4877)"
     }
   ],
   "updated": "2026-12-16T11:10:13+00:00"

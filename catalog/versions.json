@@ -356,7 +356,31 @@
       "updated": "2026-08-14T17:33:29.227444+00:00",
       "asset_count": 4,
       "total_size_bytes": 926894
+    },
+    "transportation-infrastructure-and-utilities/transit-routes": {
+      "updated": "2026-12-12T12:42:52.244940+00:00",
+      "current_version": "1.0.0",
+      "asset_count": 3,
+      "total_size_bytes": 647043
+    },
+    "transportation-infrastructure-and-utilities/transit-stops": {
+      "updated": "2026-12-12T12:42:52.244940+00:00",
+      "current_version": "1.0.0",
+      "asset_count": 3,
+      "total_size_bytes": 749166
+    },
+    "environment/msd-cso-areas": {
+      "updated": "2026-12-12T13:49:52.943677+00:00",
+      "current_version": "1.0.0",
+      "asset_count": 3,
+      "total_size_bytes": 25413
+    },
+    "education-and-training/area-schools": {
+      "updated": "2026-12-13T09:36:00.274922+00:00",
+      "current_version": "1.0.0",
+      "asset_count": 3,
+      "total_size_bytes": 99869
     }
   },
-  "updated": "2026-08-14T17:33:29.227444+00:00"
+  "updated": "2026-12-13T09:36:00.274922+00:00"
 }

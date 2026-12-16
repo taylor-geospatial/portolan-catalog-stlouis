@@ -1,0 +1,41 @@
+{
+  "spec_version": "1.0.0",
+  "current_version": "1.0.0",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "created": "2026-12-12T12:42:52.231997Z",
+      "breaking": false,
+      "assets": {
+        "transit-stops.parquet": {
+          "sha256": "2b64679d2ff8c482dd8657f8894803431879ed6853627247d6a52255a6621874",
+          "size_bytes": 402905,
+          "href": "transportation-infrastructure-and-utilities/transit-stops/transit-stops.parquet",
+          "source_path": "transit-stops.parquet",
+          "source_mtime": 1797079342.0680735,
+          "mtime": 1797079342.0680735,
+          "feature_count": 5215,
+          "schema_fingerprint": "bd79ad42f6b5f49e"
+        },
+        "transit-stops.pmtiles": {
+          "sha256": "607c56140f3f5f08469f22a89c66d83ad27c417f0702f7993138732f3b07033b",
+          "size_bytes": 325819,
+          "href": "transportation-infrastructure-and-utilities/transit-stops/transit-stops.pmtiles",
+          "mtime": 1797079367.6582298
+        },
+        "transit-stops.thumb.jpg": {
+          "sha256": "23902485cce637cd4432efd0d02927311b38a752e3dee96d88b9195148510f85",
+          "size_bytes": 20442,
+          "href": "transportation-infrastructure-and-utilities/transit-stops/transit-stops.thumb.jpg",
+          "mtime": 1797079370.8569138
+        }
+      },
+      "changes": [
+        "transit-stops.parquet",
+        "transit-stops.pmtiles",
+        "transit-stops.thumb.jpg"
+      ],
+      "message": "Generated PMTiles and thumbnail: transit-stops.pmtiles, transit-stops.thumb.jpg"
+    }
+  ]
+}

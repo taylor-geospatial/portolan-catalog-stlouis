@@ -40,7 +40,7 @@ GROUP BY 1 ORDER BY 2 DESC LIMIT 10;
 
 ## Links
 
-- [View on the data browser](https://cholmes.github.io/stlouis-data-browser/#/demographics/lodes-commutes/collection.json) — map, styles, legends, downloads
+- [View on the data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/demographics/lodes-commutes/collection.json) — map, styles, legends, downloads
 - [Browse on Source Cooperative](https://source.coop/tge-labs/st-louis-open-data-mirror/demographics/lodes-commutes/) — rendered README and file listing
 - [U.S. Census Bureau documentation](https://lehd.ces.census.gov/data/)
 

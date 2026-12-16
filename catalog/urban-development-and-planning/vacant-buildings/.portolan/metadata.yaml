@@ -1,0 +1,28 @@
+title: "Vacant Buildings"
+description: "Contains a list of all vacant buildings as maintained by the Building Division inspectors, includes list of violations and invoices Mirrored from [the city's open data portal](https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=108); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/urban-development-and-planning/vacant-buildings/collection.json)."
+contact:
+  name: "Chris Holmes"
+  email: "cholmes@9eo.org"
+license: "other"
+license_url: "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=108"
+attribution: "City of St. Louis — Building Commissioner"
+source_url: "https://www.stlcitypermits.com/API/VacantBuilding/GetVacantBuildingOverview"
+keywords: [st-louis, missouri, open-data, vacant, buildings]
+processing_notes: |
+  Mirrored from the City of St. Louis open data portal (https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=108). Nothing was added to the data and no features were dropped except where noted below.
+
+  Downloaded from the city's portal: https://www.stlcitypermits.com/API/VacantBuilding/GetVacantBuildingOverview (JSON, live feed; GetAllVacantBuildings, the portal's other listed distribution, timed out on every attempt).
+
+  The portal lists two distributions for this dataset; GetAllVacantBuildings timed out on every attempt (60s, 300s, 500s) and was unusable. GetVacantBuildingOverview instead answers a JSON object keyed by parcel handle rather than an array of rows — each key was promoted to a `ParcelHandle` column before conversion. Unlike the inspection feeds above this is not a rolling date window: it is the Building Division's current per-parcel registry (9,162 parcels as of this sync), with no historical versioning. Several of its columns (`mo`, `vmin`, `vmaj`, `csb`, `unpd`) are undocumented abbreviations the source API gives no description for; their meanings here are inferred from observed value ranges and flagged as such in the column notes, not asserted as fact.
+
+  Converted to Parquet with gpio (zstd), keeping the source's own columns. The city publishes this without geometry, so it stays that way here.
+
+  The map layer is a derived product: the PMTiles were built by actually running the documented join against the `parcels` collection on parcel handle, so the data can be mapped without anyone having to run the join first. The Parquet is unjoined. The exact query is in AGENTS.md.
+
+  The city's own file(s) are published as `source` assets on this collection, linked directly to stlouis-mo.gov — this mirror never becomes the only way to reach the original.
+examples:
+  - engine: duckdb
+    description: "Preview the first rows, straight off the published file"
+    code: |
+      INSTALL httpfs; LOAD httpfs;
+      SELECT * FROM 'https://data.source.coop/tge-labs/st-louis-open-data-mirror/urban-development-and-planning/vacant-buildings/vacant-buildings.parquet' LIMIT 5;

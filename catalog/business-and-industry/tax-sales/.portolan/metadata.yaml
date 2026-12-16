@@ -1,5 +1,5 @@
 title: "Tax Sales"
-description: "Tax sale parcels from SLDC. Mirrored from [the city's open data portal](https://maps8.stlouis-mo.gov/arcgis/rest/services/SLDC/Tax_Sales/FeatureServer); explore it in the [St. Louis data browser](https://cholmes.github.io/stlouis-data-browser/#/business-and-industry/tax-sales/collection.json)."
+description: "Tax sale parcels from SLDC. Mirrored from [the city's open data portal](https://maps8.stlouis-mo.gov/arcgis/rest/services/SLDC/Tax_Sales/FeatureServer); explore it in the [St. Louis data browser](https://research.taylorgeospatial.org/stlouis-data-browser/#/business-and-industry/tax-sales/collection.json)."
 contact:
   name: "Chris Holmes"
   email: "cholmes@9eo.org"

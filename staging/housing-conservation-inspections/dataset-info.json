@@ -1,0 +1,15 @@
+{
+ "collection": "housing-conservation-inspections",
+ "title": "Housing Conservation Inspections",
+ "portal_page": "https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=113",
+ "department": "Building Commissioner",
+ "source": "https://www.stlcitypermits.com/API/HCES/GetHousingConservationInspections",
+ "source_type": "static",
+ "synced": "2026-12-12T13:47:30+00:00",
+ "fetch": {
+  "status": "ok",
+  "file": "GetHousingConservationInspections",
+  "sha256": "7466b51369d831ee1a081bff728447ab000a23c953fa9996e5b3504de9583638",
+  "bytes": 1868966
+ }
+}
