@@ -1,0 +1,22 @@
+{
+  "version": 8,
+  "name": "Simple Style",
+  "sources": {
+    "data": {
+      "type": "vector"
+    }
+  },
+  "layers": [
+    {
+      "id": "layer-0",
+      "type": "fill",
+      "source": "data",
+      "source-layer": "city_blocks",
+      "paint": {
+        "fill-color": "#e1e1e1",
+        "fill-opacity": 1.0,
+        "fill-outline-color": "#6e6e6e"
+      }
+    }
+  ]
+}

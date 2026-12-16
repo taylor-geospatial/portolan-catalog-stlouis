@@ -5,7 +5,7 @@
  "department": "Forestry",
  "source": "https://maps9.stlouis-mo.gov/arcgis/rest/services/FORESTRY/FORESTRY_TREES/MapServer",
  "source_type": "arcgis",
- "synced": "2026-12-09T09:57:53+00:00",
+ "synced": "2026-12-16T12:21:27+00:00",
  "fetch": {
   "status": "ok",
   "parquets": [

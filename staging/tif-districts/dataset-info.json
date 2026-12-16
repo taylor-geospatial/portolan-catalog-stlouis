@@ -5,7 +5,7 @@
  "department": "St. Louis Development Corporation",
  "source": "https://maps8.stlouis-mo.gov/arcgis/rest/services/SLDC/TIF_Districts/FeatureServer",
  "source_type": "arcgis",
- "synced": "2026-12-09T09:57:53+00:00",
+ "synced": "2026-12-16T12:22:52+00:00",
  "fetch": {
   "status": "ok",
   "parquets": [

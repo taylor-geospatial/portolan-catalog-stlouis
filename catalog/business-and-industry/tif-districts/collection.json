@@ -60,8 +60,8 @@
     "https://stac-extensions.github.io/themes/v1.0.0/schema.json",
     "https://stac-extensions.github.io/web-map-links/v1.3.0/schema.json"
   ],
-  "geoparquet:feature_count": 199,
-  "table:row_count": 199,
+  "geoparquet:feature_count": 202,
+  "table:row_count": 202,
   "table:primary_geometry": "geometry",
   "table:columns": [
     {
@@ -126,7 +126,7 @@
     "styles/default",
     "styles/city-renderer"
   ],
-  "updated": "2026-12-09T09:57:53+00:00",
+  "updated": "2026-12-16T12:11:40+00:00",
   "themes": [
     {
       "scheme": "https://www.stlouis-mo.gov/data/topics/",
@@ -203,8 +203,8 @@
       "href": "./tif-districts.parquet",
       "type": "application/vnd.apache.parquet",
       "title": "Tax Increment Financing (TIF) Districts (GeoParquet)",
-      "file:size": 83043,
-      "file:checksum": "12205904dd678f95b0d0531946087de1e3481d40f80ad9f6f0fb19f8a241e7e6b179",
+      "file:size": 85222,
+      "file:checksum": "12202ba4af3efa853a39d3a7b8cbede5f95adae9c495339a1c9353c0db0a37e4433f",
       "roles": [
         "data"
       ],
@@ -214,8 +214,8 @@
       "href": "./tif-districts.pmtiles",
       "type": "application/vnd.pmtiles",
       "title": "tif-districts (vector tiles)",
-      "file:size": 238174,
-      "file:checksum": "1220a22b79ab4bb39e54a18d94ade91b66fda22071549324cb6b8c97fdfa4e5a3eed",
+      "file:size": 240057,
+      "file:checksum": "1220568037f090a7f0a85c59a832b69351ad617bf0d10e05bede301eb9c70b483d68",
       "roles": [
         "visual"
       ],
@@ -270,8 +270,8 @@
       "href": "./thumbnail.png",
       "type": "image/png",
       "title": "Tax Increment Financing (TIF) Districts rendered with the default style",
-      "file:size": 669334,
-      "file:checksum": "1220ed27aec16303781423afa67214c6121d91c29830e7c6dfdacc18c9cc3a197efa",
+      "file:size": 669379,
+      "file:checksum": "122096461ed64f2579f3ea7fe2cb9f157f6688ecb1f8370cd4074578f628b4fff909",
       "roles": [
         "thumbnail"
       ],
